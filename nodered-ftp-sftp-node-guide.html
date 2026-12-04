@@ -430,6 +430,12 @@
             <p>「ローカルファイル名」が指すのは、Node-RED が動いているマシンのファイルシステムである。ブラウザを開いているマシンではない。Raspberry Pi の Node-RED を手元の PC から操作している場合、ここに書くのは Pi 側のパスになる。</p>
         </div>
 
+        <div class="tip">
+            <strong>Windows でのパスの書き方：</strong>
+            <p>Node-RED を Windows で動かしていて、ドライブを指定するときは、<code>D:/data/readme.txt</code> のように、ドライブ名から書く。区切りは <code>/</code> のままでよい。</p>
+            <p>このガイドのフローにある <code>/tmp/readme.txt</code> のような、<code>/</code> で始まるパスは、ドライブ名が無くても使える。その場合は、Node-RED を起動したドライブの直下（多くは <code>C:\tmp\readme.txt</code>）を指す。sftp in ノードの「ローカルファイル名」も同じである。</p>
+        </div>
+
         <h3>5-3. SFTP の接続設定（sftp コンフィグノード）</h3>
         <p>項目が多いため、よく使うものと既定のままでよいものに分けて示す。</p>
 
@@ -690,7 +696,7 @@
             </tr>
             <tr>
                 <td><strong>mkdir</strong></td>
-                <td>サーバー側にディレクトリを作る。途中の階層も作られる</td>
+                <td>サーバー側にディレクトリを作る。途中の階層も作られる。相手が <code>ftp server</code> ノードのときは、成功と返るがディレクトリは残らない（<a href="#s7-diff">7 章</a>）</td>
                 <td>FTP は <code>mkdir operation successful.</code> という文字列</td>
             </tr>
         </table>
@@ -761,6 +767,40 @@
             <p>このノードはメモリ上の仮想ファイルシステムにファイルを書き、<strong>5秒後に消す</strong>。Raspberry Pi のような機器でメモリを使い切らないための作りである。</p>
             <p>そのため、出力1をどこにも繋がなければファイルは失われる。保存したいなら <a href="nodered-file-node-guide.html">file ノード</a>へ繋いで自分で書き出す。「FTP サーバーを立てたのにファイルがどこにも見当たらない」という詰まり方は、ほぼこれが原因である。</p>
         </div>
+
+        <h3 id="s7-diff">ふつうの FTP サーバーとの違い</h3>
+        <p><code>ftp server</code> ノードは、送られてきたファイルをフローへ渡すための受け口である。ファイルやフォルダをディスクに保管する、ふつうの FTP サーバー（OS の FTP サーバーや NAS など）の代わりにはならない。同じ要求を送っても、結果は次のように違う。</p>
+
+        <table>
+            <tr>
+                <th>クライアントの要求</th>
+                <th>ふつうの FTP サーバー</th>
+                <th><code>ftp server</code> ノード</th>
+            </tr>
+            <tr>
+                <td><strong>ファイルを送る</strong>（put）</td>
+                <td>ディスクに保存する</td>
+                <td>出力1にメッセージを出す。ディスクには保存しない（フローの file ノードで保存する）</td>
+            </tr>
+            <tr>
+                <td><strong>フォルダを作る</strong>（mkdir）</td>
+                <td>ディスクにフォルダを作る</td>
+                <td>成功の応答を返すが、<strong>ディスクにフォルダを作らない</strong>。どちらの出力にも何も出ない</td>
+            </tr>
+            <tr>
+                <td><strong>一覧する</strong>（list）</td>
+                <td>保存してあるファイルとフォルダを返す</td>
+                <td>前の接続で送ったファイルや、作ったフォルダは返さない</td>
+            </tr>
+        </table>
+
+        <p>mkdir が成功するのにフォルダが残らないのは、<strong>この <code>ftp server</code> ノードに固有の動き</strong>である。FTP の決まりでも、mkdir を送る <code>ftp in</code> ノードの不具合でもない。ふつうの FTP サーバーが相手なら、同じ mkdir でフォルダが実際にできる。</p>
+        <p>このノードは、ログインのたびに、メモリの中に空のファイルシステムを用意する。mkdir を受けると、フォルダをその中に作って成功と答える。フォルダの移動を受けたときも、そのフォルダが無ければ作って「ある」と答える。送る前にフォルダを作ったり移動したりする機器（カメラなど）から、ファイルを受け取りやすくするための作りである。メモリの中のフォルダは、接続が終わると消える。</p>
+        <p>フォルダを残したいときは、目的に合わせて次のどちらかにする。</p>
+        <ul>
+            <li><strong>mkdir でフォルダだけを作りたい</strong>：ふつうの FTP サーバーか、<a href="#s8">8 章</a>の SFTP サーバーを相手にする。<code>ftp in</code> と <code>sftp in</code> の mkdir は、そのサーバーのディスクにフォルダを作る</li>
+            <li><strong><code>ftp server</code> ノードで受けたファイルを、フォルダに分けて保存したい</strong>：出力1の <code>msg.topic</code> には、<code>/logs/reading.csv</code> のように、送信側が指定したフォルダを含むパスが入る。このパスを、file ノードの保存先に使う。フォルダは、その中のファイルが届いたときに、file ノードが作る（「ディレクトリが存在しない場合は作成」をオンにしておく）。mkdir の要求だけではフローに何も出ないので、空のフォルダは作れない</li>
+        </ul>
 
         <h3>動的認証モード</h3>
         <p>Username 欄を空にすると、ユーザー名とパスワードの判定をフロー側で行う。接続のたびに出力2へメッセージが流れるので、function ノードで <code>msg.authenticate(true)</code> または <code>msg.authenticate(false)</code> を呼んで返事をする。</p>
@@ -915,6 +955,7 @@ sudo ufw allow from 192.168.1.0/24 to any port 7022:7032 proto tcp</div>
             <li>「取得を要求」: SFTP で <code>/readme.txt</code> を <code>/tmp/readme.txt</code> へ保存し、その中身が debug に出る</li>
         </ul>
         <p>送信は、このサンプルではファイルが無くても失敗する。自分のサーバーに書き換えて送るときは、送るファイル（<code>/tmp/reading.csv</code>）を Node-RED のマシンに先に用意しておく。このノードは、ファイルが無いと、ファイル名の文字列そのものを中身として送ってしまう。</p>
+        <p><strong>Windows での保存先：</strong><code>/tmp/readme.txt</code> は、Node-RED を起動したドライブの直下の <code>\tmp\readme.txt</code>（多くは <code>C:\tmp\readme.txt</code>）になる。取得は保存先のフォルダを作らない。<code>\tmp</code> フォルダが無いと、取得は失敗して「エラー内容」の debug に出るので、「取得を要求」を押す前にフォルダを作っておく。別の場所へ保存するときは、「SFTP get」の「ローカルファイル名」と「保存先を読む」の「ファイル名」を、<code>C:/data/readme.txt</code> のように、ドライブ名から同じパスに書き換える。</p>
         <p><strong>💼 使いどころ:</strong> 他のマシンにあるファイルを一覧・送信・取得し、失敗にも気づけるようにしたい場面で使います。</p>
 
         <details>
@@ -1496,6 +1537,8 @@ sudo ufw allow from 192.168.1.0/24 to any port 7022:7032 proto tcp</div>
             </tr>
         </table>
 
+        <p>出力1が動くのは、ファイルが届いたときだけである。mkdir（フォルダの作成）の要求には、ftp server ノードが成功と答えるが、どちらの出力にも何も出ず、ディスクにフォルダもできない（7 章の「<a href="#s7-diff">ふつうの FTP サーバーとの違い</a>」）。</p>
+
         <p>ftp server ノードの Port は 7021、Passive Mode Port Range は <code>7022-7032</code> にしてある。FTP は、ログイン用の接続とは別に、データを運ぶ接続を張る（2 章のパッシブモード）。その接続に使うポートの範囲が後者である。別のマシンから送るときは、両方をファイアウォールで開ける。</p>
 
         <div class="tip" id="try-local">
@@ -1612,7 +1655,12 @@ curl.exe -T reading.csv ftp://localhost:7021/ --user camera:change-me</div>
                 </tr>
             </table>
             <p><strong>成功の条件:</strong> ボタンを押すと、自分のフローの debug に <code>mkdir operation successful.</code> が出る。サーバーのサンプルフローの「認証の記録」の debug には、ユーザー名 <code>camera</code> と判定「許可」が出る。サーバーのサンプルフローをデプロイしていないと、ノードの下に赤いステータスが出て、デバッグのサイドバーには接続のエラーが出る。自分のフローの debug ノードには何も届かない。</p>
-            <p>このサーバーは、接続のたびに空のファイルシステムを作り直す。作ったフォルダは残らないので、一覧では確かめられない。自分の FTP サーバーがあるときは、接続設定をそのサーバーに書き換えて、フォルダができたことをサーバー側で確かめるとよい。</p>
+            <div class="important">
+                <strong>この演習では、フォルダは実際には残らない：</strong>
+                <p>接続先にしている 10 章のサンプルフローは、<code>ftp server</code> ノードで作ったサーバーである。このノードは、mkdir に成功の応答を返すが、フォルダをディスクに作らない（7 章の「<a href="#s7-diff">ふつうの FTP サーバーとの違い</a>」）。成功の応答が出ても、Node-RED のマシンのどこにもフォルダはできず、一覧でも確かめられない。これは <code>ftp server</code> ノードに固有の動きで、自分のフローの誤りではない。</p>
+                <p>OS の FTP サーバーや NAS などの、ふつうの FTP サーバーが相手なら、同じフローでフォルダが実際にできる。自分の FTP サーバーがあるときは、接続設定をそのサーバーに書き換えて、フォルダができたことをサーバー側で確かめるとよい。</p>
+                <p>この演習で確かめるのは、日付入りのパスを組み立てて mkdir の要求を送り、成功の応答を受け取るところまでである。</p>
+            </div>
 
             <details>
                 <summary>💡 ヒント</summary>
@@ -2654,6 +2702,11 @@ dir C:\tmp\inbox\others</div>
                 <td>ftp server ノードへ FTP list で接続すると、一覧が常に空になる</td>
                 <td>ftp server ノードは、接続のたびに空のファイルシステムを作り直す</td>
                 <td>クライアントを試すときは、test.rebex.net などのふつうの FTP サーバーにつなぐ</td>
+            </tr>
+            <tr>
+                <td>ftp server ノードへ mkdir を送ると成功と返るのに、フォルダがどこにもできていない</td>
+                <td>ftp server ノードは、フォルダをメモリの中に作るだけで、ディスクには作らない。このノードに固有の動きである</td>
+                <td>フォルダを作りたいときは、ふつうの FTP サーバーか SFTP サーバーを相手にする。受けたファイルをフォルダに分けて保存したいときは、<code>msg.topic</code> のパスを file ノードの保存先に使う（<a href="#s7-diff">7 章</a>）</td>
             </tr>
             <tr>
                 <td>Username を空にしたら誰も接続できない</td>
