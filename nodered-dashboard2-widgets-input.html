@@ -1,0 +1,4631 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Dashboard 2.0 入力系ウィジェット ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #b92d5d;
+            border-bottom: 3px solid #b92d5d;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #d33682;
+            margin-top: 40px;
+            border-left: 5px solid #d33682;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        
+        h4 {
+            color: #666;
+            margin-top: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .important {
+            background-color: #fce4ec;
+            border-left: 4px solid #b92d5d;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+        
+        .js-code {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            position: relative;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #b92d5d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-button:hover {
+            background-color: #9a2550;
+        }
+        
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+        
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        
+        .exercise {
+            background-color: #f3e5f5;
+            border: 2px solid #9c27b0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .exercise h3 {
+            color: #7b1fa2;
+            margin-top: 0;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #b92d5d;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        details {
+            margin: 15px 0;
+        }
+        
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #b92d5d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        summary:hover {
+            background-color: #9a2550;
+        }
+        
+        .widget-card {
+            background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%);
+            border: 2px solid #b92d5d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .widget-card h3 {
+            color: #b92d5d;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .widget-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .badge-input {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .badge-output {
+            background-color: #2196f3;
+            color: white;
+        }
+        
+        .badge-both {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #b92d5d;
+            margin-top: 0;
+        }
+        
+        .mode-section {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .mode-section h4 {
+            color: #b92d5d;
+            margin-top: 0;
+            border-bottom: 2px solid #b92d5d;
+            padding-bottom: 8px;
+        }
+        
+        .dynamic-prop {
+            background-color: #e3f2fd;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .comparison-table {
+            margin: 20px 0;
+        }
+        
+        .comparison-table th {
+            background-color: #d33682;
+        }
+        
+        .payload-table td:first-child {
+            font-family: 'Courier New', monospace;
+            background-color: #f8f9fa;
+        }
+    
+        .toc {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .toc h3 {
+            color: #b92d5d;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .toc ol {
+            margin: 0;
+            padding-left: 25px;
+        }
+        
+        .toc li {
+            margin: 8px 0;
+        }
+        
+        .toc a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+        @media (max-width: 640px) {
+            .container { overflow-wrap: break-word; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Node-RED Dashboard 2.0 入力系ウィジェット ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <p>このガイドでは、Dashboard 2.0の<strong>入力系ウィジェット</strong>について詳しく解説します。これらのウィジェットは、ユーザーからの入力を受け付けてフローに送信するために使用します。</p>
+        
+        <div class="important">
+            <p><strong>📌 このガイドで学べること:</strong></p>
+            <ul>
+                <li>button: ボタンによるアクション実行</li>
+                <li>switch: ON/OFF切り替え</li>
+                <li>slider: 数値のスライダー入力</li>
+                <li>dropdown: 選択肢からの選択</li>
+                <li>text-input: テキスト入力</li>
+                <li>form: 複数フィールドのフォーム</li>
+                <li>radio-group: ラジオボタン選択</li>
+                <li>button-group: ボタングループ選択</li>
+            </ul>
+        </div>
+        
+        <div class="toc">
+            <h3>📑 目次</h3>
+            <ol>
+                <li><a href="#section1">入力系ウィジェットの概要</a></li>
+                <li><a href="#section2">サンプルフロー</a></li>
+                <li><a href="#section3">button（ボタン）</a></li>
+                <li><a href="#section4">switch（スイッチ）</a></li>
+                <li><a href="#section5">slider（スライダー）</a></li>
+                <li><a href="#section6">dropdown（ドロップダウン）</a></li>
+                <li><a href="#section7">text-input（テキスト入力）</a></li>
+                <li><a href="#section8">form（フォーム）</a></li>
+                <li><a href="#section9">radio-group（ラジオボタン）</a></li>
+                <li><a href="#section10">button-group（ボタングループ）</a></li>
+                <li><a href="#section11">実践演習</a></li>
+                <li><a href="#section12">まとめ</a></li>
+                <li><a href="#section13">トラブルシューティング</a></li>
+                <li><a href="#section14">実務での活用例</a></li>
+                <li><a href="#section15">追加リソース</a></li>
+            </ol>
+        </div>
+        
+        <h2 id="section1">🎯 1. 入力系ウィジェットの概要</h2>
+        
+        <h3>🤔 入力系ウィジェットとは？</h3>
+        <p>
+            入力系ウィジェットは、<strong>ユーザーからの入力を受け付けてNode-REDフローに送信する</strong>ためのウィジェットです。
+            日常生活で例えると、<strong>リモコンや操作パネル</strong>のようなものです。
+        </p>
+        
+        <div class="tip">
+            <p><strong>🎮 ゲームコントローラーに例えると:</strong></p>
+            <ul>
+                <li>🔘 <strong>button</strong> = Aボタン・Bボタン（押すとアクション実行）</li>
+                <li>🔛 <strong>switch</strong> = 電源スイッチ（ON/OFFの切り替え）</li>
+                <li>🎚️ <strong>slider</strong> = 音量つまみ（連続値の調整）</li>
+                <li>📋 <strong>dropdown</strong> = モード選択メニュー（リストから選択）</li>
+                <li>⌨️ <strong>text-input</strong> = 名前入力欄（文字の入力）</li>
+                <li>📝 <strong>form</strong> = 設定画面（複数項目の一括入力）</li>
+                <li>🔘 <strong>radio-group</strong> = 難易度選択（排他的な選択）</li>
+                <li>🎛️ <strong>button-group</strong> = アイテム選択ボタン群</li>
+            </ul>
+        </div>
+        
+        <h3>📊 入力系ウィジェット一覧</h3>
+        
+        <table>
+            <tr>
+                <th>ウィジェット</th>
+                <th>用途</th>
+                <th>出力値の型</th>
+                <th>入力受付</th>
+            </tr>
+            <tr>
+                <td><strong>button</strong></td>
+                <td>クリックでアクション実行</td>
+                <td>設定値（任意）</td>
+                <td>状態更新可</td>
+            </tr>
+            <tr>
+                <td><strong>switch</strong></td>
+                <td>ON/OFF切り替え</td>
+                <td>boolean / 設定値</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>slider</strong></td>
+                <td>数値の範囲入力</td>
+                <td>number</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>dropdown</strong></td>
+                <td>リストから選択</td>
+                <td>選択した値</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>text-input</strong></td>
+                <td>テキスト入力</td>
+                <td>string / number</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>form</strong></td>
+                <td>複数フィールド入力</td>
+                <td>object</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>radio-group</strong></td>
+                <td>排他的選択</td>
+                <td>選択した値</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>button-group</strong></td>
+                <td>ボタン群から選択</td>
+                <td>選択した値</td>
+                <td>✅</td>
+            </tr>
+        </table>
+        
+        <h3>動作を図で見る</h3>
+        <p>入力系のウィジェットは、画面で操作されたときに msg を作ってフローへ送り出します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin dash-button -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="ダッシュボードのボタンが押されると、ui-button ノードが設定した値を msg.payload に入れて送り出す。スライダーを動かすと、ui-slider ノードが新しい値を送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mdbtk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mdbtr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mdbtg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mdbtb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mdbto" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="10" y="20" width="190" height="150" rx="6" fill="#fff" stroke="#37474f" stroke-width="1.8"/><rect x="10" y="20" width="190" height="20" rx="6" fill="#1976d2"/><rect x="10" y="34" width="190" height="6" fill="#1976d2"/><text x="20" y="34" font-size="10" fill="#fff" text-anchor="start" font-weight="bold">ダッシュボード</text><rect x="40" y="55" width="130" height="30" rx="4" fill="#1976d2"/><text x="105" y="75" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">運転開始</text><path d="M150 80 l10 16 l3 -6 l6 3z" fill="#fff" stroke="#37474f" stroke-width="1.5"/><line x1="40" y1="130" x2="170" y2="130" stroke="#90caf9" stroke-width="4" stroke-linecap="round"/><line x1="40" y1="130" x2="92" y2="130" stroke="#1976d2" stroke-width="4" stroke-linecap="round"/><circle cx="92" cy="130" r="8" fill="#1976d2"/><text x="105" y="155" font-size="11" fill="#1976d2" text-anchor="middle" font-weight="bold">40</text><rect x="245.0" y="50.0" width="110" height="40" rx="6" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="245.0" y="50.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M253.0 66 q2.5 -3.5 5 0 M262.0 66 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M255.0 72 Q260.0 78 265.0 72" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="315.0" y="74.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">ui-button</text><rect x="240.0" y="65" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="350.0" y="65" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="245.0" y="110.0" width="110" height="40" rx="6" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="245.0" y="110.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M253.0 126 q2.5 -3.5 5 0 M262.0 126 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M255.0 132 Q260.0 138 265.0 132" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="315.0" y="134.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">ui-slider</text><rect x="240.0" y="125" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="350.0" y="125" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M360.0 70 C372.5 70 372.5 70 385 70" fill="none" stroke="#999" stroke-width="2"/><rect x="401.2" y="60" width="117.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="460" y="74" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: "start"</text><path d="M360.0 130 C372.5 130 372.5 130 385 130" fill="none" stroke="#999" stroke-width="2"/><rect x="407.7" y="120" width="84.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="450" y="134" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: 40</text><path d="M172 62 C230 30 280 30 290 48" fill="none" stroke="#1976d2" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#mdbtb)"/><path d="M172 122 C220 100 280 95 290 108" fill="none" stroke="#1976d2" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#mdbtb)"/><text x="230" y="30" font-size="10" fill="#1976d2" text-anchor="middle" font-weight="bold">押す</text><text x="230" y="100" font-size="10" fill="#1976d2" text-anchor="middle" font-weight="bold">動かす</text><text x="460" y="95" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">（ボタンに設定した値）</text></svg>
+            <!-- comic:end -->
+            <figcaption>ボタンを押す、スライダーを動かすと、その値が msg になって出る</figcaption>
+        </figure>
+
+        <h2 id="section2">🔥 2. サンプルフロー</h2>
+        
+        <div class="important">
+            <p><strong>📥 サンプルフローを試す手順:</strong></p>
+            <ol>
+                <li>下のフローJSONを「コピー」ボタンでコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+                <li>エディタ右上の<strong>「デプロイ」ボタンをクリック</strong>（クリックするまでフローは動きません）</li>
+                <li>ブラウザでダッシュボード（<code>http://localhost:1880/dashboard</code>）を開き、左のメニューからページを選んで動作を確認</li>
+            </ol>
+            <p>このサイトの Dashboard 2.0 のフロー（このあとの「公式サンプルフロー」「応用フロー」と、演習の解答例）は、すべて同じダッシュボードの設定ノード（ui-base）を共有しています。2つ目以降のフローを読み込むと、「読み込もうとしているノードのいくつかは、既にワークスペース内に存在しています。」という通知が出ます。<strong>「コピーを読み込み」</strong>を選んでください。共有している設定ノードは既にあるものが使われ、ページは1つのダッシュボードにまとまります。ダッシュボード全体の見た目（ヘッダーやメニューの表示）は、最初に読み込んだフローの ui-base の設定になります。</p>
+            <p><strong>ページが表示されないとき:</strong> ダッシュボードの設定ノード（ui-base）が2つ以上あると、そのうち1つのページしか表示されません。このサイトの以前の版のフローを読み込んでいると、この状態になります。以前の版のフローのタブを削除してから、エディタの <strong>メニュー → 設定ノード</strong> を開き、画面上部の「未使用」を選んで、どのノードからも使われていない ui-group・ui-page・ui-base・ui-theme を削除します。ui-group を消すとそれを使っていた ui-page が、ui-page を消すと ui-base が未使用になるので、未使用のものが無くなるまで繰り返してください。そのあとで、フローを読み込み直します。</p>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Dashboard 2.0 の開発元である FlowFuse が公開している公式サンプルを、1つのタブにまとめたものです。出典は次の2か所です。</p>
+        <ul>
+            <li><strong>公式ドキュメント</strong>: 各ウィジェットの解説ページ（<a href="https://dashboard.flowfuse.com/" target="_blank">dashboard.flowfuse.com</a>）に載っているサンプル。表の「出典」に、載っているページを書いています</li>
+            <li><strong>GitHub examples</strong>: <a href="https://github.com/FlowFuse/node-red-dashboard/tree/main/examples" target="_blank">GitHub リポジトリの examples フォルダ</a>にあるサンプル。npm パッケージには含まれないため、Node-RED エディタの <strong>メニュー → 読み込み → サンプル</strong> には出てきません</li>
+        </ul>
+        <p>ノードの設定値とノードIDは公式のままです。このサイトで手を加えたのは次の点だけです。</p>
+        <ul>
+            <li>1つのタブにまとめ、例が重ならないよう位置をずらし、例の名前を書いたコメントノードを置いた</li>
+            <li>GitHub examples はグループ（ui-group）が空のままで、読み込んでもダッシュボードに表示されない。そこで「GitHub Examples（入力系）」ページ（<code>/flowfuse-examples-input</code>）と例ごとのグループを用意し、各ウィジェットに割り当てた</li>
+            <li>同じ設定ノード（ui-base など）が例ごとに少しずつ違う値で入っていたため、1つにそろえた</li>
+        </ul>
+        <div style="overflow-x: auto;">
+            <table>
+                <tr>
+                    <th>例（出典・表示されるページ）</th>
+                    <th>内容</th>
+                </tr>
+                <tr>
+                    <td><strong>ui-button-hold</strong><br>公式ドキュメント（ui-button）<br><code>/dashboard/<wbr>page2</code></td>
+                    <td>ボタンを押し始めた時刻（pointerdown）と離した時刻（pointerup）を受け取り、押していた時間を「Held For:」に表示します。押した時間で操作を区別する場面で使います。</td>
+                </tr>
+                <tr>
+                    <td><strong>group-dialog-type</strong><br>公式ドキュメント（ui-group）<br><code>/dashboard/<wbr>active-development</code></td>
+                    <td>ボタンでダイアログ型のグループを開き、中のフォームを送信すると ui-control で閉じます。入力欄を必要なときだけ表示する場面で使います。</td>
+                </tr>
+                <tr>
+                    <td><strong>text-input-w-button</strong><br>GitHub examples<br><code>/dashboard/<wbr>flowfuse-examples-input</code></td>
+                    <td>数値の入力欄に入れた値を、Enterキーを押すか入力欄から離れたときに debug へ出します。「Enter」ボタンは値を送るボタンではなく、入力欄へ空の文字列を送って<strong>入力欄を空にします</strong>。</td>
+                </tr>
+                <tr>
+                    <td><strong>dropdown-w-dynamic-options</strong><br>GitHub examples<br><code>/dashboard/<wbr>flowfuse-examples-input</code></td>
+                    <td>Injectノードで <code>msg.options</code> を送り、ドロップダウンの選択肢を4種類のチーズに入れ替えます。選ぶと、その値が debug に出ます。読み込んだ直後は選択肢が空なので、先に Inject のボタンを押してください。</td>
+                </tr>
+                <tr>
+                    <td><strong>radio-example</strong><br>GitHub examples<br><code>/dashboard/<wbr>flowfuse-examples-input</code></td>
+                    <td>ラジオボタンで選んだ値を、ui-text に「Emotion: Happy」のように表示します。</td>
+                </tr>
+                <tr>
+                    <td><strong>swith-w-notification</strong><br>GitHub examples<br><code>/dashboard/<wbr>flowfuse-examples-input</code></td>
+                    <td>スイッチを切り替えると、「Machine Started」または「Machine Stopped」が通知で表示されます。例の名前の綴り（swith）は公式のファイル名のままです。</td>
+                </tr>
+            </table>
+        </div>
+        <p>この公式サンプルフローには、slider と button-group の例を収録していません（slider は、表示系ガイドの公式サンプルフローにある ui-text-suffix でも使われています）。この2つは、次の応用フローで扱います。</p>
+        <details>
+            <summary>📥 入力系 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "dash2_input_official_tab",
+        "type": "tab",
+        "label": "入力系 公式サンプル",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "cmt_dash2_input_official_ui_button_hold",
+        "type": "comment",
+        "z": "dash2_input_official_tab",
+        "name": "ui-button-hold（公式ドキュメント ui-button）",
+        "info": "",
+        "x": 320,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "41af91ca7e2d0577",
+        "type": "ui-button",
+        "z": "dash2_input_official_tab",
+        "group": "4400cdcbaa768e57",
+        "name": "",
+        "label": "Hold Duration Test",
+        "order": 1,
+        "width": "3",
+        "height": "1",
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "Click",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": false,
+        "enablePointerdown": true,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "date",
+        "enablePointerup": true,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "date",
+        "x": 200,
+        "y": 150,
+        "wires": [
+            [
+                "57e8b3025bda5b1b",
+                "c09876e76c45d7fb"
+            ]
+        ]
+    },
+    {
+        "id": "57e8b3025bda5b1b",
+        "type": "debug",
+        "z": "dash2_input_official_tab",
+        "name": "debug 2569",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 380,
+        "y": 110,
+        "wires": []
+    },
+    {
+        "id": "c09876e76c45d7fb",
+        "type": "join",
+        "z": "dash2_input_official_tab",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "_event.type",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 360,
+        "y": 150,
+        "wires": [
+            [
+                "9503bfb0e2713b08"
+            ]
+        ]
+    },
+    {
+        "id": "9503bfb0e2713b08",
+        "type": "change",
+        "z": "dash2_input_official_tab",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload.held",
+                "pt": "msg",
+                "to": "$number(msg.payload.pointerup) - $number(msg.payload.pointerdown)",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 530,
+        "y": 150,
+        "wires": [
+            [
+                "d289e0f09ddd90f9",
+                "6314f8f6c76cc4e5"
+            ]
+        ]
+    },
+    {
+        "id": "d289e0f09ddd90f9",
+        "type": "debug",
+        "z": "dash2_input_official_tab",
+        "name": "debug 2571",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 720,
+        "y": 150,
+        "wires": []
+    },
+    {
+        "id": "ac3f3589547ed27b",
+        "type": "ui-text",
+        "z": "dash2_input_official_tab",
+        "group": "4400cdcbaa768e57",
+        "order": 2,
+        "width": "3",
+        "height": "1",
+        "name": "",
+        "label": "Held For:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "className": "",
+        "x": 930,
+        "y": 110,
+        "wires": []
+    },
+    {
+        "id": "6314f8f6c76cc4e5",
+        "type": "change",
+        "z": "dash2_input_official_tab",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "msg.payload.held &amp; \"ms\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 750,
+        "y": 110,
+        "wires": [
+            [
+                "ac3f3589547ed27b"
+            ]
+        ]
+    },
+    {
+        "id": "cmt_dash2_input_official_group_dialog_type",
+        "type": "comment",
+        "z": "dash2_input_official_tab",
+        "name": "group-dialog-type（公式ドキュメント ui-group）",
+        "info": "",
+        "x": 320,
+        "y": 230,
+        "wires": []
+    },
+    {
+        "id": "0aa38a714b8a3d67",
+        "type": "ui-form",
+        "z": "dash2_input_official_tab",
+        "name": "",
+        "group": "c7871ac53089d535",
+        "label": "New User",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "options": [
+            {
+                "label": "Name",
+                "key": "name",
+                "type": "text",
+                "required": true,
+                "rows": null
+            },
+            {
+                "label": "Admin",
+                "key": "isAdmin",
+                "type": "switch",
+                "required": false,
+                "rows": null
+            }
+        ],
+        "formValue": {
+            "name": "",
+            "isAdmin": false
+        },
+        "payload": "",
+        "submit": "Add",
+        "cancel": "clear",
+        "resetOnSubmit": true,
+        "topic": "topic",
+        "topicType": "msg",
+        "splitLayout": "",
+        "className": "",
+        "passthru": false,
+        "dropdownOptions": [],
+        "x": 200,
+        "y": 280,
+        "wires": [
+            [
+                "adbd76ecf97076a1"
+            ]
+        ]
+    },
+    {
+        "id": "fa4925a5253341ce",
+        "type": "ui-control",
+        "z": "dash2_input_official_tab",
+        "name": "",
+        "ui": "c2e1aa56f50f03bd",
+        "events": "all",
+        "inputMode": "payload",
+        "x": 560,
+        "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "adbd76ecf97076a1",
+        "type": "change",
+        "z": "dash2_input_official_tab",
+        "name": "Hide Dialog",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"groups\":{\"hide\":[\"Active Development:Dialog Group\"]}}",
+                "tot": "json"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 370,
+        "y": 280,
+        "wires": [
+            [
+                "fa4925a5253341ce",
+                "b9d77a856b1be020"
+            ]
+        ]
+    },
+    {
+        "id": "294ac777d99f5789",
+        "type": "ui-button",
+        "z": "dash2_input_official_tab",
+        "group": "497106faf38a5190",
+        "name": "",
+        "label": "Add User (Dialog)",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "{\"groups\":{\"show\":[\"Active Development:Dialog Group\"]}}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "x": 350,
+        "y": 320,
+        "wires": [
+            [
+                "fa4925a5253341ce",
+                "b9d77a856b1be020"
+            ]
+        ]
+    },
+    {
+        "id": "b9d77a856b1be020",
+        "type": "debug",
+        "z": "dash2_input_official_tab",
+        "name": "debug 2572",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 570,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "cmt_dash2_input_official_text_input_w_button",
+        "type": "comment",
+        "z": "dash2_input_official_tab",
+        "name": "text-input-w-button（GitHub examples）",
+        "info": "",
+        "x": 320,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "f64abb39012dfbf7",
+        "type": "ui-text-input",
+        "z": "dash2_input_official_tab",
+        "group": "dash2_input_gh_grp_text_input_w_button",
+        "name": "Temp Setpoint",
+        "label": "Number",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "topic": "topic",
+        "topicType": "msg",
+        "mode": "number",
+        "delay": 300,
+        "passthru": false,
+        "sendOnDelay": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "x": 370,
+        "y": 450,
+        "wires": [
+            [
+                "07cccb1132285b1d"
+            ]
+        ]
+    },
+    {
+        "id": "07cccb1132285b1d",
+        "type": "debug",
+        "z": "dash2_input_official_tab",
+        "name": "debug 19",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 550,
+        "y": 450,
+        "wires": []
+    },
+    {
+        "id": "d3da83fae5463c26",
+        "type": "ui-button",
+        "z": "dash2_input_official_tab",
+        "group": "dash2_input_gh_grp_text_input_w_button",
+        "name": "",
+        "label": "Enter",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "x": 200,
+        "y": 450,
+        "wires": [
+            [
+                "f64abb39012dfbf7"
+            ]
+        ]
+    },
+    {
+        "id": "cmt_dash2_input_official_dropdown_w_dynamic_options",
+        "type": "comment",
+        "z": "dash2_input_official_tab",
+        "name": "dropdown-w-dynamic-options（GitHub examples）",
+        "info": "",
+        "x": 320,
+        "y": 530,
+        "wires": []
+    },
+    {
+        "id": "c68b5b27e2406dac",
+        "type": "inject",
+        "z": "dash2_input_official_tab",
+        "name": "",
+        "props": [
+            {
+                "p": "options",
+                "v": "[{\"value\":\"cheddar\",\"label\":\"Cheddar\"},{\"value\":\"brie\",\"label\":\"Brie\"},{\"value\":\"parmesan\",\"label\":\"Parmesan\"},{\"value\":\"gruyere\",\"label\":\"Gruyere\"}]",
+                "vt": "json"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 200,
+        "y": 580,
+        "wires": [
+            [
+                "511030e7cf60fd3d"
+            ]
+        ]
+    },
+    {
+        "id": "511030e7cf60fd3d",
+        "type": "ui-dropdown",
+        "z": "dash2_input_official_tab",
+        "group": "dash2_input_gh_grp_dropdown_w_dynamic_options",
+        "name": "",
+        "label": "Select Option:",
+        "tooltip": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "options": [
+            {
+                "label": "",
+                "value": "",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "x": 390,
+        "y": 580,
+        "wires": [
+            [
+                "605f48154038b399"
+            ]
+        ]
+    },
+    {
+        "id": "605f48154038b399",
+        "type": "debug",
+        "z": "dash2_input_official_tab",
+        "name": "debug 21",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 580,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "cmt_dash2_input_official_radio_example",
+        "type": "comment",
+        "z": "dash2_input_official_tab",
+        "name": "radio-example（GitHub examples）",
+        "info": "",
+        "x": 320,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "972184369b9c2039",
+        "type": "ui-radio-group",
+        "z": "dash2_input_official_tab",
+        "group": "dash2_input_gh_grp_radio_example",
+        "name": "Emotion Meter",
+        "label": "Select Option:",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "columns": 1,
+        "passthru": false,
+        "options": [
+            {
+                "label": "Happy",
+                "value": "Happy",
+                "type": "str"
+            },
+            {
+                "label": "Sad",
+                "value": "Sad",
+                "type": "str"
+            },
+            {
+                "label": "Scared",
+                "value": "Scared",
+                "type": "str"
+            },
+            {
+                "label": "Indifferent",
+                "value": "Indifferent",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "x": 200,
+        "y": 710,
+        "wires": [
+            [
+                "c1bacd6c8805dae3"
+            ]
+        ]
+    },
+    {
+        "id": "c1bacd6c8805dae3",
+        "type": "ui-text",
+        "z": "dash2_input_official_tab",
+        "group": "dash2_input_gh_grp_radio_example",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Emotion:",
+        "format": "{{msg.payload}}",
+        "layout": "row-center",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "className": "",
+        "x": 380,
+        "y": 710,
+        "wires": []
+    },
+    {
+        "id": "cmt_dash2_input_official_swith_w_notification",
+        "type": "comment",
+        "z": "dash2_input_official_tab",
+        "name": "swith-w-notification（GitHub examples）",
+        "info": "",
+        "x": 320,
+        "y": 790,
+        "wires": []
+    },
+    {
+        "id": "beaecd4993da0288",
+        "type": "ui-switch",
+        "z": "dash2_input_official_tab",
+        "name": "",
+        "label": "switch",
+        "group": "dash2_input_gh_grp_swith_w_notification",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "onvalue": "Machine Started",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "Machine Stopped",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 200,
+        "y": 840,
+        "wires": [
+            [
+                "e1f9ad3e5063e8ae"
+            ]
+        ]
+    },
+    {
+        "id": "e1f9ad3e5063e8ae",
+        "type": "ui-notification",
+        "z": "dash2_input_official_tab",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "top right",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "3",
+        "showCountdown": true,
+        "outputs": 0,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "raw": false,
+        "className": "",
+        "name": "",
+        "x": 380,
+        "y": 840,
+        "wires": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-control",
+            "ui-notification",
+            "ui-text",
+            "ui-template"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "none",
+        "navigationStyle": "default",
+        "titleBarStyle": "default"
+    },
+    {
+        "id": "afa24cae12543ca5",
+        "type": "ui-theme",
+        "name": "Example Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#fafdff",
+            "groupOutline": "#000000"
+        },
+        "sizes": {
+            "groupGap": "12px",
+            "widgetGap": "12px",
+            "pagePadding": "12px",
+            "groupBorderRadius": "0px",
+            "density": "default"
+        }
+    },
+    {
+        "id": "129e99574def90a3",
+        "type": "ui-theme",
+        "name": "Custom Theme",
+        "colors": {
+            "surface": "#000000",
+            "primary": "#ff4000",
+            "bgPage": "#f0f0f0",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9d9"
+        },
+        "sizes": {
+            "pagePadding": "24px",
+            "groupGap": "12px",
+            "groupBorderRadius": "9px",
+            "widgetGap": "6px",
+            "density": "default"
+        }
+    },
+    {
+        "id": "ea42e606327de0a5",
+        "type": "ui-page",
+        "name": "Demo Page",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/page2",
+        "icon": "",
+        "layout": "grid",
+        "theme": "afa24cae12543ca5",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 23,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "22b5519aa675ad88",
+        "type": "ui-page",
+        "name": "Active Development",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/active-development",
+        "icon": "forum",
+        "layout": "grid",
+        "theme": "129e99574def90a3",
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "dash2_input_gh_page",
+        "type": "ui-page",
+        "name": "GitHub Examples（入力系）",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/flowfuse-examples-input",
+        "icon": "github",
+        "layout": "grid",
+        "theme": "afa24cae12543ca5",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 30,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "4400cdcbaa768e57",
+        "type": "ui-group",
+        "name": "Hold Duration Test",
+        "page": "ea42e606327de0a5",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "c7871ac53089d535",
+        "type": "ui-group",
+        "name": "Dialog Group",
+        "page": "22b5519aa675ad88",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "dialog"
+    },
+    {
+        "id": "497106faf38a5190",
+        "type": "ui-group",
+        "name": "Button Groups",
+        "page": "22b5519aa675ad88",
+        "width": "6",
+        "height": "1",
+        "order": 10,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "dash2_input_gh_grp_text_input_w_button",
+        "type": "ui-group",
+        "name": "text-input-w-button",
+        "page": "dash2_input_gh_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "dash2_input_gh_grp_dropdown_w_dynamic_options",
+        "type": "ui-group",
+        "name": "dropdown-w-dynamic-options",
+        "page": "dash2_input_gh_page",
+        "width": "6",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "dash2_input_gh_grp_radio_example",
+        "type": "ui-group",
+        "name": "radio-example",
+        "page": "dash2_input_gh_page",
+        "width": "6",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "dash2_input_gh_grp_swith_w_notification",
+        "type": "ui-group",
+        "name": "swith-w-notification",
+        "page": "dash2_input_gh_page",
+        "width": "6",
+        "height": "1",
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    }
+]</div>
+        </details>
+
+        <h3>応用（サイト独自）: 全パターンのサンプル</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。このガイドで説明する8種類のウィジェットの使い方を、1つのタブにまとめています。ダッシュボードでは <code>/dashboard/input-widgets</code> に表示されます。3章以降の説明は、このフローを例に進めます。</p>
+        <details>
+            <summary>📋 応用フローJSON（クリックで展開）</summary>
+            <p style="margin: 10px 0; color: #666;"><small>このサンプルには ui-button, ui-switch, ui-slider, ui-dropdown, ui-text-input, ui-form, ui-radio-group, ui-button-group の全パターンが含まれています</small></p>
+            <div class="flow-json">[
+    {
+        "id": "dc9d5574040bffd4",
+        "type": "tab",
+        "label": "入力系ウィジェット",
+        "disabled": false,
+        "info": "Dashboard 2.0 入力系ウィジェットのサンプル"
+    },
+    {
+        "id": "be670a85ab841705",
+        "type": "comment",
+        "z": "dc9d5574040bffd4",
+        "name": "━━━ 🔘 ui-button サンプル ━━━",
+        "info": "",
+        "x": 160,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "ece91638e37ec853",
+        "type": "ui-button",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_button",
+        "name": "シンプルボタン",
+        "label": "クリック",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "ボタンが押されました",
+        "payloadType": "str",
+        "topic": "button",
+        "topicType": "str",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "a2ed2e2ca5aa8e31"
+            ]
+        ]
+    },
+    {
+        "id": "4225585b61928a55",
+        "type": "ui-button",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_button",
+        "name": "アイコンボタン",
+        "label": "電源",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "mdi-power",
+        "iconPosition": "left",
+        "payload": "power_toggle",
+        "payloadType": "str",
+        "topic": "power",
+        "topicType": "str",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "x": 140,
+        "y": 160,
+        "wires": [
+            [
+                "a2ed2e2ca5aa8e31"
+            ]
+        ]
+    },
+    {
+        "id": "d8874e2fef2314b7",
+        "type": "ui-button",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_button",
+        "name": "スタイル付きボタン",
+        "label": "緊急停止",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "color": "#ffffff",
+        "bgcolor": "#f44336",
+        "className": "",
+        "icon": "mdi-alert-octagon",
+        "iconPosition": "left",
+        "payload": "emergency_stop",
+        "payloadType": "str",
+        "topic": "emergency",
+        "topicType": "str",
+        "buttonColor": "#f44336",
+        "textColor": "#ffffff",
+        "iconColor": "#ffffff",
+        "x": 150,
+        "y": 220,
+        "wires": [
+            [
+                "a2ed2e2ca5aa8e31"
+            ]
+        ]
+    },
+    {
+        "id": "a2ed2e2ca5aa8e31",
+        "type": "debug",
+        "z": "dc9d5574040bffd4",
+        "name": "ボタン出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 370,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "d1ca70d8bde0cc9d",
+        "type": "comment",
+        "z": "dc9d5574040bffd4",
+        "name": "━━━ 🔛 ui-switch サンプル ━━━",
+        "info": "",
+        "x": 160,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "00fcb50fa09dd2ac",
+        "type": "ui-switch",
+        "z": "dc9d5574040bffd4",
+        "name": "シンプルスイッチ",
+        "label": "LEDライト",
+        "group": "input_ui_group_switch",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "decouple": false,
+        "topic": "led",
+        "topicType": "str",
+        "className": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 150,
+        "y": 360,
+        "wires": [
+            [
+                "238baaea30514539"
+            ]
+        ]
+    },
+    {
+        "id": "91c32f80c0b6e1c1",
+        "type": "ui-switch",
+        "z": "dc9d5574040bffd4",
+        "name": "カスタム値スイッチ",
+        "label": "モーター",
+        "group": "input_ui_group_switch",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "decouple": false,
+        "topic": "motor",
+        "topicType": "str",
+        "className": "",
+        "onvalue": "running",
+        "onvalueType": "str",
+        "onicon": "mdi-play",
+        "oncolor": "#4caf50",
+        "offvalue": "stopped",
+        "offvalueType": "str",
+        "officon": "mdi-stop",
+        "offcolor": "#f44336",
+        "x": 160,
+        "y": 420,
+        "wires": [
+            [
+                "238baaea30514539"
+            ]
+        ]
+    },
+    {
+        "id": "620f3ae577d53309",
+        "type": "inject",
+        "z": "dc9d5574040bffd4",
+        "name": "ON",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "true",
+        "payloadType": "bool",
+        "x": 110,
+        "y": 480,
+        "wires": [
+            [
+                "00fcb50fa09dd2ac"
+            ]
+        ]
+    },
+    {
+        "id": "37f962b4b904eddc",
+        "type": "inject",
+        "z": "dc9d5574040bffd4",
+        "name": "OFF",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "false",
+        "payloadType": "bool",
+        "x": 110,
+        "y": 520,
+        "wires": [
+            [
+                "00fcb50fa09dd2ac"
+            ]
+        ]
+    },
+    {
+        "id": "238baaea30514539",
+        "type": "debug",
+        "z": "dc9d5574040bffd4",
+        "name": "スイッチ出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 390,
+        "y": 390,
+        "wires": []
+    },
+    {
+        "id": "468c322b2e538d5a",
+        "type": "comment",
+        "z": "dc9d5574040bffd4",
+        "name": "━━━ 🎚️ ui-slider サンプル ━━━",
+        "info": "",
+        "x": 160,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "6a66ddbd42f6407b",
+        "type": "ui-slider",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_slider",
+        "name": "音量スライダー",
+        "label": "音量",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "outs": "all",
+        "topic": "volume",
+        "topicType": "str",
+        "showTicks": "always",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "className": "",
+        "iconPrepend": "",
+        "iconAppend": "",
+        "color": "",
+        "thumbLabel": true,
+        "x": 160,
+        "y": 660,
+        "wires": [
+            [
+                "af3a4d9e66ee60b8"
+            ]
+        ]
+    },
+    {
+        "id": "93f40d44ae6feb64",
+        "type": "ui-slider",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_slider",
+        "name": "温度設定",
+        "label": "設定温度",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "outs": "end",
+        "topic": "temperature",
+        "topicType": "str",
+        "showTicks": "always",
+        "min": 16,
+        "max": 30,
+        "step": 0.5,
+        "className": "",
+        "iconPrepend": "",
+        "iconAppend": "",
+        "color": "",
+        "thumbLabel": true,
+        "x": 140,
+        "y": 720,
+        "wires": [
+            [
+                "af3a4d9e66ee60b8"
+            ]
+        ]
+    },
+    {
+        "id": "25b20ed45938fd90",
+        "type": "inject",
+        "z": "dc9d5574040bffd4",
+        "name": "50%",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "50",
+        "payloadType": "num",
+        "x": 110,
+        "y": 780,
+        "wires": [
+            [
+                "6a66ddbd42f6407b"
+            ]
+        ]
+    },
+    {
+        "id": "af3a4d9e66ee60b8",
+        "type": "debug",
+        "z": "dc9d5574040bffd4",
+        "name": "スライダー出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 400,
+        "y": 690,
+        "wires": []
+    },
+    {
+        "id": "5b6a7ff04b25578f",
+        "type": "comment",
+        "z": "dc9d5574040bffd4",
+        "name": "━━━ 📋 ui-dropdown サンプル ━━━",
+        "info": "",
+        "x": 170,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "12e94b91f71bbbcf",
+        "type": "ui-dropdown",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_select",
+        "name": "複数選択",
+        "label": "通知先",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": true,
+        "chips": true,
+        "clearable": true,
+        "options": [
+            {
+                "label": "メール",
+                "value": "email",
+                "type": "str"
+            },
+            {
+                "label": "Slack",
+                "value": "slack",
+                "type": "str"
+            },
+            {
+                "label": "LINE",
+                "value": "line",
+                "type": "str"
+            },
+            {
+                "label": "SMS",
+                "value": "sms",
+                "type": "str"
+            }
+        ],
+        "topic": "notify",
+        "topicType": "str",
+        "className": "",
+        "x": 140,
+        "y": 980,
+        "wires": [
+            [
+                "0b4c0c9ed1f1d045"
+            ]
+        ]
+    },
+    {
+        "id": "0b4c0c9ed1f1d045",
+        "type": "debug",
+        "z": "dc9d5574040bffd4",
+        "name": "ドロップダウン出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 410,
+        "y": 950,
+        "wires": []
+    },
+    {
+        "id": "c193745151fcb0b4",
+        "type": "inject",
+        "z": "dc9d5574040bffd4",
+        "name": "地域オプション",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 1080,
+        "wires": [
+            [
+                "d160c692c0ee4652"
+            ]
+        ]
+    },
+    {
+        "id": "d160c692c0ee4652",
+        "type": "function",
+        "z": "dc9d5574040bffd4",
+        "name": "options生成",
+        "func": "msg.options = [\n    {\"label\": \"東京\", \"value\": \"tokyo\"},\n    {\"label\": \"大阪\", \"value\": \"osaka\"},\n    {\"label\": \"福岡\", \"value\": \"fukuoka\"}\n];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 1080,
+        "wires": [
+            [
+                "f5c5e9da805c49a3"
+            ]
+        ]
+    },
+    {
+        "id": "ade09c3acb1fe939",
+        "type": "comment",
+        "z": "dc9d5574040bffd4",
+        "name": "━━━ ⌨️ ui-text-input サンプル ━━━",
+        "info": "",
+        "x": 180,
+        "y": 1200,
+        "wires": []
+    },
+    {
+        "id": "b2b1827a4fa85257",
+        "type": "ui-text-input",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_text",
+        "name": "名前入力",
+        "label": "お名前",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "topic": "name",
+        "topicType": "str",
+        "mode": "text",
+        "delay": 300,
+        "passthru": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "x": 160,
+        "y": 1240,
+        "wires": [
+            [
+                "b3dafd0ddf1ea511"
+            ]
+        ]
+    },
+    {
+        "id": "748bbaef47aee09f",
+        "type": "ui-text-input",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_text",
+        "name": "数値入力",
+        "label": "数量",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "topic": "quantity",
+        "topicType": "str",
+        "mode": "number",
+        "delay": 300,
+        "passthru": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "x": 160,
+        "y": 1300,
+        "wires": [
+            [
+                "b3dafd0ddf1ea511"
+            ]
+        ]
+    },
+    {
+        "id": "0616f421b8a4a8df",
+        "type": "ui-text-input",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_text",
+        "name": "パスワード入力",
+        "label": "パスワード",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "topic": "password",
+        "topicType": "str",
+        "mode": "password",
+        "delay": 300,
+        "passthru": false,
+        "sendOnBlur": true,
+        "sendOnEnter": true,
+        "className": "",
+        "x": 180,
+        "y": 1360,
+        "wires": [
+            [
+                "b3dafd0ddf1ea511"
+            ]
+        ]
+    },
+    {
+        "id": "b3dafd0ddf1ea511",
+        "type": "debug",
+        "z": "dc9d5574040bffd4",
+        "name": "テキスト入力出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 430,
+        "y": 1300,
+        "wires": []
+    },
+    {
+        "id": "47ba59b4af0b82be",
+        "type": "comment",
+        "z": "dc9d5574040bffd4",
+        "name": "━━━ 📝 ui-form サンプル ━━━",
+        "info": "",
+        "x": 160,
+        "y": 1440,
+        "wires": []
+    },
+    {
+        "id": "421878c92ed51ea6",
+        "type": "ui-form",
+        "z": "dc9d5574040bffd4",
+        "name": "ユーザー登録フォーム",
+        "group": "input_ui_group_form",
+        "label": "",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "options": [
+            {
+                "label": "名前",
+                "key": "name",
+                "type": "text",
+                "required": true,
+                "rows": null
+            },
+            {
+                "label": "メール",
+                "key": "email",
+                "type": "email",
+                "required": true,
+                "rows": null
+            },
+            {
+                "label": "年齢",
+                "key": "age",
+                "type": "number",
+                "required": false,
+                "rows": null
+            },
+            {
+                "label": "コメント",
+                "key": "comment",
+                "type": "multiline",
+                "required": false,
+                "rows": 3
+            }
+        ],
+        "resetOnSubmit": true,
+        "topic": "user_registration",
+        "topicType": "str",
+        "splitLayout": false,
+        "className": "",
+        "x": 200,
+        "y": 1500,
+        "wires": [
+            [
+                "596b1eee63dc8533"
+            ]
+        ]
+    },
+    {
+        "id": "596b1eee63dc8533",
+        "type": "debug",
+        "z": "dc9d5574040bffd4",
+        "name": "フォーム出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 430,
+        "y": 1500,
+        "wires": []
+    },
+    {
+        "id": "comment_radio_group",
+        "type": "comment",
+        "z": "dc9d5574040bffd4",
+        "name": "━━━ 🔘 ui-radio-group サンプル ━━━",
+        "info": "",
+        "x": 180,
+        "y": 1580,
+        "wires": []
+    },
+    {
+        "id": "ui_radio_priority",
+        "type": "ui-radio-group",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_radio",
+        "name": "優先度選択",
+        "label": "優先度",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "topic": "priority",
+        "topicType": "str",
+        "passthru": false,
+        "options": [
+            {
+                "label": "🔴 高",
+                "value": "high"
+            },
+            {
+                "label": "🟡 中",
+                "value": "medium"
+            },
+            {
+                "label": "🟢 低",
+                "value": "low"
+            }
+        ],
+        "className": "",
+        "x": 160,
+        "y": 1640,
+        "wires": [
+            [
+                "debug_radio_group"
+            ]
+        ]
+    },
+    {
+        "id": "debug_radio_group",
+        "type": "debug",
+        "z": "dc9d5574040bffd4",
+        "name": "ラジオ出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 370,
+        "y": 1640,
+        "wires": []
+    },
+    {
+        "id": "comment_button_group",
+        "type": "comment",
+        "z": "dc9d5574040bffd4",
+        "name": "━━━ 🎛️ ui-button-group サンプル ━━━",
+        "info": "",
+        "x": 190,
+        "y": 1720,
+        "wires": []
+    },
+    {
+        "id": "ui_button_group_mode",
+        "type": "ui-button-group",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_btngroup",
+        "name": "表示モード",
+        "label": "表示モード",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "topic": "display_mode",
+        "topicType": "str",
+        "passthru": false,
+        "options": [
+            {
+                "label": "リスト",
+                "value": "list",
+                "icon": "mdi-format-list-bulleted",
+                "color": ""
+            },
+            {
+                "label": "グリッド",
+                "value": "grid",
+                "icon": "mdi-grid",
+                "color": ""
+            },
+            {
+                "label": "カード",
+                "value": "card",
+                "icon": "mdi-card-outline",
+                "color": ""
+            }
+        ],
+        "className": "",
+        "rounded": false,
+        "useThemeColors": true,
+        "x": 160,
+        "y": 1780,
+        "wires": [
+            [
+                "debug_button_group"
+            ]
+        ]
+    },
+    {
+        "id": "debug_button_group",
+        "type": "debug",
+        "z": "dc9d5574040bffd4",
+        "name": "ボタングループ出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 410,
+        "y": 1780,
+        "wires": []
+    },
+    {
+        "id": "f5c5e9da805c49a3",
+        "type": "ui-dropdown",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_select",
+        "name": "動作モード（動的）",
+        "label": "動的オプション",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "自動",
+                "value": "auto",
+                "type": "str"
+            },
+            {
+                "label": "手動",
+                "value": "manual",
+                "type": "str"
+            },
+            {
+                "label": "停止",
+                "value": "stop",
+                "type": "str"
+            }
+        ],
+        "topic": "mode",
+        "topicType": "str",
+        "className": "",
+        "typeIsComboBox": true,
+        "msgTrigger": "onChange",
+        "x": 560,
+        "y": 1080,
+        "wires": [
+            [
+                "0b4c0c9ed1f1d045"
+            ]
+        ]
+    },
+    {
+        "id": "7084e3a37c4c1ea5",
+        "type": "ui-dropdown",
+        "z": "dc9d5574040bffd4",
+        "group": "input_ui_group_select",
+        "name": "動作モード",
+        "label": "動作モード",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "自動",
+                "value": "auto",
+                "type": "str"
+            },
+            {
+                "label": "手動",
+                "value": "manual",
+                "type": "str"
+            },
+            {
+                "label": "停止",
+                "value": "stop",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "typeIsComboBox": true,
+        "msgTrigger": "onChange",
+        "x": 150,
+        "y": 940,
+        "wires": [
+            [
+                "0b4c0c9ed1f1d045"
+            ]
+        ]
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showPageTitle": true,
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "input_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#b92d5d",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px",
+            "density": "default"
+        }
+    },
+    {
+        "id": "input_ui_page",
+        "type": "ui-page",
+        "name": "入力系サンプル",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/input-widgets",
+        "icon": "mdi-gamepad-variant",
+        "layout": "grid",
+        "theme": "input_ui_theme",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "order": 2,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "input_ui_group_radio",
+        "type": "ui-group",
+        "name": "🔘 ラジオボタン",
+        "page": "input_ui_page",
+        "width": "6",
+        "height": "4",
+        "order": 7,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "input_ui_group_btngroup",
+        "type": "ui-group",
+        "name": "🎛️ ボタングループ",
+        "page": "input_ui_page",
+        "width": "6",
+        "height": "4",
+        "order": 8,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "input_ui_group_button",
+        "type": "ui-group",
+        "name": "🔘 ボタン",
+        "page": "input_ui_page",
+        "width": "6",
+        "height": "4",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "input_ui_group_switch",
+        "type": "ui-group",
+        "name": "🔛 スイッチ",
+        "page": "input_ui_page",
+        "width": "6",
+        "height": "4",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "input_ui_group_slider",
+        "type": "ui-group",
+        "name": "🎚️ スライダー",
+        "page": "input_ui_page",
+        "width": "6",
+        "height": "4",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "input_ui_group_select",
+        "type": "ui-group",
+        "name": "📋 選択系",
+        "page": "input_ui_page",
+        "width": "6",
+        "height": "6",
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "input_ui_group_text",
+        "type": "ui-group",
+        "name": "⌨️ テキスト入力",
+        "page": "input_ui_page",
+        "width": "6",
+        "height": "6",
+        "order": 5,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "input_ui_group_form",
+        "type": "ui-group",
+        "name": "📝 フォーム",
+        "page": "input_ui_page",
+        "width": "6",
+        "height": "8",
+        "order": 6,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "012aac34447c496d",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.29.0"
+        }
+    }
+]</div>
+        </details>
+        
+        <h2 id="section3">🔘 3. button（ボタン）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-input">入力</span>
+                button ウィジェット
+            </h3>
+            <p>クリックすると設定した値を<code>msg.payload</code>として送信するボタンです。アイコン、色などをカスタマイズできます。</p>
+        </div>
+        
+        <h4>📋 主要プロパティ</h4>
+        
+        <p>エディターは日本語化されている（<code>ui_button</code> の ja ロケールあり）。一部のキー（イベント有効化・色）は ja 翻訳がなく英語表示のままなので、その項目だけ「英語ラベル（日本語訳）」で示す。表はエディターの上から下への並びに沿う。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>デフォルト</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>フローエディター上でノードを識別する管理名。ダッシュボードの表示には影響しない。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>グループ</strong></td>
+                <td>ボタンを配置するダッシュボードのグループ。</td>
+                <td>（必須）</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>グループ内で占める幅と高さ。0 のときはグループ幅に自動でそろえる。</td>
+                <td>自動</td>
+            </tr>
+            <tr>
+                <td><strong>アイコン</strong></td>
+                <td>ボタンに表示する Material Design Icons（<code>mdi-</code> 接頭辞で指定）。右隣の選択（Left／Right）でアイコンを左右どちらに置くかを決める。</td>
+                <td>（なし）</td>
+            </tr>
+            <tr>
+                <td><strong>ラベル</strong></td>
+                <td>ボタン面に表示する文字列。</td>
+                <td>"button"</td>
+            </tr>
+            <tr>
+                <td><strong>クラス</strong></td>
+                <td>ボタンに付与する任意の CSS クラス名。スタイルを細かく調整するときに使う。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Enable pointerdown event</strong>（押下イベントを有効化）</td>
+                <td>ボタンを押し込んだ瞬間（pointerdown）に送信するか。有効化すると専用のペイロード欄が現れる。</td>
+                <td>オフ</td>
+            </tr>
+            <tr>
+                <td><strong>Enable pointerup event</strong>（離上イベントを有効化）</td>
+                <td>ボタンから指を離した瞬間（pointerup）に送信するか。有効化すると専用のペイロード欄が現れる。</td>
+                <td>オフ</td>
+            </tr>
+            <tr>
+                <td><strong>Enable click event</strong>（クリックイベントを有効化）</td>
+                <td>クリック完了時に送信するか。通常のボタン送信はこれにあたる。</td>
+                <td>有効</td>
+            </tr>
+            <tr>
+                <td><strong>ペイロード</strong></td>
+                <td>クリック時に送信する <code>msg.payload</code>。右側の型セレクタ（typedInput）で文字列・数値・JSON などの型を選ぶ。</td>
+                <td>文字列・（空）</td>
+            </tr>
+            <tr>
+                <td><strong>入力にメッセージが届けることでクリックを再現:</strong></td>
+                <td>入力にメッセージが届いたとき、画面上のクリックと同じ動作（ペイロード送信）を行う。</td>
+                <td>オフ</td>
+            </tr>
+            <tr>
+                <td><strong>トピック</strong></td>
+                <td>「Always Send:」の下にある欄。送信メッセージに付ける <code>msg.topic</code>。型セレクタ付き。</td>
+                <td>"topic"</td>
+            </tr>
+            <tr>
+                <td><strong>Background</strong>（背景色）</td>
+                <td>ボタンの背景色。空ならテーマの色を使う。例: <code>green</code> や <code>#a5a5a5</code>。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Text</strong>（文字色）</td>
+                <td>ボタンの文字色。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Icon</strong>（アイコン色）</td>
+                <td>アイコンの色。</td>
+                <td>（空）</td>
+            </tr>
+        </table>
+
+        <h4>🎯 使用パターン</h4>
+
+        <div class="mode-section">
+            <h4>パターン1: シンプルなボタン</h4>
+            <p><strong>用途:</strong> 押されたことをきっかけにした処理の起動</p>
+            <p>基本的なボタンで固定値を送信します。</p>
+            <div class="node-example">
+                <span class="node node-ui-button">ui-button</span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// クリック時の出力
+msg.payload = "ボタンが押されました"
+msg.topic = "button"</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン2: アイコン付きボタン</h4>
+            <p><strong>用途:</strong> 絵記号で役割を示す省スペースなボタン</p>
+            <p>アイコンを表示したボタンです。アイコンは<a href="https://pictogrammers.com/library/mdi/" target="_blank">Material Design Icons</a>から選択でき、<code>mdi-</code>プレフィックスを付けて指定します。</p>
+            <div class="node-example">
+                <span class="node node-ui-button">ui-button<br><small>🔌 電源</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// アイコン: mdi-power
+// Payload: "power_toggle"
+
+// クリック時の出力
+msg.payload = "power_toggle"
+msg.topic = "power"</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン3: スタイル付きボタン</h4>
+            <p><strong>用途:</strong> 重要な操作や危険な操作の色による区別</p>
+            <p>背景色・テキスト色をカスタマイズした目立つボタンです。</p>
+            <div class="node-example">
+                <span class="node node-ui-button">ui-button<br><small>⚠️ 緊急停止</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// 設定
+Background: #f44336 (赤)
+Text: #ffffff (白)
+アイコン: mdi-alert-octagon</div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>💡 動的プロパティ更新:</strong></p>
+            <p><code>msg.ui_update</code>でボタンの外観を動的に変更できます。</p>
+            <div class="dynamic-prop">msg.ui_update = { "label": "処理中...", "icon": "mdi-loading", "buttonColor": "#ff9800" }</div>
+        </div>
+        
+        <h2 id="section4">🔛 4. switch（スイッチ）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-both">入出力</span>
+                switch ウィジェット
+            </h3>
+            <p>ON/OFFを切り替えるトグルスイッチです。状態を表示しつつ、ユーザーの操作で値を送信します。<code>msg.payload</code>で状態を設定することもできます。</p>
+        </div>
+        
+        <h4>📋 主要プロパティ</h4>
+        
+        <p>switch ウィジェットは ja ロケールがなく、エディター表示は英語（「名前」は Node-RED 共通項目なので日本語）。英語項目は「英語ラベル（日本語訳）」で示す。表はエディターの上から下への並びに沿う。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>デフォルト</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>フローエディター上でノードを識別する管理名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>スイッチを配置するダッシュボードのグループ。</td>
+                <td>（必須）</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>グループ内で占める幅と高さ。0 で自動。</td>
+                <td>自動</td>
+            </tr>
+            <tr>
+                <td><strong>Label</strong>（ラベル）</td>
+                <td>スイッチの横に表示する文字列。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Clickable</strong>（クリック可能範囲）</td>
+                <td>どこをクリックで切り替えられるか。Only switch（スイッチのみ）／Label and switch（ラベルとスイッチ）／Entire line（行全体）／None（操作不可）。</td>
+                <td>Only switch</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（クラス）</td>
+                <td>任意の CSS クラス名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Layout</strong>（レイアウト）</td>
+                <td>ラベルとスイッチの配置を選ぶプリセット（アイコンで選択）。</td>
+                <td>（既定）</td>
+            </tr>
+            <tr>
+                <td><strong>Icon</strong>（アイコン）</td>
+                <td>Default（既定の丸トグル）か Custom（自前アイコン）かを選ぶ。Custom にすると On Icon・Off Icon と各色（Colour）の欄が現れる。</td>
+                <td>Default</td>
+            </tr>
+            <tr>
+                <td><strong>If msg arrives on input, pass through to output:</strong>（入力メッセージを出力にパススルー）</td>
+                <td>入力で状態を更新したとき、その入力メッセージをそのまま出力にも流すか。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Indicator</strong>（インジケータ）</td>
+                <td>スイッチのアイコンが「出力の状態」を示すか「入力の状態」を示すか（内部プロパティは decouple）。入力で表示だけ変えて操作時のみ出力したい場合に使う。</td>
+                <td>出力の状態を示す</td>
+            </tr>
+            <tr>
+                <td><strong>On Payload</strong>（ON時の送信値）</td>
+                <td>「When clicked, send:」配下。ON にしたとき送信する値。右の型セレクタ（typedInput）で型を選ぶ。</td>
+                <td><code>true</code>（bool）</td>
+            </tr>
+            <tr>
+                <td><strong>Off Payload</strong>（OFF時の送信値）</td>
+                <td>OFF にしたとき送信する値。型セレクタ付き。</td>
+                <td><code>false</code>（bool）</td>
+            </tr>
+            <tr>
+                <td><strong>Topic</strong></td>
+                <td>送信メッセージに付ける <code>msg.topic</code>。型セレクタ付き。</td>
+                <td>"topic"</td>
+            </tr>
+        </table>
+
+        <h4>🎯 使用パターン</h4>
+
+        <div class="mode-section">
+            <h4>パターン1: シンプルなON/OFFスイッチ</h4>
+            <p><strong>用途:</strong> 機器の入切のような二者択一の状態の切り替え</p>
+            <p>boolean値（true/false）を送信する基本的なスイッチです。</p>
+            <div class="node-example">
+                <span class="node node-ui-switch">ui-switch<br><small>LEDライト</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// ON時: msg.payload = true
+// OFF時: msg.payload = false</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン2: カスタム値スイッチ</h4>
+            <p><strong>用途:</strong> true/false ではなく機器が解釈できる文字列の送信</p>
+            <p>ON/OFFで異なる文字列を送信し、アイコン・色も変更します。アイコンは<a href="https://pictogrammers.com/library/mdi/" target="_blank">Material Design Icons</a>から選択できます。</p>
+            <div class="node-example">
+                <span class="node node-ui-switch">ui-switch<br><small>モーター</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-switch">Switch</span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+            </div>
+            <div class="code-block">// 設定
+On Value: "running" (文字列)
+Off Value: "stopped" (文字列)
+On Color: #4caf50 (緑)
+Off Color: #f44336 (赤)
+On Icon: mdi-play
+Off Icon: mdi-stop</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン3: 外部からの状態制御</h4>
+            <p><strong>用途:</strong> 実機の状態に合わせた画面のスイッチ位置の同期</p>
+            <p>Injectノードなどから状態を設定できます。</p>
+            <div class="node-example">
+                <span class="node node-inject">Inject<br><small>true</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-ui-switch">ui-switch</span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// スイッチをONにする
+msg.payload = true
+
+// スイッチをOFFにする
+msg.payload = false</div>
+        </div>
+        
+        <div class="warning">
+            <p><strong>⚠️ パススルーと Indicator の違い:</strong></p>
+            <ul>
+                <li><strong>If msg arrives on input, pass through to output:</strong> 入力で状態を更新したとき、入力メッセージ全体（msg.payload だけでなく全プロパティ）を出力にも流す。</li>
+                <li><strong>Indicator</strong>（内部プロパティ decouple）: アイコンが入力の状態を示すモードにすると、入力で表示が変わってもそのまま出力はせず、画面操作したときだけ出力する。</li>
+            </ul>
+        </div>
+        
+        <h2 id="section5">🎚️ 5. slider（スライダー）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-both">入出力</span>
+                slider ウィジェット
+            </h3>
+            <p>スライダーをドラッグして数値を入力します。音量、明るさ、温度設定などに最適です。</p>
+        </div>
+        
+        <h4>📋 主要プロパティ</h4>
+        
+        <p>slider ウィジェットは ja ロケールがなく、エディター表示は英語。英語項目は「英語ラベル（日本語訳）」で示す。表はエディターの上から下への並びに沿う。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>デフォルト</th>
+            </tr>
+            <tr>
+                <td><strong>Name</strong>（名前）</td>
+                <td>フローエディター上でノードを識別する管理名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>スライダーを配置するダッシュボードのグループ。</td>
+                <td>（必須）</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>グループ内で占める幅と高さ。0 で自動。</td>
+                <td>自動</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（クラス）</td>
+                <td>任意の CSS クラス名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Label</strong>（ラベル）</td>
+                <td>スライダーの上に表示する文字列。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Text Field</strong>（数値入力欄）</td>
+                <td>右の「Show」を有効にすると、スライダー横に直接数値を打ち込める入力欄を表示する。</td>
+                <td>非表示</td>
+            </tr>
+            <tr>
+                <td><strong>Thumb</strong>（つまみの値ラベル）</td>
+                <td>つまみの上に現在値の吹き出しを出すか。Never（出さない）／On Drag（ドラッグ中だけ）／Always（常に）。</td>
+                <td>Never</td>
+            </tr>
+            <tr>
+                <td><strong>Ticks</strong>（目盛り）</td>
+                <td>目盛りを表示するか。Never／On Drag／Always。</td>
+                <td>Never</td>
+            </tr>
+            <tr>
+                <td><strong>Range</strong>（範囲）</td>
+                <td>3 つの入力欄で min.（最小値）・max.（最大値）・step（刻み幅）を指定する。</td>
+                <td>0 / 100 / 1</td>
+            </tr>
+            <tr>
+                <td><strong>Icons</strong>（左右のアイコン）</td>
+                <td>スライダーの左（prepend）と右（append）に置くアイコンを指定する。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Color</strong>（色）</td>
+                <td>スライダー本体・トラック・つまみの色を個別に指定する。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Output</strong>（出力タイミング）</td>
+                <td>continuously while sliding（操作中ずっと送信）／only on release（離した時だけ送信）。</td>
+                <td>continuously while sliding</td>
+            </tr>
+            <tr>
+                <td><strong>If msg arrives on input, pass through to output:</strong>（入力メッセージを出力にパススルー）</td>
+                <td>入力で値を更新したとき、その入力メッセージをそのまま出力にも流すか。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Topic</strong></td>
+                <td>「When changed, send:」配下。送信メッセージに付ける <code>msg.topic</code>。</td>
+                <td>"topic"</td>
+            </tr>
+        </table>
+
+        <h4>🎯 使用パターン</h4>
+
+        <div class="mode-section">
+            <h4>パターン1: 音量スライダー（0-100）</h4>
+            <p><strong>用途:</strong> 音量や明るさなど、操作の結果をその場で確かめたい値の調整</p>
+            <p>操作中にリアルタイムで値を送信します。</p>
+            <div class="node-example">
+                <span class="node node-ui-slider">ui-slider<br><small>音量: 0-100</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// 設定
+Min: 0, Max: 100, Step: 1
+Output: all (操作中常時送信)
+
+// 出力: msg.payload = 75</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン2: 温度設定スライダー（小数点対応）</h4>
+            <p><strong>用途:</strong> 確定した値だけを後続へ渡したい設定値の入力</p>
+            <p>0.5度刻みで設定でき、操作完了時のみ送信します。</p>
+            <div class="node-example">
+                <span class="node node-ui-slider">ui-slider<br><small>温度: 16-30℃</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// 設定
+Min: 16, Max: 30, Step: 0.5
+Output: end (操作完了時のみ)
+
+// 出力: msg.payload = 25.5</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン3: 外部からの値設定</h4>
+            <p><strong>用途:</strong> 保存済みの設定値によるつまみ位置の初期化</p>
+            <p>msg.payloadでスライダーの値を設定できます。</p>
+            <div class="node-example">
+                <span class="node node-inject">Inject<br><small>50</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-ui-slider">ui-slider</span>
+            </div>
+            <div class="code-block">// スライダーを50%に設定
+msg.payload = 50</div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>💡 Outputオプションの使い分け:</strong></p>
+            <ul>
+                <li><strong>all</strong>: リアルタイムプレビュー（LEDの明るさなど）</li>
+                <li><strong>end</strong>: 確定値のみ必要な場合（API呼び出しなど）</li>
+            </ul>
+            <p><strong>💡 Pass Through:</strong> 有効にすると、入力メッセージで値を更新した際に、元のメッセージ全体（msg.topicなど他のプロパティも含む）を出力に流します。</p>
+        </div>
+        
+        <h2 id="section6">📋 6. dropdown（ドロップダウン）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-both">入出力</span>
+                dropdown ウィジェット
+            </h3>
+            <p>ドロップダウンリストから選択します。単一選択と複数選択に対応しています。</p>
+        </div>
+        
+        <h4>📋 主要プロパティ</h4>
+        
+        <p>dropdown ウィジェットは ja ロケールがなく、エディター表示は英語（「名前」は共通項目なので日本語）。英語項目は「英語ラベル（日本語訳）」で示す。表はエディターの上から下への並びに沿う。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>デフォルト</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>フローエディター上でノードを識別する管理名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>配置するダッシュボードのグループ。</td>
+                <td>（必須）</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>グループ内で占める幅と高さ。0 で自動。</td>
+                <td>自動</td>
+            </tr>
+            <tr>
+                <td><strong>Label</strong>（ラベル）</td>
+                <td>ドロップダウンの横に表示する文字列。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（クラス）</td>
+                <td>任意の CSS クラス名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Options</strong>（選択肢）</td>
+                <td>value／label の組のリスト（editableList で増減）。実行時に <code>msg.options</code> で差し替えられる。</td>
+                <td>（なし）</td>
+            </tr>
+            <tr>
+                <td><strong>Trigger On</strong>（送信タイミング）</td>
+                <td>いつメッセージを送るか。Selection Changed（選択が変わった時）／Dropdown Closed（リストを閉じた時）。</td>
+                <td>Selection Changed</td>
+            </tr>
+            <tr>
+                <td><strong>Allow multiple selections from list:</strong>（複数選択を許可）</td>
+                <td>複数項目を同時に選べるようにするか。出力は配列になる。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Show selected elements in chips</strong>（選択項目をチップ表示）</td>
+                <td>複数選択時、選んだ項目をチップ（タグ）状に表示する。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Clear selection with button</strong>（クリアボタンを表示）</td>
+                <td>選択をまとめて解除するボタンを表示する。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Allow Search</strong>（検索入力を許可）</td>
+                <td>コンボボックスとして、文字を打って候補を絞り込めるようにする（内部プロパティ typeIsComboBox）。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>If msg arrives on input, pass through to output:</strong>（入力メッセージを出力にパススルー）</td>
+                <td>入力で選択値を更新したとき、その入力メッセージをそのまま出力にも流すか。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Topic</strong></td>
+                <td>送信メッセージに付ける <code>msg.topic</code>。</td>
+                <td>"topic"</td>
+            </tr>
+        </table>
+
+        <h4>🎯 使用パターン</h4>
+
+        <div class="mode-section">
+            <h4>パターン1: 単一選択ドロップダウン</h4>
+            <p><strong>用途:</strong> 決まった選択肢からの1つの選択</p>
+            <p>モード選択など、1つだけ選ぶ場合に使用します。</p>
+            <div class="node-example">
+                <span class="node node-ui-dropdown">ui-dropdown<br><small>動作モード</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-switch">Switch</span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+            </div>
+            <div class="code-block">// Options設定
+[
+    {"label": "自動", "value": "auto", "type": "str"},
+    {"label": "手動", "value": "manual", "type": "str"},
+    {"label": "停止", "value": "stop", "type": "str"}
+]
+
+// 出力: msg.payload = "auto"</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン2: 複数選択ドロップダウン</h4>
+            <p><strong>用途:</strong> 通知先のような複数項目の同時選択</p>
+            <p>複数の項目を選択可能です。チップ表示で見やすくなります。</p>
+            <div class="node-example">
+                <span class="node node-ui-dropdown">ui-dropdown<br><small>通知先（複数可）</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// 設定
+Multiple: true
+Chips: true
+Clearable: true
+
+// 出力: msg.payload = ["email", "slack", "line"]</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン3: 動的にオプションを変更</h4>
+            <p><strong>用途:</strong> 状況に応じた選択肢そのものの入れ替え</p>
+            <p><code>msg.options</code>でドロップダウンの選択肢を動的に変更できます。</p>
+            <div class="node-example">
+                <span class="node node-inject">Inject</span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function<br><small>options生成</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-ui-dropdown">ui-dropdown</span>
+            </div>
+            <div class="code-block">// Functionノードで動的オプション生成
+msg.options = [
+    {"label": "東京", "value": "tokyo"},
+    {"label": "大阪", "value": "osaka"},
+    {"label": "福岡", "value": "fukuoka"}
+];
+return msg;</div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>💡 Pass Through:</strong> 有効にすると、入力メッセージで選択値を更新した際に、元のメッセージ全体を出力に流します。msg.optionsで選択肢を動的に変更する際に、他のプロパティを維持したい場合に便利です。</p>
+        </div>
+        
+        <h2 id="section7">⌨️ 7. text-input（テキスト入力）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-both">入出力</span>
+                text-input ウィジェット
+            </h3>
+            <p>テキスト、数値、パスワードなど様々な形式の入力を受け付けます。</p>
+        </div>
+        
+        <h4>📋 主要プロパティ</h4>
+        
+        <p>text-input ウィジェットは ja ロケールがなく、エディター表示は英語（「名前」は共通項目なので日本語）。英語項目は「英語ラベル（日本語訳）」で示す。表はエディターの上から下への並びに沿う。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>デフォルト</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>フローエディター上でノードを識別する管理名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>配置するダッシュボードのグループ。</td>
+                <td>（必須）</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>グループ内で占める幅と高さ。0 で自動。</td>
+                <td>自動</td>
+            </tr>
+            <tr>
+                <td><strong>Icon</strong>（アイコン）</td>
+                <td>入力欄に添えるアイコン。右の選択で左右（Left／Right）と、枠の内側か外側か（In／Out）を指定する。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Label</strong>（ラベル）</td>
+                <td>入力欄の横に表示する文字列。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Tooltip</strong>（ツールチップ）</td>
+                <td>ホバー時に表示する補足説明。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（クラス）</td>
+                <td>任意の CSS クラス名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Mode</strong>（入力モード）</td>
+                <td>入力欄の種類。text input（1行）／text area（複数行）／email／password／number／color（カラーピッカー）／datetime／date／time／week／month。</td>
+                <td>text input</td>
+            </tr>
+            <tr>
+                <td><strong>If msg arrives on input, pass through to output:</strong>（入力メッセージを出力にパススルー）</td>
+                <td>入力で値を更新したとき、その入力メッセージをそのまま出力にも流すか。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Clear text input with button</strong>（クリアボタンを表示）</td>
+                <td>入力欄の中身を消すボタンを表示する。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Send message on:</strong>（送信タイミング）</td>
+                <td>見出し。下の各チェックで、どの操作のときにメッセージを送るかを選ぶ。</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td><strong>Delay</strong>（遅延後・(ms)）</td>
+                <td>入力が止まってから指定ミリ秒後に送信する。チェックを外すと遅延送信しない。</td>
+                <td>オン・300</td>
+            </tr>
+            <tr>
+                <td><strong>Focus Leave</strong>（フォーカスが外れた時）</td>
+                <td>入力欄からフォーカスが外れたときに送信する。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Press Enter</strong>（Enterキー押下時）</td>
+                <td>Enter キーを押したときに送信する。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Clear Button</strong>（クリアボタン押下時）</td>
+                <td>クリアボタンを押したときにも送信する。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>Topic</strong></td>
+                <td>「When changed, send:」配下。送信メッセージに付ける <code>msg.topic</code>。</td>
+                <td>"topic"</td>
+            </tr>
+        </table>
+
+        <h4>🎯 入力モード一覧</h4>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4>text</h4>
+                <p>通常のテキスト入力</p>
+                <div class="code-block">msg.payload = "Hello"</div>
+            </div>
+            <div class="feature-card">
+                <h4>number</h4>
+                <p>数値入力（数値型で出力）</p>
+                <div class="code-block">msg.payload = 42</div>
+            </div>
+            <div class="feature-card">
+                <h4>password</h4>
+                <p>パスワード入力（マスク表示）</p>
+                <div class="code-block">msg.payload = "secret123"</div>
+            </div>
+            <div class="feature-card">
+                <h4>email</h4>
+                <p>メールアドレス入力</p>
+                <div class="code-block">msg.payload = "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2055534552604558414d504c450e434f4d">[email&#160;protected]</a>"</div>
+            </div>
+            <div class="feature-card">
+                <h4>date</h4>
+                <p>日付選択</p>
+                <div class="code-block">msg.payload = "2024-01-15"</div>
+            </div>
+            <div class="feature-card">
+                <h4>color</h4>
+                <p>カラーピッカー</p>
+                <div class="code-block">msg.payload = "#ff5722"</div>
+            </div>
+        </div>
+        
+        <h4>🎯 使用パターン</h4>
+        
+        <div class="mode-section">
+            <h4>パターン1: 名前入力フィールド</h4>
+            <p><strong>用途:</strong> ユーザーによる自由な文字列の入力</p>
+            <div class="node-example">
+                <span class="node node-ui-text-input">ui-text-input<br><small>お名前</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// 設定
+Mode: text input
+Press Enter: オン
+Focus Leave: オン</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン2: 数量入力フィールド</h4>
+            <p><strong>用途:</strong> 数値として扱える形での入力の受け取り</p>
+            <div class="node-example">
+                <span class="node node-ui-text-input">ui-text-input<br><small>数量</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// 設定
+Mode: number
+
+// 出力は数値型
+msg.payload = 10 // typeof === "number"</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン3: 入力値のクリア</h4>
+            <p><strong>用途:</strong> 送信後の入力欄のクリア</p>
+            <p><code>msg.payload = ""</code>を送ると入力フィールドをクリアできます。</p>
+            <div class="node-example">
+                <span class="node node-inject">Inject<br><small>""</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-ui-text-input">ui-text-input</span>
+            </div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>💡 Pass Through:</strong> 有効にすると、入力メッセージでテキスト値を更新した際に、元のメッセージ全体を出力に流します。</p>
+        </div>
+        
+        <h2 id="section8">📝 8. form（フォーム）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-input">入力</span>
+                form ウィジェット
+            </h3>
+            <p>複数の入力フィールドをまとめたフォームです。送信ボタンをクリックすると、全フィールドの値がオブジェクトとして送信されます。</p>
+        </div>
+        
+        <h4>📋 主要プロパティ</h4>
+
+        <p>form ウィジェットはエディターが日本語化されている（<code>ui_form</code> の ja ロケールあり）。ja 翻訳のない「Size」のみ「英語ラベル（日本語訳）」で示す。表はエディターの上から下への並びに沿う。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>デフォルト</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>フローエディター上でノードを識別する管理名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>グループ</strong></td>
+                <td>フォームを配置するダッシュボードのグループ。</td>
+                <td>（必須）</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>グループ内で占める幅と高さ。0 で自動。</td>
+                <td>自動</td>
+            </tr>
+            <tr>
+                <td><strong>ラベル</strong></td>
+                <td>フォーム上部に表示する見出し文字列。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>クラス</strong></td>
+                <td>任意の CSS クラス名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>フォームの要素</strong></td>
+                <td>入力欄の定義リスト。要素ごとに ラベル・key（出力オブジェクトのキー名）・型・必須・行数（複数行のとき）を設定する。</td>
+                <td>（なし）</td>
+            </tr>
+            <tr>
+                <td><strong>ボタン</strong></td>
+                <td>送信ボタンの文字列（submit）と中止ボタンの文字列（cancel）を設定する。</td>
+                <td>submit / clear</td>
+            </tr>
+            <tr>
+                <td><strong>トピック</strong></td>
+                <td>送信メッセージに付ける <code>msg.topic</code>。</td>
+                <td>"topic"</td>
+            </tr>
+            <tr>
+                <td><strong>送信後にフォームを初期化</strong></td>
+                <td>送信後に各入力欄を空に戻すか（resetOnSubmit）。</td>
+                <td>オン</td>
+            </tr>
+            <tr>
+                <td><strong>フォーム要素を2列に配置</strong></td>
+                <td>フォームを2列レイアウトで表示するか（splitLayout）。</td>
+                <td>オフ</td>
+            </tr>
+        </table>
+
+        <h4>📋 フィールドタイプ</h4>
+
+        <table>
+            <tr>
+                <th>タイプ</th>
+                <th>説明</th>
+                <th>出力値</th>
+            </tr>
+            <tr>
+                <td><strong>text</strong></td>
+                <td>テキスト入力</td>
+                <td>string</td>
+            </tr>
+            <tr>
+                <td><strong>number</strong></td>
+                <td>数値入力</td>
+                <td>number</td>
+            </tr>
+            <tr>
+                <td><strong>email</strong></td>
+                <td>メール入力</td>
+                <td>string</td>
+            </tr>
+            <tr>
+                <td><strong>password</strong></td>
+                <td>パスワード入力</td>
+                <td>string</td>
+            </tr>
+            <tr>
+                <td><strong>checkbox</strong></td>
+                <td>チェックボックス</td>
+                <td>boolean</td>
+            </tr>
+            <tr>
+                <td><strong>switch</strong></td>
+                <td>スイッチ</td>
+                <td>boolean</td>
+            </tr>
+            <tr>
+                <td><strong>date</strong></td>
+                <td>日付選択</td>
+                <td>string (YYYY-MM-DD)</td>
+            </tr>
+            <tr>
+                <td><strong>time</strong></td>
+                <td>時刻選択</td>
+                <td>string (HH:MM)</td>
+            </tr>
+            <tr>
+                <td><strong>multiline</strong></td>
+                <td>複数行テキスト</td>
+                <td>string</td>
+            </tr>
+        </table>
+        
+        <h4>🎯 使用パターン</h4>
+        
+        <div class="mode-section">
+            <h4>パターン1: ユーザー登録フォーム</h4>
+            <p><strong>用途:</strong> 複数項目をまとめた1件のデータとしての受け取り</p>
+            <div class="node-example">
+                <span class="node node-ui-form">ui-form<br><small>ユーザー登録</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// フィールド設定
+[
+    {"label": "名前", "key": "name", "type": "text", "required": true},
+    {"label": "メール", "key": "email", "type": "email", "required": true},
+    {"label": "年齢", "key": "age", "type": "number", "required": false},
+    {"label": "コメント", "key": "comment", "type": "multiline", "rows": 3}
+]
+
+// 出力
+msg.payload = {
+    "name": "山田太郎",
+    "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="80f9e1ede1e4e1c0e5f8e1edf0ece5aee3efed">[email&#160;protected]</a>",
+    "age": 30,
+    "comment": "よろしくお願いします"
+}</div>
+        </div>
+        
+        <div class="mode-section">
+            <h4>パターン2: 設定フォーム</h4>
+            <p><strong>用途:</strong> 現在の設定を初期値にした変更分の入力</p>
+            <div class="node-example">
+                <span class="node node-ui-form">ui-form<br><small>デバイス設定</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-change">Change</span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+            </div>
+            <div class="code-block">// フィールド設定
+[
+    {"label": "デバイス名", "key": "deviceName", "type": "text", "required": true},
+    {"label": "IPアドレス", "key": "ip", "type": "text", "required": true},
+    {"label": "ポート", "key": "port", "type": "number", "required": true},
+    {"label": "有効化", "key": "enabled", "type": "switch", "required": false}
+]
+
+// 出力
+msg.payload = {
+    "deviceName": "センサー1",
+    "ip": "192.168.1.100",
+    "port": 8080,
+    "enabled": true
+}</div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>💡 フォームの初期値設定:</strong></p>
+            <p><code>msg.payload</code>にオブジェクトを送信すると、フォームの各フィールドに初期値を設定できます。</p>
+            <div class="code-block">// フォームに初期値を設定
+msg.payload = {
+    "name": "デフォルト名",
+    "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ea8e8f8c8b9f869eaa8f928b879a868fc4898587">[email&#160;protected]</a>"
+};
+return msg;</div>
+        </div>
+        
+        <h2 id="section9">🔘 9. radio-group（ラジオボタン）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-both">入出力</span>
+                radio-group ウィジェット
+            </h3>
+            <p>複数の選択肢から1つだけを選ぶラジオボタングループです。選択肢が少ない場合に視認性が高く便利です。</p>
+        </div>
+        
+        <h4>📋 主要プロパティ</h4>
+        
+        <p>radio-group ウィジェットは ja ロケールがなく、エディター表示は英語（「名前」は共通項目なので日本語）。英語項目は「英語ラベル（日本語訳）」で示す。表はエディターの上から下への並びに沿う。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>デフォルト</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>フローエディター上でノードを識別する管理名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>配置するダッシュボードのグループ。</td>
+                <td>（必須）</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>グループ内で占める幅と高さ。0 で自動。</td>
+                <td>自動</td>
+            </tr>
+            <tr>
+                <td><strong>Label</strong>（ラベル）</td>
+                <td>グループの横に表示する文字列。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（クラス）</td>
+                <td>任意の CSS クラス名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Options</strong>（選択肢）</td>
+                <td>value／label の組のリスト（editableList で増減）。</td>
+                <td>（なし）</td>
+            </tr>
+            <tr>
+                <td><strong>Columns</strong>（列数）</td>
+                <td>ラジオボタンを何列で並べるか。</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td><strong>Topic</strong></td>
+                <td>送信メッセージに付ける <code>msg.topic</code>。</td>
+                <td>"topic"</td>
+            </tr>
+            <tr>
+                <td><strong>If msg arrives on input, pass through to output:</strong>（入力メッセージを出力にパススルー）</td>
+                <td>入力で選択値を更新したとき、その入力メッセージをそのまま出力にも流すか。</td>
+                <td>オン</td>
+            </tr>
+        </table>
+
+        <div class="mode-section">
+            <h4>使用例: 優先度選択</h4>
+            <div class="node-example">
+                <span class="node node-ui-radio">ui-radio-group<br><small>優先度</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-debug">Debug</span>
+            </div>
+            <div class="code-block">// Options設定
+[
+    {"label": "🔴 高", "value": "high"},
+    {"label": "🟡 中", "value": "medium"},
+    {"label": "🟢 低", "value": "low"}
+]
+
+// 出力: msg.payload = "high"</div>
+        </div>
+        
+        <h2 id="section10">🎛️ 10. button-group（ボタングループ）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-both">入出力</span>
+                button-group ウィジェット
+            </h3>
+            <p>複数のボタンを横に並べたグループです。セグメントコントロールのような選択UIを作れます。</p>
+        </div>
+        
+        <h4>📋 主要プロパティ</h4>
+        
+        <p>button-group ウィジェットは ja ロケールがなく、エディター表示は英語（「名前」「トピック」は Node-RED 共通項目なので日本語）。英語項目は「英語ラベル（日本語訳）」で示す。表はエディターの上から下への並びに沿う。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>デフォルト</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>フローエディター上でノードを識別する管理名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>配置するダッシュボードのグループ。</td>
+                <td>（必須）</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>グループ内で占める幅と高さ。0 で自動。</td>
+                <td>自動</td>
+            </tr>
+            <tr>
+                <td><strong>Label</strong>（ラベル）</td>
+                <td>グループの横に表示する文字列。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（クラス）</td>
+                <td>任意の CSS クラス名。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>Appearance</strong>（外観）</td>
+                <td>ボタンの角を丸くするか（rounded）。</td>
+                <td>角丸オン</td>
+            </tr>
+            <tr>
+                <td><strong>Colors</strong>（色）</td>
+                <td>「Use theme colors」を有効にするとテーマ色を使う。無効にすると各ボタンに個別色を設定できる。</td>
+                <td>テーマ色を使用</td>
+            </tr>
+            <tr>
+                <td><strong>Options</strong>（選択肢）</td>
+                <td>各ボタンの value／label／icon／color のリスト（editableList で増減）。</td>
+                <td>（なし）</td>
+            </tr>
+            <tr>
+                <td><strong>トピック</strong></td>
+                <td>送信メッセージに付ける <code>msg.topic</code>。</td>
+                <td>"topic"</td>
+            </tr>
+            <tr>
+                <td><strong>If msg arrives on input, pass through to output:</strong>（入力メッセージを出力にパススルー）</td>
+                <td>入力で選択値を更新したとき、その入力メッセージをそのまま出力にも流すか。</td>
+                <td>オン</td>
+            </tr>
+        </table>
+
+        <div class="mode-section">
+            <h4>使用例: 表示モード切替</h4>
+            <div class="node-example">
+                <span class="node node-ui-button-group">ui-button-group<br><small>表示モード</small></span>
+                <span class="arrow">→</span>
+                <span class="node node-switch">Switch</span>
+                <span class="arrow">→</span>
+                <span class="node node-function">Function</span>
+            </div>
+            <div class="code-block">// Options設定
+[
+    {"label": "リスト", "value": "list", "icon": "mdi-format-list-bulleted"},
+    {"label": "グリッド", "value": "grid", "icon": "mdi-view-grid"},
+    {"label": "テーブル", "value": "table", "icon": "mdi-table"}
+]
+
+// 出力: msg.payload = "grid"</div>
+        </div>
+        
+        <h2 id="section11">🏋️ 11. 実践演習</h2>
+
+        <div class="tip">
+            <p><strong>📌 複数のフローを読み込むとき:</strong> このサイトの Dashboard 2.0 のフロー（サンプルフローと演習の解答例）は、すべて同じダッシュボード設定ノード（ui-base）を共有しています。2つ目以降のフローを読み込むと、「読み込もうとしているノードのいくつかは、既にワークスペース内に存在しています。」という通知が出ます。<strong>「コピーを読み込み」</strong>を選んでください。共有している設定ノードは既にあるものが使われ、どのフローのページも1つのダッシュボードにまとまります。ページはダッシュボードの左のメニューから選べます。ダッシュボード全体の見た目（ヘッダーやメニューの表示）は、最初に読み込んだフローの ui-base の設定になります。</p>
+            <p><strong>ページが表示されないとき:</strong> ダッシュボードの設定ノード（ui-base）が2つ以上あると、そのうち1つのページしか表示されません。このサイトの以前の版のフローを読み込んでいると、この状態になります。以前の版のフローのタブを削除してから、エディタの <strong>メニュー → 設定ノード</strong> を開き、画面上部の「未使用」を選んで、どのノードからも使われていない ui-group・ui-page・ui-base・ui-theme を削除します。ui-group を消すとそれを使っていた ui-page が、ui-page を消すと ui-base が未使用になるので、未使用のものが無くなるまで繰り返してください。そのあとで、フローを読み込み直します。</p>
+        </div>
+        
+        <div class="important">
+            <p><strong>📝 演習の進め方:</strong></p>
+            <ul>
+                <li>各演習は<strong>ウィジェット種類ごと</strong>に分かれています</li>
+                <li>まず要求仕様を読み、自分で実装を試みましょう</li>
+                <li>困ったらヒントを参考にしてください</li>
+                <li>解答例フローはインポートして動作確認できます</li>
+            </ul>
+        </div>
+        
+        <!-- ==================== button 演習 ==================== -->
+        <h3>🔘 button ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 B-1: シンプルボタン<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>クリックすると「ボタンが押されました」というメッセージを送信するシンプルなボタンを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 画面の操作をきっかけにフローを動かす、最も基本の形を確かめる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-button: ラベル「クリック」、Payload「ボタンが押されました」</li>
+                <li>Debugノードで出力を確認</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = "ボタンが押されました"</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-buttonの設定:</strong></p>
+                <ul>
+                    <li>Label: 「クリック」</li>
+                    <li>Payload: 「ボタンが押されました」(string型)</li>
+                    <li>Topic: 空欄のままでOK</li>
+                </ul>
+                <p><strong>Debugノードの設定:</strong></p>
+                <ul>
+                    <li>出力: msg.payload</li>
+                    <li>対象: デバッグウィンドウ</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"b1_tab","type":"tab","label":"B-1: シンプルボタン"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"b1_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"b1_page","type":"ui-page","name":"ボタン演習","ui":"c2e1aa56f50f03bd","path":"/b1","layout":"grid","theme":"b1_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"b1_group","type":"ui-group","name":"🔘 ボタン","page":"b1_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"b1_button","type":"ui-button","z":"b1_tab","group":"b1_group","name":"シンプルボタン","label":"クリック","order":1,"width":0,"height":0,"emulateClick":false,"color":"","bgcolor":"","className":"","icon":"","iconPosition":"left","payload":"ボタンが押されました","payloadType":"str","topic":"button","topicType":"str","buttonColor":"","textColor":"","iconColor":"","x":150,"y":100,"wires":[["b1_debug"]]},{"id":"b1_debug","type":"debug","z":"b1_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":350,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 B-2: アイコン付きボタン<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>電源アイコン付きのボタンを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 操作の意味を絵記号で示し、限られた画面幅にボタンを収める場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-button: ラベル「電源」、アイコン「mdi-power」</li>
+                <li>Payload: 「power_toggle」</li>
+                <li>Topic: 「power」</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = "power_toggle"
+msg.topic = "power"</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-buttonの設定:</strong></p>
+                <ul>
+                    <li>Label: 「電源」</li>
+                    <li>Icon: 「mdi-power」（<a href="https://pictogrammers.com/library/mdi/" target="_blank">Material Design Icons</a>から選択）</li>
+                    <li>Icon Position: left</li>
+                    <li>Payload: 「power_toggle」(string型)</li>
+                    <li>Topic: 「power」</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"b2_tab","type":"tab","label":"B-2: アイコン付きボタン"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"b2_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"b2_page","type":"ui-page","name":"ボタン演習","ui":"c2e1aa56f50f03bd","path":"/b2","layout":"grid","theme":"b2_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"b2_group","type":"ui-group","name":"🔌 電源コントロール","page":"b2_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"b2_button","type":"ui-button","z":"b2_tab","group":"b2_group","name":"電源ボタン","label":"電源","order":1,"width":0,"height":0,"emulateClick":false,"color":"","bgcolor":"","className":"","icon":"mdi-power","iconPosition":"left","payload":"power_toggle","payloadType":"str","topic":"power","topicType":"str","buttonColor":"","textColor":"","iconColor":"","x":150,"y":100,"wires":[["b2_debug"]]},{"id":"b2_debug","type":"debug","z":"b2_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"true","targetType":"full","statusVal":"payload","statusType":"auto","x":350,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 B-3: 動的ボタン更新<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>Injectノードから<code>msg.ui_update</code>を送信して、ボタンの外観（ラベル、アイコン、色）を動的に変更してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 状況に応じてボタンの表示や色を変え、今できる操作を示す場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-button: 初期状態は「待機中」</li>
+                <li>Injectノード「処理中」: ラベルを「処理中...」、アイコンを「mdi-loading」、背景色をオレンジに変更</li>
+                <li>Injectノード「完了」: ラベルを「完了」、アイコンを「mdi-check」、背景色を緑に変更</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定（処理中）:</strong></p>
+                <ul>
+                    <li>msg.ui_update にオブジェクトを設定</li>
+                    <li>値: <code>{"label":"処理中...","icon":"mdi-loading","buttonColor":"#ff9800"}</code></li>
+                </ul>
+                <p><strong>Injectノードの設定（完了）:</strong></p>
+                <ul>
+                    <li>msg.ui_update にオブジェクトを設定</li>
+                    <li>値: <code>{"label":"完了","icon":"mdi-check","buttonColor":"#4caf50"}</code></li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"b3_tab","type":"tab","label":"B-3: 動的ボタン更新"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"b3_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"b3_page","type":"ui-page","name":"ボタン演習","ui":"c2e1aa56f50f03bd","path":"/b3","layout":"grid","theme":"b3_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"b3_group","type":"ui-group","name":"🔄 動的ボタン","page":"b3_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"b3_button","type":"ui-button","z":"b3_tab","group":"b3_group","name":"動的ボタン","label":"待機中","order":1,"width":0,"height":0,"emulateClick":false,"color":"","bgcolor":"","className":"","icon":"mdi-clock-outline","iconPosition":"left","payload":"clicked","payloadType":"str","topic":"","topicType":"str","buttonColor":"","textColor":"","iconColor":"","x":300,"y":100,"wires":[["b3_debug"]]},{"id":"b3_inject_processing","type":"inject","z":"b3_tab","name":"処理中","props":[{"p":"ui_update","v":"{\"label\":\"処理中...\",\"icon\":\"mdi-loading\",\"buttonColor\":\"#ff9800\"}","vt":"json"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","x":110,"y":60,"wires":[["b3_button"]]},{"id":"b3_inject_done","type":"inject","z":"b3_tab","name":"完了","props":[{"p":"ui_update","v":"{\"label\":\"完了\",\"icon\":\"mdi-check\",\"buttonColor\":\"#4caf50\"}","vt":"json"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","x":110,"y":140,"wires":[["b3_button"]]},{"id":"b3_debug","type":"debug","z":"b3_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"true","targetType":"full","statusVal":"payload","statusType":"auto","x":490,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <!-- ==================== switch 演習 ==================== -->
+        <h3>🔛 switch ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 S-1: シンプルスイッチ<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>ON/OFFを切り替えてboolean値を送信するシンプルなスイッチを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 入切の状態を画面から切り替える場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-switch: ラベル「LEDライト」</li>
+                <li>On Value: true(boolean), Off Value: false(boolean)</li>
+                <li>Debugノードで出力を確認</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">// ON時: msg.payload = true
+// OFF時: msg.payload = false</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-switchの設定:</strong></p>
+                <ul>
+                    <li>Label: 「LEDライト」</li>
+                    <li>On Value: true (boolean型)</li>
+                    <li>Off Value: false (boolean型)</li>
+                    <li>Topic: 「led」</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"s1_tab","type":"tab","label":"S-1: シンプルスイッチ"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"s1_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"s1_page","type":"ui-page","name":"スイッチ演習","ui":"c2e1aa56f50f03bd","path":"/s1","layout":"grid","theme":"s1_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"s1_group","type":"ui-group","name":"💡 LEDコントロール","page":"s1_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"s1_switch","type":"ui-switch","z":"s1_tab","group":"s1_group","name":"LEDスイッチ","label":"LEDライト","order":1,"width":0,"height":0,"passthru":false,"decouple":false,"topic":"led","topicType":"str","className":"","onvalue":"true","onvalueType":"bool","onicon":"","oncolor":"","offvalue":"false","offvalueType":"bool","officon":"","offcolor":"","x":150,"y":100,"wires":[["s1_debug"]]},{"id":"s1_debug","type":"debug","z":"s1_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"true","targetType":"full","statusVal":"payload","statusType":"auto","x":350,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 S-2: カスタム値スイッチ<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>ON/OFFで異なる文字列値を送信し、アイコンと色も変更されるスイッチを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 受け手の機器が解釈できる値を、スイッチ操作で送る場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-switch: ラベル「モーター」</li>
+                <li>On Value: 「running」, Off Value: 「stopped」</li>
+                <li>On Color: 緑(#4caf50), Off Color: 赤(#f44336)</li>
+                <li>On Icon: mdi-play, Off Icon: mdi-stop</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">// ON時: msg.payload = "running"
+// OFF時: msg.payload = "stopped"</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-switchの設定:</strong></p>
+                <ul>
+                    <li>Label: 「モーター」</li>
+                    <li>On Value: 「running」 (string型)</li>
+                    <li>Off Value: 「stopped」 (string型)</li>
+                    <li>On Color: #4caf50 (緑)</li>
+                    <li>Off Color: #f44336 (赤)</li>
+                    <li>On Icon: mdi-play</li>
+                    <li>Off Icon: mdi-stop</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"s2_tab","type":"tab","label":"S-2: カスタム値スイッチ"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"s2_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"s2_page","type":"ui-page","name":"スイッチ演習","ui":"c2e1aa56f50f03bd","path":"/s2","layout":"grid","theme":"s2_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"s2_group","type":"ui-group","name":"⚙️ モーターコントロール","page":"s2_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"s2_switch","type":"ui-switch","z":"s2_tab","group":"s2_group","name":"モータースイッチ","label":"モーター","order":1,"width":0,"height":0,"passthru":false,"decouple":false,"topic":"motor","topicType":"str","className":"","onvalue":"running","onvalueType":"str","onicon":"mdi-play","oncolor":"#4caf50","offvalue":"stopped","offvalueType":"str","officon":"mdi-stop","offcolor":"#f44336","x":170,"y":100,"wires":[["s2_debug"]]},{"id":"s2_debug","type":"debug","z":"s2_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"true","targetType":"full","statusVal":"payload","statusType":"auto","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 S-3: 外部制御スイッチ<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>Injectノードからスイッチの状態を外部から制御できるフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 実機の状態が変わったとき、画面のスイッチもそれに追従させる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-switch: ラベル「リモート制御」</li>
+                <li>Injectノード「ON」: msg.payload = true を送信</li>
+                <li>Injectノード「OFF」: msg.payload = false を送信</li>
+                <li>ダッシュボードで手動操作した場合とInjectノード入力の両方でDebug出力されるようにする</li>
+                <li>ダッシュボード上の操作とInjectによる入力の両方でDebug出力を確認する</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-switchの設定:</strong></p>
+                <ul>
+                    <li>「If <code>msg</code> arrives on input, pass through to output」にチェックを入れて有効にする</li>
+                    <li>→ これにより、Injectノードから送信した値がスイッチを通過してDebugに出力されます</li>
+                </ul>
+                <p><strong>Injectノードの設定（ON）:</strong></p>
+                <ul>
+                    <li>msg.payload: true (boolean型)</li>
+                </ul>
+                <p><strong>Injectノードの設定（OFF）:</strong></p>
+                <ul>
+                    <li>msg.payload: false (boolean型)</li>
+                </ul>
+                <p><strong>ポイント:</strong> Injectからui-switchにワイヤーを接続すると、スイッチの状態が変更されます。</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"s3_tab","type":"tab","label":"S-3: 外部制御スイッチ"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"s3_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"s3_page","type":"ui-page","name":"スイッチ演習","ui":"c2e1aa56f50f03bd","path":"/s3","layout":"grid","theme":"s3_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"s3_group","type":"ui-group","name":"📡 リモート制御","page":"s3_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"s3_switch","type":"ui-switch","z":"s3_tab","group":"s3_group","name":"リモートスイッチ","label":"リモート制御","order":1,"width":0,"height":0,"passthru":true,"decouple":false,"topic":"remote","topicType":"str","className":"","onvalue":"true","onvalueType":"bool","onicon":"","oncolor":"","offvalue":"false","offvalueType":"bool","officon":"","offcolor":"","x":300,"y":100,"wires":[["s3_debug"]]},{"id":"s3_inject_on","type":"inject","z":"s3_tab","name":"ON","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"true","payloadType":"bool","x":110,"y":60,"wires":[["s3_switch"]]},{"id":"s3_inject_off","type":"inject","z":"s3_tab","name":"OFF","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"false","payloadType":"bool","x":110,"y":140,"wires":[["s3_switch"]]},{"id":"s3_debug","type":"debug","z":"s3_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"true","targetType":"full","statusVal":"payload","statusType":"auto","x":490,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <!-- ==================== slider 演習 ==================== -->
+        <h3>🎚️ slider ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 SL-1: 音量スライダー<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>0〜100の範囲で音量を調整できるスライダーを作成してください。操作中にリアルタイムで値を送信します。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 操作しながら結果を確かめたい設定値を、連続的に変える場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-slider: ラベル「音量」、範囲 0〜100、刻み 1</li>
+                <li>Output: all（操作中常時送信）</li>
+                <li>Debugノードで出力を確認</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = 75  // スライダーの値</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-sliderの設定:</strong></p>
+                <ul>
+                    <li>Label: 「音量」</li>
+                    <li>Min: 0, Max: 100, Step: 1</li>
+                    <li>Output: all（操作中常時送信）</li>
+                    <li>Topic: 「volume」</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"sl1_tab","type":"tab","label":"SL-1: 音量スライダー"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"sl1_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"sl1_page","type":"ui-page","name":"スライダー演習","ui":"c2e1aa56f50f03bd","path":"/sl1","layout":"grid","theme":"sl1_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"sl1_group","type":"ui-group","name":"🔊 音量コントロール","page":"sl1_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"sl1_slider","type":"ui-slider","z":"sl1_tab","group":"sl1_group","name":"音量スライダー","label":"音量","order":1,"width":0,"height":0,"passthru":false,"outs":"all","topic":"volume","topicType":"str","showTicks":"always","min":0,"max":100,"step":1,"className":"","iconPrepend":"","iconAppend":"","color":"","thumbLabel":true,"x":170,"y":100,"wires":[["sl1_debug"]]},{"id":"sl1_debug","type":"debug","z":"sl1_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 SL-2: 温度設定スライダー<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>16〜30℃の範囲、0.5度刻みで温度を設定できるスライダーを作成してください。操作完了時のみ値を送信します。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 刻み幅を決めた設定値を、操作の途中で送らずに確定してから渡す場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-slider: ラベル「設定温度」、範囲 16〜30、刻み 0.5</li>
+                <li>Output: end（操作完了時のみ）</li>
+                <li>Debugノードで出力を確認</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = 25.5  // 小数点値</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-sliderの設定:</strong></p>
+                <ul>
+                    <li>Label: 「設定温度」</li>
+                    <li>Min: 16, Max: 30, Step: 0.5</li>
+                    <li>Output: end（操作完了時のみ）</li>
+                    <li>Topic: 「temperature」</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"sl2_tab","type":"tab","label":"SL-2: 温度設定スライダー"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"sl2_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"sl2_page","type":"ui-page","name":"スライダー演習","ui":"c2e1aa56f50f03bd","path":"/sl2","layout":"grid","theme":"sl2_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"sl2_group","type":"ui-group","name":"🌡️ 温度設定","page":"sl2_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"sl2_slider","type":"ui-slider","z":"sl2_tab","group":"sl2_group","name":"温度スライダー","label":"設定温度","order":1,"width":0,"height":0,"passthru":false,"outs":"end","topic":"temperature","topicType":"str","showTicks":"always","min":16,"max":30,"step":0.5,"className":"","iconPrepend":"","iconAppend":"","color":"","thumbLabel":true,"x":170,"y":100,"wires":[["sl2_debug"]]},{"id":"sl2_debug","type":"debug","z":"sl2_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 SL-3: 外部制御スライダー<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>Injectノードからスライダーの値を外部から設定できるフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 保存済みの設定値を読み込み、画面のつまみをその位置に合わせる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-slider: ラベル「明るさ」、範囲 0〜100</li>
+                <li>Injectノード「50%」: msg.payload = 50 を送信</li>
+                <li>Injectノード「100%」: msg.payload = 100 を送信</li>
+                <li>ダッシュボードで手動操作した場合とInjectノード入力の両方でDebug出力されるようにする</li>
+                <li>ダッシュボード上の操作とInjectによる入力の両方でDebug出力を確認する</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-sliderの設定:</strong></p>
+                <ul>
+                    <li>「If <code>msg</code> arrives on input, pass through to output」にチェックを入れて有効にする</li>
+                    <li>→ これにより、Injectノードから送信した値がスライダーを通過してDebugに出力されます</li>
+                </ul>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: 50 (number型)</li>
+                    <li>Injectからui-sliderにワイヤーを接続</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"sl3_tab","type":"tab","label":"SL-3: 外部制御スライダー"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"sl3_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"sl3_page","type":"ui-page","name":"スライダー演習","ui":"c2e1aa56f50f03bd","path":"/sl3","layout":"grid","theme":"sl3_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"sl3_group","type":"ui-group","name":"💡 明るさ調整","page":"sl3_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"sl3_slider","type":"ui-slider","z":"sl3_tab","group":"sl3_group","name":"明るさスライダー","label":"明るさ","order":1,"width":0,"height":0,"passthru":true,"outs":"end","topic":"brightness","topicType":"str","showTicks":"always","min":0,"max":100,"step":1,"className":"","iconPrepend":"","iconAppend":"","color":"","thumbLabel":true,"x":300,"y":100,"wires":[["sl3_debug"]]},{"id":"sl3_inject_50","type":"inject","z":"sl3_tab","name":"50%","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"50","payloadType":"num","x":110,"y":60,"wires":[["sl3_slider"]]},{"id":"sl3_inject_100","type":"inject","z":"sl3_tab","name":"100%","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"100","payloadType":"num","x":110,"y":140,"wires":[["sl3_slider"]]},{"id":"sl3_debug","type":"debug","z":"sl3_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":490,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <!-- ==================== dropdown 演習 ==================== -->
+        <h3>📋 dropdown ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 D-1: 単一選択ドロップダウン<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>動作モードを選択できる単一選択のドロップダウンを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 運転モードのように、決まった選択肢から1つ選ばせる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-dropdown: ラベル「動作モード」</li>
+                <li>Options: 自動(auto)、手動(manual)、停止(stop)</li>
+                <li>Debugノードで出力を確認</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = "auto"  // 選択した値</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-dropdownの設定:</strong></p>
+                <ul>
+                    <li>Label: 「動作モード」</li>
+                    <li>Optionsに3つの選択肢を追加</li>
+                    <li>各選択肢にlabelとvalueを設定</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"d1_tab","type":"tab","label":"D-1: 単一選択ドロップダウン"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"d1_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"d1_page","type":"ui-page","name":"ドロップダウン演習","ui":"c2e1aa56f50f03bd","path":"/d1","layout":"grid","theme":"d1_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"d1_group","type":"ui-group","name":"🔄 モード選択","page":"d1_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"d1_dropdown","type":"ui-dropdown","z":"d1_tab","group":"d1_group","name":"モード選択","label":"動作モード","order":1,"width":0,"height":0,"passthru":false,"multiple":false,"chips":false,"clearable":false,"options":[{"label":"自動","value":"auto","type":"str"},{"label":"手動","value":"manual","type":"str"},{"label":"停止","value":"stop","type":"str"}],"topic":"mode","topicType":"str","className":"","x":160,"y":100,"wires":[["d1_debug"]]},{"id":"d1_debug","type":"debug","z":"d1_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 D-2: 複数選択ドロップダウン<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>通知先を複数選択できるドロップダウンを作成してください。チップ表示で選択状態を見やすくします。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 通知先のように、複数の項目を同時に選ばせる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-dropdown: ラベル「通知先」</li>
+                <li>Options: メール(email)、Slack(slack)、LINE(line)、SMS(sms)</li>
+                <li>Multiple: true, Chips: true, Clearable: true</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = ["email", "slack"]  // 選択した値の配列</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-dropdownの設定:</strong></p>
+                <ul>
+                    <li>Label: 「通知先」</li>
+                    <li>Multiple: チェックを入れる</li>
+                    <li>Chips: チェックを入れる</li>
+                    <li>Clearable: チェックを入れる</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"d2_tab","type":"tab","label":"D-2: 複数選択ドロップダウン"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"d2_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"d2_page","type":"ui-page","name":"ドロップダウン演習","ui":"c2e1aa56f50f03bd","path":"/d2","layout":"grid","theme":"d2_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"d2_group","type":"ui-group","name":"🔔 通知設定","page":"d2_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"d2_dropdown","type":"ui-dropdown","z":"d2_tab","group":"d2_group","name":"通知先選択","label":"通知先","order":1,"width":0,"height":0,"passthru":false,"multiple":true,"chips":true,"clearable":true,"options":[{"label":"メール","value":"email","type":"str"},{"label":"Slack","value":"slack","type":"str"},{"label":"LINE","value":"line","type":"str"},{"label":"SMS","value":"sms","type":"str"}],"topic":"notify","topicType":"str","className":"","x":170,"y":100,"wires":[["d2_debug"]]},{"id":"d2_debug","type":"debug","z":"d2_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":390,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 D-3: 動的オプション変更<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p><code>msg.options</code>を送信して、ドロップダウンの選択肢を動的に変更してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 接続中の機器一覧のように、選択肢が実行時に決まる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-dropdown: ラベル「地域選択」</li>
+                <li>Inject → Changeノードでmsg.optionsを設定</li>
+                <li>選択肢: 東京(tokyo)、大阪(osaka)、福岡(fukuoka)</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Changeノードの設定:</strong> 「値の代入」で <code>msg.options</code> に「JSON」型の次の値を設定します。</p>
+                <div class="code-block">[
+    {"label": "東京", "value": "tokyo"},
+    {"label": "大阪", "value": "osaka"},
+    {"label": "福岡", "value": "fukuoka"}
+]</div>
+                <p>ドロップダウンは <code>msg.options</code> を受け取ると、選択肢をその内容に置き換えます。</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"d3_tab","type":"tab","label":"D-3: 動的オプション変更"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"d3_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"d3_page","type":"ui-page","name":"ドロップダウン演習","ui":"c2e1aa56f50f03bd","path":"/d3","layout":"grid","theme":"d3_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"d3_group","type":"ui-group","name":"🗺️ 地域選択","page":"d3_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"d3_inject","type":"inject","z":"d3_tab","name":"地域オプション","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"","payloadType":"date","x":130,"y":100,"wires":[["d3_change"]]},{"id":"d3_change","type":"change","z":"d3_tab","name":"options設定","rules":[{"t":"set","p":"options","pt":"msg","to":"[{\"label\": \"東京\", \"value\": \"tokyo\"}, {\"label\": \"大阪\", \"value\": \"osaka\"}, {\"label\": \"福岡\", \"value\": \"fukuoka\"}]","tot":"json"}],"action":"","property":"","from":"","to":"","reg":false,"x":310,"y":100,"wires":[["d3_dropdown"]]},{"id":"d3_dropdown","type":"ui-dropdown","z":"d3_tab","group":"d3_group","name":"地域選択","label":"地域","order":1,"width":0,"height":0,"passthru":false,"multiple":false,"chips":false,"clearable":false,"options":[],"topic":"region","topicType":"str","className":"","x":480,"y":100,"wires":[["d3_debug"]]},{"id":"d3_debug","type":"debug","z":"d3_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":650,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <!-- 以下残りの演習は次の編集で追加 -->
+        
+        <!-- ==================== text-input 演習 ==================== -->
+        <h3>⌨️ text-input ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 T-1: テキスト入力<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>名前を入力できるテキストフィールドを作成してください。Enterキーまたはフォーカスが外れたときに値を送信します。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 名前やメモなど、自由な文字列をユーザーに入力させる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-text-input: ラベル「お名前」、Mode: text input</li>
+                <li>Press Enter: オン、Focus Leave: オン</li>
+                <li>Debugノードで出力を確認</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = "山田太郎"</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-text-inputの設定:</strong></p>
+                <ul>
+                    <li>Label: 「お名前」</li>
+                    <li>Mode: text input</li>
+                    <li>Press Enter: チェックを入れる</li>
+                    <li>Focus Leave: チェックを入れる</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"t1_tab","type":"tab","label":"T-1: テキスト入力"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"t1_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"t1_page","type":"ui-page","name":"テキスト入力演習","ui":"c2e1aa56f50f03bd","path":"/input-t1","layout":"grid","theme":"t1_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"t1_group","type":"ui-group","name":"👤 名前入力","page":"t1_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"t1_input","type":"ui-text-input","z":"t1_tab","group":"t1_group","name":"名前入力","label":"お名前","order":1,"width":0,"height":0,"topic":"name","topicType":"str","mode":"text","delay":300,"passthru":false,"sendOnBlur":true,"sendOnEnter":true,"className":"","x":160,"y":100,"wires":[["t1_debug"]]},{"id":"t1_debug","type":"debug","z":"t1_tab","name":"出力確認","active":true,"tosidebar":true,"console":false,"tostatus":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 T-2: 数値入力<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>数量を入力できる数値入力フィールドを作成してください。numberモードでは出力が数値型になります。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 数量のように、そのまま計算に使える値として受け取る場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-text-input: ラベル「数量」、Mode: number</li>
+                <li>Debugノードで出力の型を確認</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = 10  // typeof === "number"</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-text-inputの設定:</strong></p>
+                <ul>
+                    <li>Label: 「数量」</li>
+                    <li>Mode: number</li>
+                    <li>※ Modeがnumberの場合、msg.payloadは数値型で出力されます</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"t2_tab","type":"tab","label":"T-2: 数値入力"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"t2_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"t2_page","type":"ui-page","name":"テキスト入力演習","ui":"c2e1aa56f50f03bd","path":"/input-t2","layout":"grid","theme":"t2_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"t2_group","type":"ui-group","name":"🔢 数量入力","page":"t2_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"t2_input","type":"ui-text-input","z":"t2_tab","group":"t2_group","name":"数量入力","label":"数量","mode":"number","sendOnBlur":true,"sendOnEnter":true,"topic":"quantity","topicType":"str","order":1,"width":0,"height":0,"delay":300,"passthru":false,"className":"","x":160,"y":100,"wires":[["t2_debug"]]},{"id":"t2_debug","type":"debug","z":"t2_tab","name":"出力確認","active":true,"tosidebar":true,"complete":"true","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 T-3: 複数モード活用<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>パスワード、メール、日付の3つの入力フィールドを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> パスワードや日付など、内容に応じた専用の入力欄を使い分ける場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-text-input 1: Mode: password</li>
+                <li>ui-text-input 2: Mode: email</li>
+                <li>ui-text-input 3: Mode: date</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>各モードの特徴:</strong></p>
+                <ul>
+                    <li>password: 入力がマスク表示されます</li>
+                    <li>email: メールアドレス形式の入力用</li>
+                    <li>date: 日付選択ピッカーが表示されます</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"t3_tab","type":"tab","label":"T-3: 複数モード活用"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"t3_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"t3_page","type":"ui-page","name":"テキスト入力演習","ui":"c2e1aa56f50f03bd","path":"/input-t3","layout":"grid","theme":"t3_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"t3_group","type":"ui-group","name":"🔐 入力モード","page":"t3_page","width":"6","height":"6","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"t3_password","type":"ui-text-input","z":"t3_tab","group":"t3_group","name":"パスワード","label":"パスワード","mode":"password","sendOnBlur":true,"sendOnEnter":true,"topic":"password","topicType":"str","order":1,"width":0,"height":0,"delay":300,"passthru":false,"className":"","x":160,"y":80,"wires":[["t3_debug"]]},{"id":"t3_email","type":"ui-text-input","z":"t3_tab","group":"t3_group","name":"メール","label":"メール","mode":"email","sendOnBlur":true,"sendOnEnter":true,"topic":"email","topicType":"str","order":2,"width":0,"height":0,"delay":300,"passthru":false,"className":"","x":140,"y":140,"wires":[["t3_debug"]]},{"id":"t3_date","type":"ui-text-input","z":"t3_tab","group":"t3_group","name":"日付","label":"生年月日","mode":"date","sendOnBlur":true,"sendOnEnter":true,"topic":"birthday","topicType":"str","order":3,"width":0,"height":0,"delay":300,"passthru":false,"className":"","x":140,"y":200,"wires":[["t3_debug"]]},{"id":"t3_debug","type":"debug","z":"t3_tab","name":"出力確認","active":true,"tosidebar":true,"complete":"true","x":370,"y":140,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <!-- ==================== form 演習 ==================== -->
+        <h3>📝 form ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 F-1: ユーザー登録フォーム<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>名前、メール、年齢、コメントを入力できるユーザー登録フォームを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 複数の項目をまとめて入力させ、1件のデータとして受け取る場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-form: 4つのフィールド</li>
+                <li>名前(text/必須)、メール(email/必須)、年齢(number)、コメント(multiline)</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = {
+    "name": "山田太郎",
+    "email": "yamada@example.com",
+    "age": 30,
+    "comment": "よろしくお願いします"
+}</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-formの設定:</strong></p>
+                <ul>
+                    <li>Optionsに4つのフィールドを追加</li>
+                    <li>各フィールド: label, key, type, requiredを設定</li>
+                    <li>multilineのrows: 3</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"f1_tab","type":"tab","label":"F-1: ユーザー登録フォーム"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"f1_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"f1_page","type":"ui-page","name":"フォーム演習","ui":"c2e1aa56f50f03bd","path":"/f1","layout":"grid","theme":"f1_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"f1_group","type":"ui-group","name":"📝 ユーザー登録","page":"f1_page","width":"6","height":"8","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"f1_form","type":"ui-form","z":"f1_tab","group":"f1_group","name":"登録フォーム","label":"","options":[{"label":"名前","key":"name","type":"text","required":true},{"label":"メール","key":"email","type":"email","required":true},{"label":"年齢","key":"age","type":"number","required":false},{"label":"コメント","key":"comment","type":"multiline","rows":3}],"topic":"registration","topicType":"str","order":1,"width":0,"height":0,"resetOnSubmit":true,"splitLayout":false,"className":"","x":170,"y":100,"wires":[["f1_debug"]]},{"id":"f1_debug","type":"debug","z":"f1_tab","name":"出力確認","active":true,"tosidebar":true,"complete":"payload","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 F-2: デバイス設定フォーム<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>IoTデバイスの設定フォームを作成してください。テキスト、数値、スイッチのフィールドを含みます。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 文字・数値・入切が混在する設定を、1つの画面で登録する場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-form: 4つのフィールド</li>
+                <li>デバイス名(text/必須)、IPアドレス(text/必須)、ポート(number/必須)、有効化(switch)</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = {
+    "deviceName": "センサー1",
+    "ip": "192.168.1.100",
+    "port": 8080,
+    "enabled": true
+}</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-formの設定:</strong></p>
+                <ul>
+                    <li>各フィールドにkey, label, type, requiredを設定</li>
+                    <li>switchタイプはboolean値を出力します</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"f2_tab","type":"tab","label":"F-2: デバイス設定フォーム"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"f2_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"f2_page","type":"ui-page","name":"フォーム演習","ui":"c2e1aa56f50f03bd","path":"/f2","layout":"grid","theme":"f2_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"f2_group","type":"ui-group","name":"⚙️ デバイス設定","page":"f2_page","width":"6","height":"8","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"f2_form","type":"ui-form","z":"f2_tab","group":"f2_group","name":"設定フォーム","label":"","options":[{"label":"デバイス名","key":"deviceName","type":"text","required":true},{"label":"IPアドレス","key":"ip","type":"text","required":true},{"label":"ポート","key":"port","type":"number","required":true},{"label":"有効化","key":"enabled","type":"switch","required":false}],"topic":"device_config","topicType":"str","order":1,"width":0,"height":0,"resetOnSubmit":true,"splitLayout":false,"className":"","x":170,"y":100,"wires":[["f2_debug"]]},{"id":"f2_debug","type":"debug","z":"f2_tab","name":"出力確認","active":true,"tosidebar":true,"complete":"payload","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 F-3: 初期値設定フォーム<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>Injectノードから<code>msg.payload</code>を送信して、フォームの初期値を設定してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 現在の設定を初期値として表示し、変更したい箇所だけ直させる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-form: 名前(text)、メール(email)フィールド</li>
+                <li>Injectノードから初期値を送信</li>
+                <li>フォームに初期値が反映されることを確認</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <div class="code-block">msg.payload = {
+    "name": "デフォルト名",
+    "email": "default@example.com"
+}</div>
+                <p>※ フィールドのkeyとmsg.payloadのキーを一致させる</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"f3_tab","type":"tab","label":"F-3: 初期値設定フォーム"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"f3_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"f3_page","type":"ui-page","name":"フォーム演習","ui":"c2e1aa56f50f03bd","path":"/f3","layout":"grid","theme":"f3_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"f3_group","type":"ui-group","name":"📝 初期値フォーム","page":"f3_page","width":"6","height":"6","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"f3_inject","type":"inject","z":"f3_tab","name":"初期値設定","props":[{"p":"payload"}],"payload":"{\"name\":\"デフォルト名\",\"email\":\"default@example.com\"}","payloadType":"json","x":130,"y":100,"wires":[["f3_form"]]},{"id":"f3_form","type":"ui-form","z":"f3_tab","group":"f3_group","name":"初期値フォーム","label":"","options":[{"label":"名前","key":"name","type":"text","required":true},{"label":"メール","key":"email","type":"email","required":true}],"topic":"user","topicType":"str","order":1,"width":0,"height":0,"resetOnSubmit":true,"splitLayout":false,"className":"","x":320,"y":100,"wires":[["f3_debug"]]},{"id":"f3_debug","type":"debug","z":"f3_tab","name":"出力確認","active":true,"tosidebar":true,"complete":"payload","x":510,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <!-- ==================== radio-group & button-group 演習 ==================== -->
+        <h3>🔘 radio-group / button-group ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 R-1: 優先度選択ラジオ<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>優先度（高・中・低）を3択で選べるラジオボタングループを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 選択肢が少なく、すべてを一覧で見せたまま1つ選ばせる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-radio-group: ラベル「優先度」</li>
+                <li>Options: 🔴 高(high)、🟡 中(medium)、🟢 低(low)</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = "high"  // 選択した値</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-radio-groupの設定:</strong></p>
+                <ul>
+                    <li>Label: 「優先度」</li>
+                    <li>Optionsに3つの選択肢を追加</li>
+                    <li>各選択肢にlabelとvalueを設定</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"r1_tab","type":"tab","label":"R-1: 優先度選択ラジオ"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"r1_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"r1_page","type":"ui-page","name":"ラジオボタン演習","ui":"c2e1aa56f50f03bd","path":"/r1","layout":"grid","theme":"r1_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"r1_group","type":"ui-group","name":"🎯 優先度選択","page":"r1_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"r1_radio","type":"ui-radio-group","z":"r1_tab","group":"r1_group","name":"優先度ラジオ","label":"優先度","options":[{"label":"🔴 高","value":"high"},{"label":"🟡 中","value":"medium"},{"label":"🟢 低","value":"low"}],"topic":"priority","topicType":"str","order":1,"width":0,"height":0,"passthru":false,"className":"","x":170,"y":100,"wires":[["r1_debug"]]},{"id":"r1_debug","type":"debug","z":"r1_tab","name":"出力確認","active":true,"tosidebar":true,"complete":"payload","x":370,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 BG-1: 表示モード切替<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>アイコン付きの表示モード切替ボタングループを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 表示の切り替えのように、現在どれが選ばれているかを常に示す場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-button-group: ラベル「表示モード」</li>
+                <li>Options: リスト(list/mdi-format-list-bulleted)、グリッド(grid/mdi-grid)、カード(card/mdi-card-outline)</li>
+            </ul>
+            
+            <p><strong>📊 期待される出力:</strong></p>
+            <div class="code-block">msg.payload = "grid"  // 選択した値</div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-button-groupの設定:</strong></p>
+                <ul>
+                    <li>Label: 「表示モード」</li>
+                    <li>Optionsに3つの選択肢を追加</li>
+                    <li>各選択肢にlabel, value, iconを設定</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[{"id":"bg1_tab","type":"tab","label":"BG-1: 表示モード切替"},{"id":"c2e1aa56f50f03bd","type":"ui-base","name":"Dashboard","path":"/dashboard","appIcon":"","includeClientData":true,"acceptsClientConfig":["ui-notification","ui-control"],"showPathInSidebar":false,"headerContent":"page","navigationStyle":"default","titleBarStyle":"default","showPageTitle":true,"showReconnectNotification":true,"notificationDisplayTime":1,"showDisconnectNotification":true,"allowInstall":false},{"id":"bg1_theme","type":"ui-theme","name":"Theme","colors":{"surface":"#ffffff","primary":"#b92d5d","bgPage":"#eeeeee","groupBg":"#ffffff","groupOutline":"#cccccc"},"sizes":{"pagePadding":"12px","groupGap":"12px","groupBorderRadius":"4px","widgetGap":"12px","density":"default"}},{"id":"bg1_page","type":"ui-page","name":"ボタングループ演習","ui":"c2e1aa56f50f03bd","path":"/bg1","layout":"grid","theme":"bg1_theme","breakpoints":[{"name":"Default","px":0,"cols":3},{"name":"Tablet","px":576,"cols":6},{"name":"Small Desktop","px":768,"cols":9},{"name":"Desktop","px":1024,"cols":12}],"order":1,"className":"","visible":true,"disabled":false},{"id":"bg1_group","type":"ui-group","name":"🔀 表示モード","page":"bg1_page","width":"6","height":"4","order":1,"showTitle":true,"className":"","visible":true,"disabled":false,"groupType":"default"},{"id":"bg1_btngroup","type":"ui-button-group","z":"bg1_tab","group":"bg1_group","name":"表示モード切替","label":"表示モード","options":[{"label":"リスト","value":"list","icon":"mdi-format-list-bulleted"},{"label":"グリッド","value":"grid","icon":"mdi-grid"},{"label":"カード","value":"card","icon":"mdi-card-outline"}],"topic":"display_mode","topicType":"str","order":1,"width":0,"height":0,"passthru":false,"className":"","rounded":false,"useThemeColors":true,"x":190,"y":100,"wires":[["bg1_debug"]]},{"id":"bg1_debug","type":"debug","z":"bg1_tab","name":"出力確認","active":true,"tosidebar":true,"complete":"payload","x":410,"y":100,"wires":[]}]</div>
+            </details>
+        </div>
+        
+        
+        <h2 id="section12">🎓 12. まとめ</h2>
+        
+        <div class="important">
+            <h3>入力系ウィジェットの重要ポイント</h3>
+            <ul>
+                <li>✅ <strong>button</strong>: クリックで任意の値を送信、アイコン・色のカスタマイズ可能</li>
+                <li>✅ <strong>switch</strong>: ON/OFF切り替え、カスタム値・アイコン対応</li>
+                <li>✅ <strong>slider</strong>: 範囲内の数値入力、操作中/完了時の出力選択可能</li>
+                <li>✅ <strong>dropdown</strong>: 単一/複数選択対応、動的オプション変更可能</li>
+                <li>✅ <strong>text-input</strong>: 様々な入力モード（text/number/password/email/date等）</li>
+                <li>✅ <strong>form</strong>: 複数フィールドをまとめて送信</li>
+                <li>✅ <strong>msg.payload</strong>で外部から値を設定可能（双方向バインディング）</li>
+                <li>✅ <strong>msg.ui_update</strong>で動的にプロパティを変更可能</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <h3>⚠️ よくある間違い</h3>
+            <ul>
+                <li><strong>Pass Throughの誤解</strong>: 入力メッセージをそのまま出力に流す機能（状態更新とは別）</li>
+                <li><strong>Decoupleの誤解</strong>: UIからの操作時のみ出力する機能（入力での更新は出力しない）</li>
+                <li><strong>ui-notificationの参照</strong>: groupではなくuiプロパティでui-baseを参照</li>
+                <li><strong>ui-formの出力</strong>: 各フィールドのkeyがオブジェクトのキーになる</li>
+                <li><strong>スライダーのOutput設定</strong>: allは操作中常時、endは操作完了時のみ</li>
+            </ul>
+        </div>
+        
+        <h2 id="section13">🔧 13. トラブルシューティング</h2>
+        
+        <h3>よくある問題と解決方法</h3>
+        
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>ウィジェットが表示されない</td>
+                <td>Groupが未設定</td>
+                <td>ウィジェットにGroupを設定する</td>
+            </tr>
+            <tr>
+                <td>値が送信されない</td>
+                <td>ワイヤー未接続</td>
+                <td>出力ポートにワイヤーを接続する</td>
+            </tr>
+            <tr>
+                <td>スイッチの状態が更新されない</td>
+                <td>送信値と設定値の型不一致</td>
+                <td>On/Off Valueの型を確認（bool/str/num）</td>
+            </tr>
+            <tr>
+                <td>ドロップダウンの選択肢が変わらない</td>
+                <td>msg.optionsの形式エラー</td>
+                <td>配列形式で{label, value}オブジェクトを送信</td>
+            </tr>
+            <tr>
+                <td>フォームの初期値が設定されない</td>
+                <td>keyの不一致</td>
+                <td>msg.payloadのキーとフィールドのkeyを一致させる</td>
+            </tr>
+            <tr>
+                <td>通知が表示されない</td>
+                <td>ui参照エラー</td>
+                <td>ui-notificationのuiプロパティでui-baseを参照</td>
+            </tr>
+        </table>
+        
+        <h2 id="section14">💡 14. 実務での活用例</h2>
+        
+        <h3>ケース1: 製造ライン制御パネル</h3>
+        <div class="code-block">ライン選択（ui-dropdown）
+    ↓
+運転モード（ui-radio-group: 自動/手動/メンテナンス）
+    ↓
+速度設定（ui-slider: 0-100%）
+    ↓
+緊急停止（ui-button: 赤色、大きめ）
+    ↓
+PLCへ送信 → 状態表示</div>
+        
+        <h3>ケース2: スマートホームコントローラー</h3>
+        <div class="code-block">部屋選択（ui-dropdown）
+    ↓
+照明ON/OFF（ui-switch）+ 明るさ（ui-slider）
+    ↓
+エアコン設定（ui-form: 運転モード、設定温度、風量）
+    ↓
+MQTT → IoTデバイス</div>
+        
+        <h3>ケース3: データ収集設定画面</h3>
+        <div class="code-block">センサー選択（ui-dropdown: 複数選択）
+    ↓
+サンプリング間隔（ui-slider: 1-60秒）
+    ↓
+データ形式（ui-button-group: JSON/CSV/XML）
+    ↓
+出力先設定（ui-form: ファイルパス、DB接続情報）
+    ↓
+設定保存 → 収集開始</div>
+        
+        <h3>ケース4: ユーザー認証フォーム</h3>
+        <div class="code-block">ログインフォーム（ui-form）
+  - ユーザー名（text, required）
+  - パスワード（password, required）
+  - ログイン状態を保持（checkbox）
+    ↓
+認証API呼び出し
+    ↓
+成功/失敗通知（ui-notification）</div>
+        
+        <h2 id="section15">📚 15. 追加リソース</h2>
+        
+        <ul>
+            <li><a href="https://dashboard.flowfuse.com/getting-started.html" target="_blank">Dashboard 2.0 公式ドキュメント</a></li>
+            <li><a href="https://dashboard.flowfuse.com/nodes/widgets.html" target="_blank">ウィジェットリファレンス</a></li>
+            <li><a href="https://pictogrammers.com/library/mdi/" target="_blank">Material Design Icons（アイコン検索）</a></li>
+            <li><a href="https://flows.nodered.org/?term=dashboard+2.0" target="_blank">Node-RED Flow Library（サンプル検索）</a></li>
+        </ul>
+        
+        <hr>
+        
+        <p style="text-align: center; color: #999; margin-top: 40px;">
+            <small>このガイドが役に立ちましたら、実際のプロジェクトで練習してみてください！<br>
+            入力系ウィジェットはユーザーインタラクションの基本です。</small>
+        </p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var codeBlocks = document.querySelectorAll('.flow-json, .js-code[data-copy="true"]');
+            
+            codeBlocks.forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    
+                    if (block.classList.contains('js-code')) {
+                        code = block.innerText.replace(/コピー(しました!)?$/, '').trim();
+                    }
+                    
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(function(err) {
+                        console.error('コピーに失敗しました:', err);
+                        button.textContent = 'エラー';
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                        }, 2000);
+                    });
+                });
+                
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

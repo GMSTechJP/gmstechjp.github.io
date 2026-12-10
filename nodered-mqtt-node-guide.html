@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED MQTT ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        h4 { color: #666; margin-top: 20px; }
+        h5 { color: #555; font-size: 1em; margin: 20px 0 8px; border-bottom: 1px solid #e0e0e0; padding-bottom: 4px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        .sys-map { background-color: #2d3133; padding: 20px 15px; border-radius: 5px; margin: 12px 0; display: flex; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: 6px; overflow-x: auto; }
+        .sys-actor { flex: 0 0 auto; border: 2px solid #78909c; border-radius: 6px; padding: 12px 14px; text-align: center; background-color: #37474f; max-width: 215px; }
+        .sys-name { font-weight: bold; font-size: 14px; color: #eceff1; }
+        .sys-role { font-size: 11px; line-height: 1.7; margin-top: 5px; color: #b0bec5; }
+        .sys-build { border-color: #ffca28; border-width: 3px; background-color: #3f3722; }
+        .sys-badge { display: inline-block; background-color: #ffca28; color: #3e2723; font-size: 11px; font-weight: bold; padding: 2px 10px; border-radius: 10px; margin-bottom: 6px; }
+        .sys-badge-check { background-color: #b0bec5; color: #263238; }
+        .sys-link { flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px; padding: 0 4px; font-family: 'Courier New', Consolas, monospace; font-size: 11px; white-space: nowrap; text-align: center; }
+        .sys-req { color: #4fc3f7; }
+        .sys-res { color: #a6e22e; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .node-compare { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .node-card { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; flex: 1; min-width: 280px; }
+        .node-card h4 { margin-top: 0; color: #b92d5d; }
+        .broker-box { background: linear-gradient(135deg, #5468d4 0%, #764ba2 100%); color: white; padding: 15px 20px; border-radius: 8px; margin: 10px 0; }
+        .broker-box h4 { margin: 0 0 10px 0; color: white; }
+        .broker-box code { background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 3px; }
+        .broker-box a { color: white; }
+        .topic-tree { background: #f5f5f5; padding: 15px; border-radius: 8px; font-family: monospace; margin: 15px 0; }
+        .topic-tree .level1 { margin-left: 0; }
+        .topic-tree .level2 { margin-left: 20px; }
+        .topic-tree .level3 { margin-left: 40px; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+            /* 折り返せない文字列（トピック名など）のある表も、枠内だけ横にスクロールさせる */
+            .table-scroll { overflow-x: auto; }
+            .table-scroll table { min-width: 520px; }
+            /* カードは1列に並べ、本文の幅に収める */
+            .node-card { flex-basis: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED MQTT ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <div class="tip">
+            <strong>通信が初めての方へ：</strong> サーバーとクライアント、ポート、プロトコルの全体像は <a href="nodered-network-basics-guide.html">通信の基礎（ネットワーク入門）</a> でまとめて解説しています。先に読むと本ガイドが理解しやすくなります。
+        </div>
+
+        <div class="warning">
+            <strong>共有ブローカーを使う方へ：</strong> 公開ブローカーや教室共有のブローカーでは、トピックに自分の名前を付けてください（例 <code>test/temp</code> ではなく <code>あなたの名前/test/temp</code>）。同じトピックを複数人が使うとメッセージが混信します（→ <a href="nodered-learning-environment-guide.html">学習環境ガイド</a>）。
+        </div>
+        
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. MQTTブローカー設定</a></li>
+                <li><a href="#section3">3. MQTT In / Out ノード</a></li>
+                <li><a href="#section4">4. トピックとワイルドカード</a></li>
+                <li><a href="#section5">5. 実用的な使用パターン</a></li>                <li><a href="#section6">6. 演習問題</a></li>
+                <li><a href="#section7">7. まとめ</a></li>
+                <li><a href="#section8">8. トラブルシューティング</a></li>
+                <li><a href="#section9">9. 実務活用例</a></li>
+                <li><a href="#section10">10. MQTT 用語集（QoS / Retain / Last Will / Keep Alive / Clean Session）</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">1. 概要</h2>
+        
+        <p>MQTT（Message Queuing Telemetry Transport）は、<strong>IoT向けの軽量メッセージングプロトコル</strong>です。IoT（Internet of Things）とは、インターネットにつながるセンサーや家電などの機器の総称です。センサーデータの収集や機器制御など、多数のデバイス間通信に最適化されています。</p>
+
+        <h3>MQTTの特徴</h3>
+        <ul>
+            <li><strong>軽量</strong>：ヘッダー（メッセージに付く管理情報）が小さく、帯域幅（一定時間に送れるデータ量）を節約</li>
+            <li><strong>Pub/Sub モデル</strong>：送信者と受信者が直接接続しない</li>
+            <li><strong><a href="#term-qos">QoS（Quality of Service）</a></strong>：メッセージ配信の信頼性を選択可能（0/1/2 の 3 段階）</li>
+            <li><strong><a href="#term-retain">Retain</a></strong>：最後のメッセージを保持し、新規購読者に配信</li>
+            <li><strong><a href="#term-lwt">Last Will</a></strong>：クライアントの予期せぬ切断時にブローカーが代理発行する「遺言」メッセージ</li>
+        </ul>
+        
+        <p><strong>新聞配達に例えると</strong>：MQTTは「新聞配達システム」のようなものです。</p>
+        
+        <!-- 新聞配達モデル図 -->
+        <div style="margin: 20px 0; padding: 20px; background: #fafafa; border-radius: 8px;">
+            <!-- 発行者（Publisher）層 -->
+            <div style="text-align: center; margin-bottom: 10px;">
+                <span style="background: #e3f2fd; padding: 4px 12px; border-radius: 4px; font-size: 12px; color: #1565c0;">📤 発行者（Publisher）</span>
+            </div>
+            <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 15px;">
+                <div style="background: #42a5f5; color: white; padding: 10px 15px; border-radius: 6px; text-align: center; min-width: 80px;">
+                    <div style="font-weight: bold;">A新聞社</div>
+                    <div style="font-size: 11px;">(一般１)</div>
+                </div>
+                <div style="background: #66bb6a; color: white; padding: 10px 15px; border-radius: 6px; text-align: center; min-width: 80px;">
+                    <div style="font-weight: bold;">B新聞社</div>
+                    <div style="font-size: 11px;">(経済)</div>
+                </div>
+                <div style="background: #ffa726; color: white; padding: 10px 15px; border-radius: 6px; text-align: center; min-width: 80px;">
+                    <div style="font-weight: bold;">C新聞社</div>
+                    <div style="font-size: 11px;">(スポーツ)</div>
+                </div>
+                <div style="background: #ab47bc; color: white; padding: 10px 15px; border-radius: 6px; text-align: center; min-width: 80px;">
+                    <div style="font-weight: bold;">D新聞社</div>
+                    <div style="font-size: 11px;">(一般２)</div>
+                </div>
+            </div>
+            
+            <!-- 矢印 -->
+            <div style="text-align: center; font-size: 24px; color: #999; margin: 10px 0;">▼ 新聞を届ける</div>
+            
+            <!-- ブローカー層 -->
+            <div style="text-align: center; margin-bottom: 10px;">
+                <span style="background: #fce4ec; padding: 4px 12px; border-radius: 4px; font-size: 12px; color: #c2185b;">🏪 仲介者（Broker）</span>
+            </div>
+            <div style="background: linear-gradient(135deg, #5468d4 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px; text-align: center; max-width: 400px; margin: 0 auto 15px auto;">
+                <div style="font-size: 18px; font-weight: bold;">📦 新聞配達店</div>
+                <div style="font-size: 13px; margin-top: 5px;">各新聞社から届いた新聞を<br>購読者ごとに仕分けして配達</div>
+            </div>
+            
+            <!-- 矢印 -->
+            <div style="text-align: center; font-size: 24px; color: #999; margin: 10px 0;">▼ 購読している新聞を届ける</div>
+            
+            <!-- 購読者（Subscriber）層 -->
+            <div style="text-align: center; margin-bottom: 10px;">
+                <span style="background: #e8f5e9; padding: 4px 12px; border-radius: 4px; font-size: 12px; color: #2e7d32;">📥 購読者（Subscriber）</span>
+            </div>
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                <div style="background: white; border: 2px solid #ddd; padding: 12px 18px; border-radius: 8px; text-align: center;">
+                    <div style="font-weight: bold;">🏠 田中家</div>
+                    <div style="font-size: 12px; margin-top: 5px;">
+                        <span style="background: #42a5f5; color: white; padding: 2px 6px; border-radius: 3px; margin: 2px;">A</span>
+                        <span style="background: #ffa726; color: white; padding: 2px 6px; border-radius: 3px; margin: 2px;">C</span>
+                    </div>
+                </div>
+                <div style="background: white; border: 2px solid #ddd; padding: 12px 18px; border-radius: 8px; text-align: center;">
+                    <div style="font-weight: bold;">🏠 佐藤家</div>
+                    <div style="font-size: 12px; margin-top: 5px;">
+                        <span style="background: #66bb6a; color: white; padding: 2px 6px; border-radius: 3px; margin: 2px;">B</span>
+                        <span style="background: #ab47bc; color: white; padding: 2px 6px; border-radius: 3px; margin: 2px;">D</span>
+                    </div>
+                </div>
+                <div style="background: white; border: 2px solid #ddd; padding: 12px 18px; border-radius: 8px; text-align: center;">
+                    <div style="font-weight: bold;">🏠 鈴木家</div>
+                    <div style="font-size: 12px; margin-top: 5px;">
+                        <span style="background: #42a5f5; color: white; padding: 2px 6px; border-radius: 3px; margin: 2px;">A</span>
+                        <span style="background: #66bb6a; color: white; padding: 2px 6px; border-radius: 3px; margin: 2px;">B</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <table>
+            <tr><th>MQTTの概念</th><th>新聞配達モデル</th><th>具体例</th></tr>
+            <tr><td><strong>Broker</strong></td><td>新聞配達店</td><td>複数の新聞社から届いた新聞を仕分けして各家庭へ届ける</td></tr>
+            <tr><td><strong>Publisher</strong></td><td>新聞社</td><td>A新聞社、B新聞社、C新聞社...</td></tr>
+            <tr><td><strong>Subscriber</strong></td><td>購読家庭</td><td>田中家、佐藤家、鈴木家...</td></tr>
+            <tr><td><strong>Topic</strong></td><td>新聞の銘柄</td><td>A新聞、B新聞、C新聞、D新聞</td></tr>
+            <tr><td><strong>Publish</strong></td><td>新聞を発行</td><td>A新聞社が朝刊を配達店に届ける</td></tr>
+            <tr><td><strong>Subscribe</strong></td><td>購読申込</td><td>「うちはA新聞とC新聞をお願いします」</td></tr>
+        </table>
+
+        
+        <div class="node-compare">
+            <div class="node-card">
+                <h4>📥 MQTT In（Subscribe）</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-mqtt-in">MQTT In</span>
+                </div>
+                <p><strong>役割:</strong> トピックを購読してメッセージを受信</p>
+            </div>
+            
+            <div class="node-card">
+                <h4>📤 MQTT Out（Publish）</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-mqtt-out">MQTT Out</span>
+                </div>
+                <p><strong>役割:</strong> トピックにメッセージを発行</p>
+            </div>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>mqtt out ノードはブローカーのトピックへ msg.payload を発行し、mqtt in ノードは購読しているトピックに届いたメッセージを msg にして送り出します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin mqtt-basic -->
+            <svg class="comic" viewBox="0 0 560 180" role="img" aria-label="mqtt out ノードは msg.payload をトピック sensor/temp でブローカーへ発行し、そのトピックを購読している mqtt in ノードから msg として出てくる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mmqtk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mmqtr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mmqtg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mmqtb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mmqto" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="1.1000000000000014" y="50" width="97.8" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="50" y="64" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: 25.3</text><path d="M88 60 C96.5 60 96.5 60 105.0 60" fill="none" stroke="#999" stroke-width="2"/><rect x="110.0" y="40.0" width="100" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="110.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M118.0 56 q2.5 -3.5 5 0 M127.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M120.0 62 Q125.0 68 130.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="175.0" y="64.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt out</text><rect x="105.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="272" y="46" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="278" y1="82" x2="302" y2="82" stroke="#37474f" stroke-width="1.5"/><line x1="278" y1="88" x2="302" y2="88" stroke="#37474f" stroke-width="1.5"/><path d="M282 59 q3 -4 6 0 M292 59 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M284 65 Q290 72 296 65" fill="none" stroke="#37474f" stroke-width="2"/><text x="290" y="110" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブローカー</text><line x1="207" y1="60" x2="268" y2="62" stroke="#ef6c00" stroke-width="2" marker-end="url(#mmqto)"/><text x="235" y="42" font-size="10" fill="#ef6c00" text-anchor="middle" font-weight="bold">sensor/temp</text><rect x="370.0" y="40.0" width="100" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="370.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M378.0 56 q2.5 -3.5 5 0 M387.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M380.0 62 Q385.0 68 390.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="435.0" y="64.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt in</text><rect x="465.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><line x1="312" y1="62" x2="366" y2="60" stroke="#ef6c00" stroke-width="2" marker-end="url(#mmqto)"/><text x="420" y="30" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">購読：sensor/temp</text><path d="M475.0 60 C477.5 60 477.5 110 480 110" fill="none" stroke="#999" stroke-width="2"/><rect x="330" y="110" width="152.0" height="56" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="330" y="110" width="152.0" height="18" rx="5" fill="#7cb342"/><rect x="330" y="122" width="152.0" height="6" fill="#7cb342"/><text x="338" y="123" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="334" y="131" width="144.0" height="16" rx="3" fill="#fff59d"/><text x="338" y="143" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">topic: "sensor/temp"</text><rect x="334" y="148" width="144.0" height="16" rx="3" fill="#fff59d"/><text x="338" y="160" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: 25.3</text></svg>
+            <!-- comic:end -->
+            <figcaption>発行した値が、ブローカーを通って購読側の mqtt in から出てくる</figcaption>
+        </figure>
+
+        <h2 id="section2">2. MQTTブローカー設定</h2>
+        
+        <p>MQTTノードを使用するには、まず<strong>ブローカー設定ノード</strong>を作成します。</p>
+        
+        <h3>公開MQTTブローカー（学習・テスト用）</h3>
+        
+        <div class="broker-box">
+            <h4>📦 broker.emqx.io（本ガイドで使用）</h4>
+            <p>EMQX 提供の公開ブローカー。本ガイドのサンプルフローと演習はこのブローカーを使う</p>
+            <p><code>Server: broker.emqx.io</code> / <code>Port: 1883</code></p>
+            <p>利用者の近くのサーバーにつながるため、日本からでも応答が速い</p>
+        </div>
+
+        <div class="broker-box">
+            <h4>🐝 broker.hivemq.com</h4>
+            <p>HiveMQ 提供の公開ブローカー</p>
+            <p><code>Server: broker.hivemq.com</code> / <code>Port: 1883</code></p>
+            <p>サーバーが欧州にあり、日本から Node.js 20 以降の Node-RED で使うと、ステータスが「接続中」のまま接続できないことがある（理由は<a href="#section8">トラブルシューティング</a>を参照）</p>
+        </div>
+
+        <div class="broker-box">
+            <h4>🦟 test.mosquitto.org</h4>
+            <p>Eclipse Mosquitto プロジェクト提供の公開ブローカー</p>
+            <p><code>Server: test.mosquitto.org</code> / <code>Port: 1883</code>（非暗号化）</p>
+            <p>利用者が多く、接続した直後に切断されることがよくある。サーバーが欧州にあるため、broker.hivemq.com と同じく「接続中」のまま接続できないこともある</p>
+        </div>
+        
+        <div class="warning">
+            <p><strong>公開ブローカーの注意事項:</strong></p>
+            <ul>
+                <li>誰でもアクセス可能なので、<strong>機密データは送らない</strong></li>
+                <li>トピック名は<strong>ユニークに</strong>（例: <code>yourname/sensor/temp</code>）</li>
+                <li>サービスの稼働状況により接続できない場合がある</li>
+            </ul>
+        </div>
+        
+        <h3>ブローカー設定ノードの設定項目</h3>
+        <p>ブローカー設定ノードのエディターは「接続」「セキュリティ」「メッセージ」の3タブに分かれます。以下も同じ区切りで示します。接続タブの<strong>プロトコル</strong>で MQTT V5 を選んだときだけ現れる欄には<strong>（V5）</strong>を付記します。</p>
+
+        <h4>接続タブ</h4>
+        <div class="table-scroll">
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>例・既定</th></tr>
+            <tr><td><strong>名前</strong></td><td>このブローカー設定ノードの表示名。空欄ならサーバ名が表示される</td><td>（任意）</td></tr>
+            <tr><td><strong>サーバ</strong></td><td>ブローカーのホスト名または IP アドレス</td><td>broker.emqx.io</td></tr>
+            <tr><td><strong>ポート</strong></td><td>接続ポート番号</td><td>1883（非暗号化）, 8883（TLS）</td></tr>
+            <tr><td><strong>自動接続</strong></td><td>デプロイ時に自動でブローカーへ接続するか。オフにすると接続/切断は MQTT 制御ノードなどで明示的に行う</td><td>オン</td></tr>
+            <tr><td><strong>TLSを使用</strong></td><td>暗号化接続（MQTTS）を使う。オンにすると TLS設定ノードを選ぶ欄が現れる。証明書の指定方法は<a href="nodered-tls-guide.html">TLSと証明書ガイド</a>を参照</td><td>オフ</td></tr>
+            <tr><td><strong>プロトコル</strong></td><td>MQTT のバージョン。MQTT V3.1 (旧版) / MQTT V3.1.1 / MQTT V5 から選ぶ。V5 を選ぶと下記（V5）欄が有効になる</td><td>MQTT V3.1.1</td></tr>
+            <tr><td><strong>クライアント</strong></td><td>クライアント識別子。空欄ならランダムに自動生成される</td><td>nodered-client-001</td></tr>
+            <tr><td><strong><a href="#term-keepalive">キープアライブ時間</a></strong></td><td>接続維持のための間隔（秒）。この1.5倍の時間で通信が途絶えるとブローカーが切断と判定し、設定があれば Will メッセージを発火する</td><td>60</td></tr>
+            <tr><td><strong>セッションの初期化</strong></td><td>接続時に以前のセッション（購読状態や未送達メッセージ）を破棄する。MQTT V5 ではラベルが「クリーンスタート」に変わる</td><td>オン</td></tr>
+            <tr><td><strong>切断時に購読を自動解除</strong></td><td>セッションの初期化をオフ（セッション保持）にしたときのみ表示。切断時に購読を解除するか</td><td>オフ</td></tr>
+            <tr><td><strong>セッション有効期限 (秒)</strong>（V5）</td><td>切断後にブローカーがセッションを保持し続ける秒数</td><td>—</td></tr>
+            <tr><td><strong>ユーザプロパティ</strong>（V5）</td><td>接続時に送る任意のキー/値メタデータ</td><td>—</td></tr>
+        </table>
+        </div>
+
+        <h4>セキュリティタブ</h4>
+        <table>
+            <tr><th>設定項目</th><th>説明</th></tr>
+            <tr><td><strong>ユーザ名</strong></td><td>ブローカー認証のユーザー名</td></tr>
+            <tr><td><strong>パスワード</strong></td><td>ブローカー認証のパスワード</td></tr>
+        </table>
+        <div class="tip">
+            <p>暗号化（TLS）の有効化は接続タブの<strong>TLSを使用</strong>で行います。セキュリティタブにあるのは認証情報（ユーザ名・パスワード）だけです。</p>
+        </div>
+
+        <h4>メッセージタブ</h4>
+        <p>接続状態に応じてブローカーへ自動送信する3種類のメッセージを設定します。いずれもトピックを空欄にするとそのメッセージは無効になります。</p>
+        <table>
+            <tr><th>メッセージ</th><th>送信タイミング</th></tr>
+            <tr><td><strong>接続時の送信メッセージ(Birthメッセージ)</strong></td><td>ブローカーへ接続した直後に送信。オンライン通知などに使う</td></tr>
+            <tr><td><strong>予期しない切断時の送信メッセージ(Willメッセージ)</strong></td><td>異常切断をブローカーが検知したとき、クライアントに代わって送信（<a href="#term-lwt">Last Will</a>）</td></tr>
+            <tr><td><strong>切断前の送信メッセージ(Closeメッセージ)</strong></td><td>正常に切断する直前に送信。オフライン通知などに使う</td></tr>
+        </table>
+        <p>各メッセージで設定する欄は次のとおりです。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th></tr>
+            <tr><td><strong>トピック</strong></td><td>送信先トピック（空欄でそのメッセージを無効化）</td></tr>
+            <tr><td><strong>ペイロード</strong></td><td>送信する本文</td></tr>
+            <tr><td><strong>QoS</strong></td><td>配信品質（0 / 1 / 2）</td></tr>
+            <tr><td><strong>保持</strong></td><td>保持メッセージとして残すか（する / しない）</td></tr>
+            <tr><td><strong>遅延</strong>（V5）</td><td>Will メッセージのみ。切断検知から発火までの遅延（秒）</td></tr>
+            <tr><td><strong>コンテントタイプ / ユーザプロパティ / 返信トピック / コリレーション / 有効期限 (秒)</strong>（V5）</td><td>MQTT V5 で付与できる追加メタデータ</td></tr>
+        </table>
+
+        <h2 id="section3">3. MQTT In / Out ノード</h2>
+        
+        <h3>MQTT In ノード（購読）</h3>
+        <p>下表の<strong>（V5）</strong>欄は、ブローカー設定のプロトコルが MQTT V5 のときだけ表示されます。また、<strong>動作</strong>で「動的な購読」を選ぶと、トピック・QoS・フラグ・Retainメッセージ処理の欄は表示されなくなります（購読の内容は受信した msg で指定するため）。</p>
+        <div class="table-scroll">
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>例</th></tr>
+            <tr><td><strong>サーバ</strong></td><td>使用するブローカー設定ノード</td><td>（設定ノード選択）</td></tr>
+            <tr><td><strong>動作</strong></td><td>購読方式。「1つのトピックを購読」は固定トピックを購読。「動的な購読」は受信した msg で購読/解除を制御する</td><td>1つのトピックを購読</td></tr>
+            <tr><td><strong>トピック</strong></td><td>購読するトピック（「1つのトピックを購読」時）。<code>+</code> / <code>#</code> のワイルドカードを使える</td><td>sensors/+/temperature</td></tr>
+            <tr><td><strong>QoS</strong></td><td>ブローカーから受け取るときの配信品質の上限（0 / 1 / 2）。「1つのトピックを購読」のときだけ表示される。違いは<a href="#qos-diff">図で説明します</a></td><td>2</td></tr>
+            <tr><td><strong>フラグ</strong>（V5）</td><td>「1つのトピックを購読」のときだけ表示される。「このクライアントでパブリッシュされたメッセージを受信しない」「元のパブリッシュのretainフラグを保存する」の2つのチェック</td><td>—</td></tr>
+            <tr><td><strong>Retainメッセージ処理</strong>（V5）</td><td>「1つのトピックを購読」のときだけ表示される。購読時に保持メッセージを受け取る挙動。「Retainメッセージを送信」「新しいサブスクリプションのみ送信」「送信しない」</td><td>Retainメッセージを送信</td></tr>
+            <tr><td><strong>出力</strong></td><td>受信ペイロードの型。「自動判定(JSONオブジェクト、文字列もしくはバイナリバッファ)」「自動判定(文字列もしくはバイナリバッファ)」「バイナリバッファ」「文字列」「JSONオブジェクト」「Base64文字列」。迷ったら「自動判定」を選べばよい</td><td>自動判定(JSONオブジェクト…)</td></tr>
+            <tr><td><strong>名前</strong></td><td>ノードの表示名（任意）</td><td>（任意）</td></tr>
+        </table>
+        </div>
+        
+        <p><strong>受信時の msg プロパティ:</strong></p>
+        <table>
+            <tr><th>プロパティ</th><th>説明</th></tr>
+            <tr><td><strong>msg.payload</strong></td><td>受信データ</td></tr>
+            <tr><td><strong>msg.topic</strong></td><td>メッセージのトピック</td></tr>
+            <tr><td><strong>msg.qos</strong></td><td>実際に届いたときの QoS（mqtt out と mqtt in の<a href="#qos-diff">低い方</a>）</td></tr>
+            <tr><td><strong>msg.retain</strong></td><td>Retainフラグ</td></tr>
+        </table>
+        
+        <h3>MQTT Out ノード（発行）</h3>
+        <p>トピック・QoS・保持は空欄にすると、それぞれ <code>msg.topic</code> / <code>msg.qos</code> / <code>msg.retain</code> の値が使われます。下表の<strong>（V5）</strong>欄は、ブローカー設定のプロトコルが MQTT V5 のときだけ表示されます。</p>
+        <div class="table-scroll">
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>例</th></tr>
+            <tr><td><strong>サーバ</strong></td><td>使用するブローカー設定ノード</td><td>（設定ノード選択）</td></tr>
+            <tr><td><strong>トピック</strong></td><td>発行先トピック（空欄なら <code>msg.topic</code> を使用）</td><td>devices/lamp/control</td></tr>
+            <tr><td><strong>QoS</strong></td><td>ブローカーまでの配信品質（0 / 1 / 2、空欄なら <code>msg.qos</code>。<code>msg.qos</code> も無ければ 0）。違いは<a href="#qos-diff">図で説明します</a></td><td>1</td></tr>
+            <tr><td><strong>保持</strong></td><td>保持メッセージとして残すか（する / しない、空欄なら <code>msg.retain</code>）</td><td>しない</td></tr>
+            <tr><td><strong>ユーザプロパティ / 返信トピック / コリレーション / コンテントタイプ / 有効期限 (秒)</strong>（V5）</td><td>MQTT V5 で付与できる追加メタデータ。<strong>コリレーション</strong>の欄は、返信トピックを指定したときだけ表示される</td><td>—</td></tr>
+            <tr><td><strong>名前</strong></td><td>ノードの表示名（任意）</td><td>（任意）</td></tr>
+        </table>
+        </div>
+        
+        <h3 id="qos-diff">QoS の設定による違い</h3>
+        <p>QoS は、msg が届いたことをどこまで確かめるかの設定で、0、1、2 の3段階から選びます。数字が大きいほど、確認のやりとりが増えます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin mqtt-qos-steps -->
+            <svg class="comic" viewBox="0 0 560 208" role="img" aria-label="QoS 0 は PUBLISH を送るだけで応答がない。QoS 1 は PUBLISH に PUBACK が返る。QoS 2 は PUBLISH、PUBREC、PUBREL、PUBCOMP の 4 回のやりとりで確かめる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mmqsk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mmqsr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mmqsg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mmqsb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mmqso" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="5" y="4" width="170" height="200" rx="5" fill="#fafafa" stroke="#e0e0e0"/><text x="90" y="22" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">QoS 0（最大1回）</text><text x="33" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">送る側</text><text x="147" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">受ける側</text><line x1="33" y1="44" x2="33" y2="156" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="147" y1="44" x2="147" y2="156" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="33" y1="70" x2="147" y2="70" stroke="#37474f" stroke-width="2" marker-end="url(#mmqsk)"/><text x="90.0" y="63" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBLISH（データ）</text><text x="90" y="180" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">やりとり 1 回</text><text x="90" y="196" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">着いたかは分からない</text><rect x="195" y="4" width="170" height="200" rx="5" fill="#fafafa" stroke="#e0e0e0"/><text x="280" y="22" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">QoS 1（最低1回）</text><text x="223" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">送る側</text><text x="337" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">受ける側</text><line x1="223" y1="44" x2="223" y2="156" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="337" y1="44" x2="337" y2="156" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="223" y1="70" x2="337" y2="70" stroke="#37474f" stroke-width="2" marker-end="url(#mmqsk)"/><text x="280.0" y="63" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBLISH（データ）</text><line x1="337" y1="98" x2="223" y2="98" stroke="#37474f" stroke-width="2" marker-end="url(#mmqsk)"/><text x="280.0" y="91" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBACK（受け取った）</text><text x="280" y="180" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">やりとり 2 回</text><text x="280" y="196" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">着くと応答が返る</text><rect x="385" y="4" width="170" height="200" rx="5" fill="#fafafa" stroke="#e0e0e0"/><text x="470" y="22" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">QoS 2（正確に1回）</text><text x="413" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">送る側</text><text x="527" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">受ける側</text><line x1="413" y1="44" x2="413" y2="156" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="527" y1="44" x2="527" y2="156" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="413" y1="70" x2="527" y2="70" stroke="#37474f" stroke-width="2" marker-end="url(#mmqsk)"/><text x="470.0" y="63" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBLISH（データ）</text><line x1="527" y1="98" x2="413" y2="98" stroke="#37474f" stroke-width="2" marker-end="url(#mmqsk)"/><text x="470.0" y="91" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBREC（受け取った）</text><line x1="413" y1="126" x2="527" y2="126" stroke="#37474f" stroke-width="2" marker-end="url(#mmqsk)"/><text x="470.0" y="119" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBREL（確定して）</text><line x1="527" y1="154" x2="413" y2="154" stroke="#37474f" stroke-width="2" marker-end="url(#mmqsk)"/><text x="470.0" y="147" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBCOMP（確定した）</text><text x="470" y="180" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">やりとり 4 回</text><text x="470" y="196" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">2 段階で確かめる</text></svg>
+            <!-- comic:end -->
+            <figcaption>QoS が上がるほど、確認のやりとりが増える</figcaption>
+        </figure>
+        <p>この違いが結果に現れるのは、通信が途中で切れたときです。応答の来ていない msg を、QoS 1 と 2 はつなぎ直したあとに送り直し、QoS 0 は送り直しません。次の図は、mqtt out とブローカーの間を切って試した結果です（Node-RED 5.0.7 と mosquitto）。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin mqtt-qos-lost -->
+            <svg class="comic" viewBox="0 0 560 286" role="img" aria-label="通信が切れたとき、QoS 0 は送り直さないので購読側に届かない。QoS 1 は応答が失われると送り直すので購読側に 2 回届く。QoS 2 は送り直しても、この例では購読側に 1 回だけ届く" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mmqlk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mmqlr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mmqlg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mmqlb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mmqlo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="5" y="4" width="170" height="278" rx="5" fill="#fafafa" stroke="#e0e0e0"/><text x="90" y="22" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">QoS 0</text><text x="33" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">mqtt out</text><text x="147" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">ブローカー</text><line x1="33" y1="44" x2="33" y2="236" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="147" y1="44" x2="147" y2="236" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="33" y1="70" x2="90.0" y2="70" stroke="#c62828" stroke-width="2" marker-end="url(#mmqlr)"/><line x1="97.0" y1="65" x2="107.0" y2="75" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><line x1="97.0" y1="75" x2="107.0" y2="65" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><text x="90.0" y="60" font-size="10" fill="#c62828" text-anchor="middle" font-weight="normal">PUBLISH</text><text x="90" y="106" font-size="10" fill="#555" text-anchor="middle" font-weight="normal">応答を待たないので</text><text x="90" y="122" font-size="10" fill="#555" text-anchor="middle" font-weight="normal">送り直さない</text><text x="90" y="256" font-size="11" fill="#c62828" text-anchor="middle" font-weight="bold">購読側に届かない</text><text x="90" y="272" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">失われたまま</text><rect x="195" y="4" width="170" height="278" rx="5" fill="#fafafa" stroke="#e0e0e0"/><text x="280" y="22" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">QoS 1</text><text x="223" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">mqtt out</text><text x="337" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">ブローカー</text><line x1="223" y1="44" x2="223" y2="236" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="337" y1="44" x2="337" y2="236" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="223" y1="70" x2="337" y2="70" stroke="#37474f" stroke-width="2" marker-end="url(#mmqlk)"/><text x="280.0" y="63" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBLISH（1 回目）</text><line x1="337" y1="98" x2="280.0" y2="98" stroke="#c62828" stroke-width="2" marker-end="url(#mmqlr)"/><line x1="263.0" y1="93" x2="273.0" y2="103" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><line x1="263.0" y1="103" x2="273.0" y2="93" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><text x="280.0" y="88" font-size="10" fill="#c62828" text-anchor="middle" font-weight="normal">PUBACK</text><line x1="211" y1="124" x2="349" y2="124" stroke="#999" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/><text x="280.0" y="120" font-size="10" fill="#555" text-anchor="middle" font-weight="normal">切れて、つなぎ直す</text><line x1="223" y1="152" x2="337" y2="152" stroke="#37474f" stroke-width="2" marker-end="url(#mmqlk)"/><text x="280.0" y="145" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBLISH（送り直し）</text><line x1="337" y1="180" x2="223" y2="180" stroke="#37474f" stroke-width="2" marker-end="url(#mmqlk)"/><text x="280.0" y="173" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBACK</text><text x="280" y="256" font-size="11" fill="#bf360c" text-anchor="middle" font-weight="bold">購読側に 2 回届く</text><text x="280" y="272" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">同じ msg が重複する</text><rect x="385" y="4" width="170" height="278" rx="5" fill="#fafafa" stroke="#e0e0e0"/><text x="470" y="22" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">QoS 2</text><text x="413" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">mqtt out</text><text x="527" y="38" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">ブローカー</text><line x1="413" y1="44" x2="413" y2="236" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="527" y1="44" x2="527" y2="236" stroke="#90a4ae" stroke-width="2" stroke-linecap="round"/><line x1="413" y1="70" x2="527" y2="70" stroke="#37474f" stroke-width="2" marker-end="url(#mmqlk)"/><text x="470.0" y="63" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBLISH（1 回目）</text><line x1="527" y1="98" x2="470.0" y2="98" stroke="#c62828" stroke-width="2" marker-end="url(#mmqlr)"/><line x1="453.0" y1="93" x2="463.0" y2="103" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><line x1="453.0" y1="103" x2="463.0" y2="93" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><text x="470.0" y="88" font-size="10" fill="#c62828" text-anchor="middle" font-weight="normal">PUBREC</text><line x1="401" y1="124" x2="539" y2="124" stroke="#999" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/><text x="470.0" y="120" font-size="10" fill="#555" text-anchor="middle" font-weight="normal">切れて、つなぎ直す</text><line x1="413" y1="152" x2="527" y2="152" stroke="#37474f" stroke-width="2" marker-end="url(#mmqlk)"/><text x="470.0" y="145" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBLISH（送り直し）</text><line x1="527" y1="176" x2="413" y2="176" stroke="#37474f" stroke-width="2" marker-end="url(#mmqlk)"/><text x="470.0" y="169" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBREC</text><line x1="413" y1="200" x2="527" y2="200" stroke="#37474f" stroke-width="2" marker-end="url(#mmqlk)"/><text x="470.0" y="193" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBREL</text><line x1="527" y1="224" x2="413" y2="224" stroke="#37474f" stroke-width="2" marker-end="url(#mmqlk)"/><text x="470.0" y="217" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">PUBCOMP</text><text x="470" y="256" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">購読側に 1 回届く</text><text x="470" y="272" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">この例では重複しない</text></svg>
+            <!-- comic:end -->
+            <figcaption>試した結果：QoS 0 は届かず、QoS 1 は重複し、QoS 2 は 1 回だけ届いた</figcaption>
+        </figure>
+        <p>図の QoS 1 と 2 は、msg がブローカーに着いたあとで応答が失われた場合です。msg そのものが着く前に失われた場合は、送り直しの 1 回だけ届きます。</p>
+        <p>図の QoS 2 の結果は、ブローカー設定の「セッションの初期化」が既定のオンのまま、mosquitto で試したものです。オンのままだと、つなぎ直したときにブローカーが前のセッションの記録を消すので、MQTT の仕様の上では 1 回だけとは言い切れず、結果はブローカーの実装によります。つなぎ直しをまたいで重複を防ぐには、セッションを保持します（<a href="#qos-session">設定は後の注意を参照</a>）。</p>
+        <div class="warning">
+            <p><strong>QoS 1 と 2 でも、すべての msg が届くわけではありません。</strong>切断と判定してから接続し直すまでの間に mqtt out に届いた msg は、QoS にかかわらず捨てられます。詳しくは<a href="#term-qos-outage">回線が止まったときの挙動</a>を参照してください。</p>
+        </div>
+        <p>QoS を設定する場所は mqtt out と mqtt in の2つで、それぞれ別の区間を決めます。mqtt out の QoS はブローカーまでの区間の設定で、mqtt in の QoS はブローカーから先の区間の上限です。ブローカーから mqtt in へは、2つのうち低い方で配ります。2つの設定が違っていてもエラーにはならず、切れなければ msg は届きます。そのかわり、確認の無い区間ができます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin mqtt-qos-legs -->
+            <svg class="comic" viewBox="0 0 560 366" role="img" aria-label="mqtt out が 0 で mqtt in が 1 なら、どちらの区間も確認なしで、切れると届かない。mqtt out が 1 で mqtt in が 0 なら、ブローカーまでは確認するが、その先は確認なしで、切れると届かない。両方 1 なら両方の区間で確認するが、ブローカーから先を送り直すのは、セッションを保持する設定のときだけである" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mmqgk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mmqgr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mmqgg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mmqgb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mmqgo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><text x="10" y="18" font-size="12" fill="#37474f" text-anchor="start" font-weight="bold">例1：mqtt out が 0、mqtt in が 1</text><rect x="25.0" y="34.0" width="100" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="25.0" y="34.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M33.0 50 q2.5 -3.5 5 0 M42.0 50 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M35.0 56 Q40.0 62 45.0 56" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="90.0" y="58.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt out</text><rect x="20.0" y="49" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="400.0" y="34.0" width="100" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="400.0" y="34.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M408.0 50 q2.5 -3.5 5 0 M417.0 50 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M410.0 56 Q415.0 62 420.0 56" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="465.0" y="58.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt in</text><rect x="495.0" y="49" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="242" y="30" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="248" y1="66" x2="272" y2="66" stroke="#37474f" stroke-width="1.5"/><line x1="248" y1="72" x2="272" y2="72" stroke="#37474f" stroke-width="1.5"/><circle cx="255" cy="43" r="2.2" fill="#37474f"/><circle cx="265" cy="43" r="2.2" fill="#37474f"/><line x1="255" y1="51" x2="265" y2="51" stroke="#37474f" stroke-width="2"/><text x="260" y="94" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブローカー</text><line x1="130" y1="54" x2="238" y2="54" stroke="#ef6c00" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mmqgo)"/><text x="184.0" y="46" font-size="11" fill="#bf360c" text-anchor="middle" font-weight="bold">QoS 0（確認なし）</text><text x="184.0" y="70" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">切れると届かない</text><line x1="282" y1="54" x2="396" y2="54" stroke="#ef6c00" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mmqgo)"/><text x="339.0" y="46" font-size="11" fill="#bf360c" text-anchor="middle" font-weight="bold">QoS 0（確認なし）</text><text x="339.0" y="70" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">切れると届かない</text><text x="75" y="90" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">QoS を 0 に設定</text><text x="450" y="90" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">QoS を 1 に設定</text><text x="10" y="112" font-size="11" fill="#555" text-anchor="start" font-weight="normal">mqtt in を 1 にしても、確認は増えない</text><text x="450" y="108" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">msg.qos: 0</text><line x1="10" y1="124" x2="550" y2="124" stroke="#ddd" stroke-width="1" stroke-linecap="round"/><text x="10" y="142" font-size="12" fill="#37474f" text-anchor="start" font-weight="bold">例2：mqtt out が 1、mqtt in が 0</text><rect x="25.0" y="158.0" width="100" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="25.0" y="158.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M33.0 174 q2.5 -3.5 5 0 M42.0 174 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M35.0 180 Q40.0 186 45.0 180" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="90.0" y="182.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt out</text><rect x="20.0" y="173" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="400.0" y="158.0" width="100" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="400.0" y="158.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M408.0 174 q2.5 -3.5 5 0 M417.0 174 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M410.0 180 Q415.0 186 420.0 180" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="465.0" y="182.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt in</text><rect x="495.0" y="173" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="242" y="154" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="248" y1="190" x2="272" y2="190" stroke="#37474f" stroke-width="1.5"/><line x1="248" y1="196" x2="272" y2="196" stroke="#37474f" stroke-width="1.5"/><circle cx="255" cy="167" r="2.2" fill="#37474f"/><circle cx="265" cy="167" r="2.2" fill="#37474f"/><line x1="255" y1="175" x2="265" y2="175" stroke="#37474f" stroke-width="2"/><text x="260" y="218" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブローカー</text><line x1="130" y1="178" x2="238" y2="178" stroke="#2e7d32" stroke-width="2" marker-end="url(#mmqgg)"/><text x="184.0" y="170" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">QoS 1（確認あり）</text><text x="184.0" y="194" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">応答待ちは送り直す</text><line x1="282" y1="178" x2="396" y2="178" stroke="#ef6c00" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mmqgo)"/><text x="339.0" y="170" font-size="11" fill="#bf360c" text-anchor="middle" font-weight="bold">QoS 0（確認なし）</text><text x="339.0" y="194" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">切れると届かない</text><text x="75" y="214" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">QoS を 1 に設定</text><text x="450" y="214" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">QoS を 0 に設定</text><text x="10" y="236" font-size="11" fill="#555" text-anchor="start" font-weight="normal">発行側に異常は見えないまま、ブローカーから先で失われる</text><text x="450" y="232" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">msg.qos: 0</text><line x1="10" y1="248" x2="550" y2="248" stroke="#ddd" stroke-width="1" stroke-linecap="round"/><text x="10" y="266" font-size="12" fill="#37474f" text-anchor="start" font-weight="bold">例3：mqtt out が 1、mqtt in が 1</text><rect x="25.0" y="282.0" width="100" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="25.0" y="282.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M33.0 298 q2.5 -3.5 5 0 M42.0 298 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M35.0 304 Q40.0 310 45.0 304" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="90.0" y="306.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt out</text><rect x="20.0" y="297" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="400.0" y="282.0" width="100" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="400.0" y="282.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M408.0 298 q2.5 -3.5 5 0 M417.0 298 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M410.0 304 Q415.0 310 420.0 304" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="465.0" y="306.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt in</text><rect x="495.0" y="297" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="242" y="278" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="248" y1="314" x2="272" y2="314" stroke="#37474f" stroke-width="1.5"/><line x1="248" y1="320" x2="272" y2="320" stroke="#37474f" stroke-width="1.5"/><circle cx="255" cy="291" r="2.2" fill="#37474f"/><circle cx="265" cy="291" r="2.2" fill="#37474f"/><line x1="255" y1="299" x2="265" y2="299" stroke="#37474f" stroke-width="2"/><text x="260" y="342" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブローカー</text><line x1="130" y1="302" x2="238" y2="302" stroke="#2e7d32" stroke-width="2" marker-end="url(#mmqgg)"/><text x="184.0" y="294" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">QoS 1（確認あり）</text><text x="184.0" y="318" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">応答待ちは送り直す</text><line x1="282" y1="302" x2="396" y2="302" stroke="#2e7d32" stroke-width="2" marker-end="url(#mmqgg)"/><text x="339.0" y="294" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">QoS 1（確認あり）</text><text x="339.0" y="318" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">条件つきで送り直す</text><text x="75" y="338" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">QoS を 1 に設定</text><text x="450" y="338" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">QoS を 1 に設定</text><text x="10" y="360" font-size="11" fill="#555" text-anchor="start" font-weight="normal">ブローカーから先を送り直すのは、セッションを保持する設定のときだけ</text><text x="450" y="356" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">msg.qos: 1</text></svg>
+            <!-- comic:end -->
+            <figcaption>設定が違ってもエラーにならず、確認の無い区間ができる</figcaption>
+        </figure>
+        <p>すべての組み合わせは次のとおりです（ブローカーが QoS 2 に対応している場合）。実際の値は、mqtt in が出力する <code>msg.qos</code> で確かめられます。</p>
+        <table>
+            <tr><th>mqtt out の QoS</th><th>mqtt in が 0</th><th>mqtt in が 1</th><th>mqtt in が 2</th></tr>
+            <tr><td><strong>0</strong></td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td><strong>1</strong></td><td>0</td><td>1</td><td>1</td></tr>
+            <tr><td><strong>2</strong></td><td>0</td><td>1</td><td>2</td></tr>
+        </table>
+        <p>ノードを置いたときの QoS は、mqtt in が 2、mqtt out が空欄です。空欄の mqtt out は <code>msg.qos</code> の値を使い、<code>msg.qos</code> も無ければ <strong>QoS 0</strong> で発行します。mqtt in を「動的な購読」にすると QoS の欄は無くなり、購読を指示する msg の <code>qos</code> が mqtt in の QoS にあたります（省略すると 2）。</p>
+        <div class="warning" id="qos-session">
+            <p><strong>両方を QoS 1 にしただけでは、ブローカーから先は守られません。</strong>ブローカーと mqtt in の間で切れたとき、既定の設定のままだと、つなぎ直したときに前のセッションが消えるので、その msg は送り直されず届きません。mqtt in が使うブローカー設定でセッションを保持すると、送り直されて届きました（Node-RED 5.0.7 と mosquitto で確認）。セッションを保持する設定は、プロトコルによって違います。</p>
+            <ul>
+                <li><strong>MQTT 3.1.1：</strong>「セッションの初期化」をオフにして、クライアント ID を固定する</li>
+                <li><strong>MQTT V5：</strong>「クリーンスタート」をオフにして、クライアント ID を固定し、「セッション有効期限 (秒)」に切れている時間より長い値を入れる（空欄のままだと、切れた時点でセッションが消えて届きません）</li>
+            </ul>
+            <p>届くことを確かめたい msg では、mqtt out と mqtt in の両方で QoS を 1 以上にし、上の設定をします。それでも、mqtt out が切断と判定してから接続し直すまでに届いた msg は捨てられます（<a href="#term-qos-outage">回線が止まったときの挙動</a>）。</p>
+        </div>
+        <table>
+            <tr><th>QoS</th><th>呼び名</th><th>向いている用途</th></tr>
+            <tr><td><strong>0</strong></td><td>At most once（最大1回）</td><td>センサーデータなど、多少失われてもよい場合</td></tr>
+            <tr><td><strong>1</strong></td><td>At least once（最低1回）</td><td>重要なデータ。受け取る側で重複に備える</td></tr>
+            <tr><td><strong>2</strong></td><td>Exactly once（正確に1回）</td><td>2回届くと困る場合。AWS IoT Core など、QoS 2 に対応していないブローカーもある</td></tr>
+        </table>
+
+        <h2 id="section4">4. トピックとワイルドカード</h2>
+        
+        <h3>トピックの階層構造</h3>
+        <p>MQTTのトピックは <code>/</code> で区切った階層構造で設計します：</p>
+        
+        <div class="topic-tree">
+            <div class="level1">📁 home</div>
+            <div class="level2">📁 livingroom</div>
+            <div class="level3">📄 temperature</div>
+            <div class="level3">📄 humidity</div>
+            <div class="level3">📄 light</div>
+            <div class="level2">📁 bedroom</div>
+            <div class="level3">📄 temperature</div>
+            <div class="level3">📄 humidity</div>
+        </div>
+        
+        <div class="code-block">// トピック例
+home/livingroom/temperature  → 25.5
+home/livingroom/humidity     → 60
+home/bedroom/temperature     → 22.0</div>
+        
+        <h3>ワイルドカード</h3>
+        <div class="table-scroll">
+        <table>
+            <tr><th>ワイルドカード</th><th>説明</th><th>例</th></tr>
+            <tr>
+                <td><strong>+</strong>（シングルレベル）</td>
+                <td>1階層のみにマッチ</td>
+                <td><code>home/+/temperature</code><br>→ home/livingroom/temperature ✓<br>→ home/bedroom/temperature ✓</td>
+            </tr>
+            <tr>
+                <td><strong>#</strong>（マルチレベル）</td>
+                <td>以降の全階層にマッチ（末尾のみ）</td>
+                <td><code>home/#</code><br>→ home/livingroom/temperature ✓<br>→ home/bedroom/humidity ✓</td>
+            </tr>
+        </table>
+        </div>
+        
+        <div class="tip">
+            <p><strong>トピック設計のベストプラクティス:</strong></p>
+            <ul>
+                <li>意味のある階層構造にする（場所/デバイス/センサー）</li>
+                <li>小文字とアンダースコアを使用</li>
+                <li>先頭に <code>/</code> を付けない（<code>home/temp</code> が推奨、<code>/home/temp</code> は非推奨）</li>
+                <li>ユニークな接頭辞を使用（公開ブローカーでは特に重要）</li>
+            </ul>
+        </div>
+        
+        <h2 id="section5">5. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のサンプルフローJSONをコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+            <p>このサンプルフローには、以下で説明するパターンの実例が含まれています。</p>
+        </div>
+
+        
+        <div class="important">
+            <p><strong>使用前の準備:</strong></p>
+            <ol>
+                <li>サンプルフローをインポート</li>
+                <li>MQTT In/Out ノードをダブルクリック</li>
+                <li>Server の鉛筆アイコンをクリックして<strong>ブローカー設定を確認</strong></li>
+                <li>Server が <code>broker.emqx.io</code> になっていることを確認する。ステータスが「接続中」のまま変わらない場合は、<a href="#section8">トラブルシューティング</a>を参照する</li>
+                <li>デプロイ</li>
+            </ol>
+            <p>※ トピック名の <code>nodered-guide</code> 部分を自分専用の名前に変更することを推奨します</p>
+        </div>
+        
+        <details>
+            <summary>📥 サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "mqtt_sample_tab",
+        "type": "tab",
+        "label": "MQTT サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "mqtt_broker_public",
+        "type": "mqtt-broker",
+        "name": "Public Broker",
+        "broker": "broker.emqx.io",
+        "port": "1883",
+        "tls": "",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "verifyservercert": false,
+        "compatmode": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": 0
+    },
+    {
+        "id": "mqtt_comment1",
+        "type": "comment",
+        "z": "mqtt_sample_tab",
+        "name": "━━━ 基本: Publish（発行） ━━━",
+        "info": "",
+        "x": 180,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "mqtt_inject_temp",
+        "type": "inject",
+        "z": "mqtt_sample_tab",
+        "name": "温度データ送信",
+        "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "nodered-guide/sensors/temperature",
+        "payload": "25.5",
+        "payloadType": "num",
+        "x": 180,
+        "y": 100,
+        "wires": [["mqtt_out_sensor"]]
+    },
+    {
+        "id": "mqtt_inject_humidity",
+        "type": "inject",
+        "z": "mqtt_sample_tab",
+        "name": "湿度データ送信",
+        "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "nodered-guide/sensors/humidity",
+        "payload": "60",
+        "payloadType": "num",
+        "x": 180,
+        "y": 140,
+        "wires": [["mqtt_out_sensor"]]
+    },
+    {
+        "id": "mqtt_out_sensor",
+        "type": "mqtt out",
+        "z": "mqtt_sample_tab",
+        "name": "Publish Sensor",
+        "topic": "",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_public",
+        "x": 420,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "mqtt_comment2",
+        "type": "comment",
+        "z": "mqtt_sample_tab",
+        "name": "━━━ 基本: Subscribe（購読） ━━━",
+        "info": "",
+        "x": 190,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_sensors",
+        "type": "mqtt in",
+        "z": "mqtt_sample_tab",
+        "name": "Subscribe sensors/#",
+        "topic": "nodered-guide/sensors/#",
+        "qos": "1",
+        "datatype": "auto",
+        "broker": "mqtt_broker_public",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 280,
+        "wires": [["mqtt_debug_sensors", "mqtt_func_format"]]
+    },
+    {
+        "id": "mqtt_debug_sensors",
+        "type": "debug",
+        "z": "mqtt_sample_tab",
+        "name": "受信データ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "topic",
+        "statusType": "msg",
+        "x": 430,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "mqtt_func_format",
+        "type": "function",
+        "z": "mqtt_sample_tab",
+        "name": "データ整形",
+        "func": "const parts = msg.topic.split('/');\nconst sensorType = parts[parts.length - 1];\n\nmsg.formatted = {\n    sensor: sensorType,\n    value: msg.payload,\n    topic: msg.topic,\n    timestamp: new Date().toISOString()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 320,
+        "wires": [["mqtt_debug_formatted"]]
+    },
+    {
+        "id": "mqtt_debug_formatted",
+        "type": "debug",
+        "z": "mqtt_sample_tab",
+        "name": "整形データ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "formatted",
+        "targetType": "msg",
+        "statusVal": "formatted.sensor",
+        "statusType": "msg",
+        "x": 610,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "mqtt_comment3",
+        "type": "comment",
+        "z": "mqtt_sample_tab",
+        "name": "━━━ JSON データの送受信 ━━━",
+        "info": "",
+        "x": 190,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "mqtt_inject_json",
+        "type": "inject",
+        "z": "mqtt_sample_tab",
+        "name": "JSONデータ送信",
+        "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "nodered-guide/device/status",
+        "payload": "{\"device\":\"sensor-001\",\"temperature\":25.5,\"humidity\":60,\"battery\":85}",
+        "payloadType": "json",
+        "x": 180,
+        "y": 460,
+        "wires": [["mqtt_out_json"]]
+    },
+    {
+        "id": "mqtt_out_json",
+        "type": "mqtt out",
+        "z": "mqtt_sample_tab",
+        "name": "Publish JSON",
+        "topic": "",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_public",
+        "x": 590,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_json",
+        "type": "mqtt in",
+        "z": "mqtt_sample_tab",
+        "name": "Subscribe device/#",
+        "topic": "nodered-guide/device/#",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "mqtt_broker_public",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 520,
+        "wires": [["mqtt_debug_json"]]
+    },
+    {
+        "id": "mqtt_debug_json",
+        "type": "debug",
+        "z": "mqtt_sample_tab",
+        "name": "JSON受信",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.device",
+        "statusType": "msg",
+        "x": 420,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "mqtt_comment4",
+        "type": "comment",
+        "z": "mqtt_sample_tab",
+        "name": "━━━ デバイス制御（コマンド送受信） ━━━",
+        "info": "",
+        "x": 210,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "mqtt_inject_on",
+        "type": "inject",
+        "z": "mqtt_sample_tab",
+        "name": "LED ON",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "ON",
+        "payloadType": "str",
+        "x": 150,
+        "y": 660,
+        "wires": [["mqtt_out_control"]]
+    },
+    {
+        "id": "mqtt_inject_off",
+        "type": "inject",
+        "z": "mqtt_sample_tab",
+        "name": "LED OFF",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "OFF",
+        "payloadType": "str",
+        "x": 150,
+        "y": 700,
+        "wires": [["mqtt_out_control"]]
+    },
+    {
+        "id": "mqtt_out_control",
+        "type": "mqtt out",
+        "z": "mqtt_sample_tab",
+        "name": "Publish Control",
+        "topic": "nodered-guide/control/led",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_public",
+        "x": 360,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_control",
+        "type": "mqtt in",
+        "z": "mqtt_sample_tab",
+        "name": "Subscribe control/#",
+        "topic": "nodered-guide/control/#",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_public",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 760,
+        "wires": [["mqtt_switch_control"]]
+    },
+    {
+        "id": "mqtt_switch_control",
+        "type": "switch",
+        "z": "mqtt_sample_tab",
+        "name": "ON/OFF判定",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {"t": "eq", "v": "ON", "vt": "str"},
+            {"t": "eq", "v": "OFF", "vt": "str"}
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 410,
+        "y": 760,
+        "wires": [["mqtt_debug_on"], ["mqtt_debug_off"]]
+    },
+    {
+        "id": "mqtt_debug_on",
+        "type": "debug",
+        "z": "mqtt_sample_tab",
+        "name": "LED ON!",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"💡 ON\"",
+        "statusType": "jsonata",
+        "x": 580,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "mqtt_debug_off",
+        "type": "debug",
+        "z": "mqtt_sample_tab",
+        "name": "LED OFF!",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"⚫ OFF\"",
+        "statusType": "jsonata",
+        "x": 580,
+        "y": 780,
+        "wires": []
+    }
+]</div>
+        </details>
+        
+        
+        <h3>使用パターン</h3>
+        <p>サンプルフローに含まれる代表的な使用パターンを紹介します。</p>
+
+        <h3>パターン1: 基本 Publish（発行）</h3>
+        <p><strong>用途:</strong> センサー値や状態のブローカー経由での送信</p>
+        <p>サンプルフローの「基本: Publish（発行）」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">メッセージ</span>
+            <span class="arrow">→</span>
+            <span class="node node-mqtt-out">MQTT Out</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>msg.payload にメッセージ内容を設定</li>
+            <li>トピックはノード設定または msg.topic で指定</li>
+            <li>QoS でメッセージ配信の信頼性を選択</li>
+        </ul>
+        
+        <h3>パターン2: 基本 Subscribe（購読）</h3>
+        <p><strong>用途:</strong> 他の機器が発行したメッセージの受信</p>
+        <p>サンプルフローの「基本: Subscribe（購読）」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-mqtt-in">MQTT In</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">メッセージ表示</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>購読トピックはワイルドカード（#, +）使用可能</li>
+            <li>msg.topic に受信したトピック名が格納される</li>
+            <li>Output設定で自動型検出またはString/Buffer指定</li>
+        </ul>
+        
+        <h3>パターン3: JSONデータの送受信</h3>
+        <p><strong>用途:</strong> 複数項目をまとめた1件のデータの送受信</p>
+        <p>サンプルフローの「JSON データの送受信」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">JSON生成</span>
+            <span class="arrow">→</span>
+            <span class="node node-mqtt-out">送信</span>
+            <span style="margin: 0 20px;">｜</span>
+            <span class="node node-mqtt-in">受信</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">JSON確認</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>送信時: msg.payload にオブジェクトを設定すると自動でJSON文字列化</li>
+            <li>受信時: Output を auto-detect にすると自動でパース</li>
+            <li>センサー値など構造化データの送受信に最適</li>
+        </ul>
+        
+        <h3>パターン4: デバイス制御（コマンド送受信）</h3>
+        <p><strong>用途:</strong> 受け取ったコマンドに応じた動作の切り替え</p>
+        <p>サンプルフローの「デバイス制御（コマンド送受信）」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-mqtt-in">コマンド受信</span>
+            <span class="arrow">→</span>
+            <span class="node node-switch outputs-2">ON/OFF分岐</span>
+            <span class="branch">
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-debug">LED ON!</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-debug">LED OFF!</span></span>
+            </span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>デバイスごとにトピックを分ける（例: home/light/living）</li>
+            <li>Switchノードでコマンド内容（ON/OFF等）を分岐</li>
+            <li>制御結果をstatusトピックに発行するとフィードバック可能</li>
+        </ul>
+        
+        <h2 id="section6">6. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: メッセージの発行 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>📋 課題:</strong> ボタンをクリックすると、MQTTブローカーに「Hello MQTT!」を発行するフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> ブローカーへの接続設定が正しいかを、手動でメッセージを送って確かめる場面で使います。</p>
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">発行側（Publisher）<br>Injectを押して<br>メッセージを送り出す</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">PUBLISH &rarr;</div>
+                </div>
+                <div class="sys-actor">
+                    <div class="sys-name">broker.emqx.io</div>
+                    <div class="sys-role">公開ブローカー<br>（既にあるもの）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">配信 &rarr;</div>
+                </div>
+                <div class="sys-actor">
+                    <div class="sys-name">購読している人</div>
+                    <div class="sys-role">演習2で作る購読フロー<br>（確認に使う）</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>トピック: <code>あなたの名前/test/hello</code></li>
+                <li>メッセージ: <code>Hello MQTT!</code></li>
+                <li>ブローカー: broker.emqx.io</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>MQTT Out ノードのステータスが緑の「接続済」になる</li>
+                <li>演習2で作る購読フロー（または演習2の解答例フロー）を一緒にデプロイしておくと、Inject ボタンを押したときにそのデバッグパネルへ「Hello MQTT!」が表示される。演習1のフローだけでは、届いたことは目に見えない</li>
+                <li>Node-RED のデバッグパネルにエラーが表示されない</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Inject ノード:</strong> msg.payload に「Hello MQTT!」を設定</p>
+                <p><strong>MQTT Out ノード:</strong></p>
+                <ul>
+                    <li>Server: broker.emqx.io（新規作成）</li>
+                    <li>Topic: あなたの名前/test/hello</li>
+                    <li>QoS: 1</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_broker", "type": "mqtt-broker", "name": "Public Broker", "broker": "broker.emqx.io", "port": "1883", "tls": "", "clientid": "", "autoConnect": true, "usetls": false, "verifyservercert": false, "compatmode": false, "protocolVersion": "4", "keepalive": "60", "cleansession": true, "autoUnsubscribe": true, "birthTopic": "", "birthQos": "0", "birthRetain": "false", "birthPayload": "", "birthMsg": {}, "closeTopic": "", "closeQos": "0", "closeRetain": "false", "closePayload": "", "closeMsg": {}, "willTopic": "", "willQos": "0", "willRetain": "false", "willPayload": "", "willMsg": {}, "userProps": "", "sessionExpiry": 0},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "Hello送信", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "Hello MQTT!", "payloadType": "str", "x": 160, "y": 100, "wires": [["ex1_mqtt_out"]]},
+    {"id": "ex1_mqtt_out", "type": "mqtt out", "z": "ex1_tab", "name": "Publish", "topic": "yourname/test/hello", "qos": "1", "retain": "false", "respTopic": "", "contentType": "", "userProps": "", "correl": "", "expiry": "", "broker": "ex1_broker", "x": 350, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: メッセージの購読 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>📋 課題:</strong> 演習1で発行したメッセージを購読して、Debugノードに表示してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 他の機器が送っているメッセージを、トピックを指定して受け取る場面で使います。</p>
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">発行している人</div>
+                    <div class="sys-role">演習1のフロー<br>（相手側）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">PUBLISH &rarr;</div>
+                </div>
+                <div class="sys-actor">
+                    <div class="sys-name">broker.emqx.io</div>
+                    <div class="sys-role">公開ブローカー<br>（既にあるもの）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">配信 &rarr;</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">購読側（Subscriber）<br>届いたメッセージを<br>Debugに出す</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>トピック: <code>あなたの名前/test/hello</code></li>
+                <li>受信したメッセージをデバッグサイドバーに表示</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>MQTT In ノードのステータスが緑の「接続済」になる</li>
+                <li>演習1のフローで Inject ボタンを押すとデバッグパネルに「Hello MQTT!」が表示される</li>
+                <li>ノードステータスに受信したメッセージ内容が表示される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>MQTT In ノード:</strong></p>
+                <ul>
+                    <li>Server: 演習1と同じブローカー設定</li>
+                    <li>Topic: 演習1と同じトピック</li>
+                    <li>QoS: 1</li>
+                    <li>Output: auto-detect</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_broker", "type": "mqtt-broker", "name": "Public Broker", "broker": "broker.emqx.io", "port": "1883", "tls": "", "clientid": "", "autoConnect": true, "usetls": false, "verifyservercert": false, "compatmode": false, "protocolVersion": "4", "keepalive": "60", "cleansession": true, "autoUnsubscribe": true, "birthTopic": "", "birthQos": "0", "birthRetain": "false", "birthPayload": "", "birthMsg": {}, "closeTopic": "", "closeQos": "0", "closeRetain": "false", "closePayload": "", "closeMsg": {}, "willTopic": "", "willQos": "0", "willRetain": "false", "willPayload": "", "willMsg": {}, "userProps": "", "sessionExpiry": 0},
+    {"id": "ex2_mqtt_in", "type": "mqtt in", "z": "ex2_tab", "name": "Subscribe", "topic": "yourname/test/hello", "qos": "1", "datatype": "auto", "broker": "ex2_broker", "nl": false, "rap": true, "rh": 0, "inputs": 0, "x": 160, "y": 100, "wires": [["ex2_debug"]]},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "受信メッセージ", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "msg", "x": 380, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: ワイルドカードによる複数トピック購読 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>📋 課題:</strong> ワイルドカードを使って複数のセンサートピックを一括購読し、トピックごとに異なる処理を行ってください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 機器ごとに分かれたトピックを一括で購読し、トピック名を見て処理を振り分ける場面で使います。</p>
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">発行側 と 購読側<br>2つのトピックへ発行し<br>+ で一括購読する</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">PUBLISH yourname/sensors/... &rarr;</div>
+                    <div class="sys-res">&larr; 配信 yourname/sensors/+</div>
+                </div>
+                <div class="sys-actor">
+                    <div class="sys-name">broker.emqx.io</div>
+                    <div class="sys-role">公開ブローカー<br>（既にあるもの）</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>発行トピック: <code>yourname/sensors/temperature</code>, <code>yourname/sensors/humidity</code></li>
+                <li>購読トピック: <code>yourname/sensors/+</code>（ワイルドカード使用）</li>
+                <li>トピックから「temperature」か「humidity」かを判定</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>「温度送信」ボタンを押すと「温度データ」デバッグノードにのみ値が表示される</li>
+                <li>「湿度送信」ボタンを押すと「湿度データ」デバッグノードにのみ値が表示される</li>
+                <li>どちらのトピックも1つの MQTT In ノード（ワイルドカード購読）で受信される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Switch ノード:</strong></p>
+                <ul>
+                    <li>プロパティ: msg.topic</li>
+                    <li>条件1: contains "temperature"</li>
+                    <li>条件2: contains "humidity"</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_broker", "type": "mqtt-broker", "name": "Public Broker", "broker": "broker.emqx.io", "port": "1883", "tls": "", "clientid": "", "autoConnect": true, "usetls": false, "verifyservercert": false, "compatmode": false, "protocolVersion": "4", "keepalive": "60", "cleansession": true, "autoUnsubscribe": true, "birthTopic": "", "birthQos": "0", "birthRetain": "false", "birthPayload": "", "birthMsg": {}, "closeTopic": "", "closeQos": "0", "closeRetain": "false", "closePayload": "", "closeMsg": {}, "willTopic": "", "willQos": "0", "willRetain": "false", "willPayload": "", "willMsg": {}, "userProps": "", "sessionExpiry": 0},
+    {"id": "ex3_inject_temp", "type": "inject", "z": "ex3_tab", "name": "温度送信", "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "yourname/sensors/temperature", "payload": "25.5", "payloadType": "num", "x": 160, "y": 80, "wires": [["ex3_mqtt_out"]]},
+    {"id": "ex3_inject_humidity", "type": "inject", "z": "ex3_tab", "name": "湿度送信", "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "yourname/sensors/humidity", "payload": "60", "payloadType": "num", "x": 160, "y": 120, "wires": [["ex3_mqtt_out"]]},
+    {"id": "ex3_mqtt_out", "type": "mqtt out", "z": "ex3_tab", "name": "Publish", "topic": "", "qos": "1", "retain": "false", "respTopic": "", "contentType": "", "userProps": "", "correl": "", "expiry": "", "broker": "ex3_broker", "x": 350, "y": 100, "wires": []},
+    {"id": "ex3_mqtt_in", "type": "mqtt in", "z": "ex3_tab", "name": "Subscribe +", "topic": "yourname/sensors/+", "qos": "1", "datatype": "auto", "broker": "ex3_broker", "nl": false, "rap": true, "rh": 0, "inputs": 0, "x": 170, "y": 200, "wires": [["ex3_switch"]]},
+    {"id": "ex3_switch", "type": "switch", "z": "ex3_tab", "name": "トピック分岐", "property": "topic", "propertyType": "msg", "rules": [{"t": "cont", "v": "temperature", "vt": "str"}, {"t": "cont", "v": "humidity", "vt": "str"}], "checkall": "false", "repair": false, "outputs": 2, "x": 370, "y": 200, "wires": [["ex3_debug_temp"], ["ex3_debug_humidity"]]},
+    {"id": "ex3_debug_temp", "type": "debug", "z": "ex3_tab", "name": "温度データ", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "\"🌡️\"", "statusType": "jsonata", "x": 570, "y": 180, "wires": []},
+    {"id": "ex3_debug_humidity", "type": "debug", "z": "ex3_tab", "name": "湿度データ", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "\"💧\"", "statusType": "jsonata", "x": 570, "y": 220, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: IoTデバイスシミュレーション（エアコンの遠隔監視・操作） <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>📋 課題:</strong> 定期的にセンサーデータを発行し、制御コマンドを受け付ける仮想IoTデバイスを作成してください。</p>
+
+            <div class="tip">
+                <p><strong>🏠 想定する場面:</strong> 部屋のエアコンを、外出先からスマートフォンのアプリで見守り、操作する仕組みを考えます。この演習で作るのは、エアコンに組み込まれた通信部分（IoTデバイス）の代わりです。実物のエアコンやセンサーは無いので、Node-RED で次の2つの動きを再現します。</p>
+                <ul>
+                    <li><strong>部屋の様子を報告する（telemetry）:</strong> 10秒ごとに室温と湿度をブローカーへ発行する。アプリはこれを購読して、部屋の状態を画面に出す</li>
+                    <li><strong>運転の指示を受ける（command）:</strong> アプリが発行した「ON」（運転開始）や「OFF」（停止）を購読して受け取る。この演習では、受け取った指示をデバッグパネルに表示するところまでを作る。実際にエアコンを動かす部分は扱わない</li>
+                </ul>
+                <p>telemetry（テレメトリー）は機器が自分の状態を定期的に報告するデータ、command（コマンド）は機器への指示を指します。どちらも IoT でよく使う言葉です。</p>
+            </div>
+
+            <p><strong>💼 使いどころ:</strong> 実機がまだ無い段階で、データの定期送信と遠隔操作の受け付けを仮想デバイスで再現する場面で使います。アプリ側の開発者は、この仮想デバイスを相手に、実機を待たずに表示や操作を試せます。</p>
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">仮想デバイス側（エアコン）<br>室温・湿度を telemetry で発行し<br>ON/OFF の command を購読する</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">PUBLISH .../telemetry &rarr;</div>
+                    <div class="sys-res">&larr; 配信 .../command</div>
+                </div>
+                <div class="sys-actor">
+                    <div class="sys-name">broker.emqx.io</div>
+                    <div class="sys-role">公開ブローカー<br>（既にあるもの）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">配信 .../telemetry &rarr;</div>
+                    <div class="sys-res">&larr; PUBLISH .../command</div>
+                </div>
+                <div class="sys-actor">
+                    <div><span class="sys-badge sys-badge-check">確認用ノード</span></div>
+                    <div class="sys-name">操作・監視する人</div>
+                    <div class="sys-role">スマートフォンのアプリの代わり<br>MQTT In + Debug で telemetry を見る<br>Inject + MQTT Out で command を送る<br>（同じタブに自分で足す。<br>解答例フローにも入っている）</div>
+                </div>
+            </div>
+            <p>右端の「操作・監視する人」は、実際の運用では、エアコンを見守り操作するスマートフォンのアプリなど、デバイスの外にいる利用者です。この演習では、その代わりになるノードを「確認用」として同じタブに置き、ブローカーを経由して telemetry が届くことと、command が仮想デバイスへ届くことを確かめます。</p>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li><strong>発行:</strong> 10秒ごとに室温・湿度を発行（センサーの代わりにランダムな値を使う）</li>
+                <li>トピック: <code>yourname/device001/telemetry</code></li>
+                <li><strong>購読:</strong> 運転の指示（ON/OFF）を受信</li>
+                <li>トピック: <code>yourname/device001/command</code></li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>デプロイ後、10秒ごとに、<code>yourname/device001/telemetry</code> を購読した確認用の MQTT In ノードから、温度・湿度データがデバッグパネルに自動表示される</li>
+                <li>受信したデータに <code>deviceId</code>, <code>temperature</code>, <code>humidity</code>, <code>timestamp</code> が含まれている</li>
+                <li><code>yourname/device001/command</code> に「ON」や「OFF」を発行すると、仮想デバイス側のデバッグパネルに受信内容が表示される</li>
+            </ul>
+
+            <p><strong>🔍 確認用ノード（図の「操作・監視する人」）:</strong> 作った仮想デバイスと同じタブに、次のノードを足して確かめます。解答例フローには、これらも「確認用:」で始まる名前で入っています。</p>
+            <ul>
+                <li><strong>telemetry を見る:</strong> MQTT In ノード（同じブローカー、トピック <code>yourname/device001/telemetry</code>、出力は「JSONオブジェクト」）→ Debug ノード</li>
+                <li><strong>command を送る:</strong> Inject ノード（payload に ON または OFF の文字列）→ MQTT Out ノード（同じブローカー、トピック <code>yourname/device001/command</code>）</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>定期発行:</strong> Inject ノードの repeat を 10 秒に設定</p>
+                <p><strong>ランダム値:</strong></p>
+                <p>Change ノードの「値の代入」で、<code>msg.payload</code> に「JSONata式」型の次の式を設定します。もう1つのルールで、<code>msg.topic</code> に発行先のトピックを設定します。</p>
+                <div class="code-block">{
+    "deviceId": "device001",
+    "temperature": $round(20 + $random() * 10, 1),
+    "humidity": $floor(40 + $random() * 40),
+    "timestamp": $now()
+}</div>
+                <p><code>$random()</code> は0以上1未満の乱数を返します。<code>$round(…, 1)</code> は小数点以下1桁に丸め、<code>$floor()</code> は小数点以下を切り捨て、<code>$now()</code> は現在時刻を ISO 8601 形式の文字列で返します。</p>
+                <p>オブジェクトのまま mqtt out に渡せば、発行時にJSON文字列へ自動で変換されます。<code>JSON.stringify()</code> を自分で書く必要はありません。</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_comment_scene", "type": "comment", "z": "ex4_tab", "name": "想定: エアコンの IoT デバイス。室温・湿度を報告し、ON/OFF の運転指示を受ける", "info": "", "x": 340, "y": 40, "wires": []},
+    {"id": "ex4_broker", "type": "mqtt-broker", "name": "Public Broker", "broker": "broker.emqx.io", "port": "1883", "tls": "", "clientid": "", "autoConnect": true, "usetls": false, "verifyservercert": false, "compatmode": false, "protocolVersion": "4", "keepalive": "60", "cleansession": true, "autoUnsubscribe": true, "birthTopic": "", "birthQos": "0", "birthRetain": "false", "birthPayload": "", "birthMsg": {}, "closeTopic": "", "closeQos": "0", "closeRetain": "false", "closePayload": "", "closeMsg": {}, "willTopic": "", "willQos": "0", "willRetain": "false", "willPayload": "", "willMsg": {}, "userProps": "", "sessionExpiry": 0},
+    {"id": "ex4_inject", "type": "inject", "z": "ex4_tab", "name": "10秒ごと", "props": [{"p": "payload"}], "repeat": "10", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "", "payloadType": "date", "x": 160, "y": 100, "wires": [["ex4_change_sensor"]]},
+    {"id": "ex4_change_sensor", "type": "change", "z": "ex4_tab", "name": "センサー値生成", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\n    \"deviceId\": \"device001\",\n    \"temperature\": $round(20 + $random() * 10, 1),\n    \"humidity\": $floor(40 + $random() * 40),\n    \"timestamp\": $now()\n}", "tot": "jsonata"}, {"t": "set", "p": "topic", "pt": "msg", "to": "yourname/device001/telemetry", "tot": "str"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 370, "y": 100, "wires": [["ex4_mqtt_out", "ex4_debug_send"]]},
+    {"id": "ex4_mqtt_out", "type": "mqtt out", "z": "ex4_tab", "name": "Publish Telemetry", "topic": "", "qos": "1", "retain": "false", "respTopic": "", "contentType": "", "userProps": "", "correl": "", "expiry": "", "broker": "ex4_broker", "x": 590, "y": 100, "wires": []},
+    {"id": "ex4_debug_send", "type": "debug", "z": "ex4_tab", "name": "送信データ", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "\"送信\"", "statusType": "jsonata", "x": 570, "y": 140, "wires": []},
+    {"id": "ex4_mqtt_in", "type": "mqtt in", "z": "ex4_tab", "name": "Subscribe Command", "topic": "yourname/device001/command", "qos": "1", "datatype": "utf8", "broker": "ex4_broker", "nl": false, "rap": true, "rh": 0, "inputs": 0, "x": 190, "y": 220, "wires": [["ex4_debug_cmd"]]},
+    {"id": "ex4_debug_cmd", "type": "debug", "z": "ex4_tab", "name": "コマンド受信", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "msg", "x": 430, "y": 220, "wires": []},
+    {"id": "ex4_comment_check", "type": "comment", "z": "ex4_tab", "name": "確認用: 操作・監視する人の代わりに telemetry を見て command を送る", "info": "", "x": 300, "y": 300, "wires": []},
+    {"id": "ex4_mqtt_in_telemetry", "type": "mqtt in", "z": "ex4_tab", "name": "確認用: telemetry 購読", "topic": "yourname/device001/telemetry", "qos": "1", "datatype": "json", "broker": "ex4_broker", "nl": false, "rap": true, "rh": 0, "inputs": 0, "x": 200, "y": 440, "wires": [["ex4_debug_telemetry"]]},
+    {"id": "ex4_debug_telemetry", "type": "debug", "z": "ex4_tab", "name": "確認用: telemetry 受信", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload.temperature", "statusType": "msg", "x": 450, "y": 440, "wires": []},
+    {"id": "ex4_inject_on", "type": "inject", "z": "ex4_tab", "name": "確認用: ON", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "ON", "payloadType": "str", "x": 170, "y": 340, "wires": [["ex4_mqtt_out_cmd"]]},
+    {"id": "ex4_inject_off", "type": "inject", "z": "ex4_tab", "name": "確認用: OFF", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "OFF", "payloadType": "str", "x": 170, "y": 380, "wires": [["ex4_mqtt_out_cmd"]]},
+    {"id": "ex4_mqtt_out_cmd", "type": "mqtt out", "z": "ex4_tab", "name": "確認用: コマンド送信", "topic": "yourname/device001/command", "qos": "1", "retain": "false", "respTopic": "", "contentType": "", "userProps": "", "correl": "", "expiry": "", "broker": "ex4_broker", "x": 420, "y": 360, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section7">7. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>重要ポイント:</strong></p>
+            <ul>
+                <li><strong>Pub/Sub モデル</strong>: 送信者と受信者が直接接続せず、ブローカーを介して通信</li>
+                <li><strong>トピック</strong>: 階層構造で設計（例: home/sensor/temperature）</li>
+                <li><strong>ワイルドカード</strong>: <code>+</code>（1階層）、<code>#</code>（全階層）</li>
+                <li><strong>QoS</strong>: 0=最大1回、1=最低1回、2=正確に1回</li>
+                <li><strong>Retain</strong>: 最後のメッセージを保持（新規購読者に配信）</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>公開ブローカーでは<strong>ユニークなトピック名</strong>を使用</li>
+                <li>機密データは<strong>認証・暗号化</strong>を設定したブローカーを使用</li>
+                <li>大量のメッセージを発行する際は<strong>QoS 0</strong>を検討（軽量）</li>
+            </ul>
+        </div>
+        
+        <h2 id="section8">8. トラブルシューティング</h2>
+        
+        <table>
+            <tr><th>症状</th><th>原因</th><th>解決方法</th></tr>
+            <tr><td>接続できない</td><td>ブローカー設定の誤り</td><td>Server、Port を確認、ファイアウォール確認（ネットワークの通行を制限するセキュリティ機能。ルーターや OS の設定を確認）</td></tr>
+            <tr><td>ステータスが黄色の「接続中」のまま変わらない</td><td>遠いブローカーの応答を、Node.js が待ちきれずに打ち切っている（<a href="#trouble-connecting">下の説明</a>を参照）</td><td>Server を <code>broker.emqx.io</code> に変える</td></tr>
+            <tr><td>メッセージが届かない</td><td>トピック名の不一致</td><td>発行/購読のトピック名を正確に一致させる</td></tr>
+            <tr><td>接続が切れる</td><td><a href="#term-keepalive">Keep Alive</a> タイムアウト</td><td>Keep Alive 値を調整</td></tr>
+            <tr><td>重複メッセージ</td><td><a href="#term-qos">QoS 1</a> の再送</td><td>アプリケーション側で重複排除</td></tr>
+            <tr><td>回線が止まった間のデータが、QoS 1 なのに一部しか届かない</td><td>切断と判定してから接続し直すまでに届いた msg は、QoS にかかわらず捨てられる（<a href="#term-qos-outage">回線が止まったときの挙動</a>）</td><td>止まっている間は Node-RED の側で保存し、接続し直したら送り直す</td></tr>
+            <tr><td>古いメッセージが届く</td><td><a href="#term-retain">Retain</a> メッセージ</td><td>空のRetainメッセージを発行してクリア</td></tr>
+        </table>
+
+        <h3 id="trouble-connecting">「接続中」のまま変わらないとき</h3>
+        <p>MQTT ノードの下のステータスが黄色の「接続中」のままで、緑の「接続済」にならないことがあります。Server と Port が正しくても起きます。</p>
+        <p>Node-RED は Node.js の上で動いています。Node.js 20 以降は、接続先の IP アドレスが複数あると、1つのアドレスの応答を <strong>250 ミリ秒</strong>だけ待ち、応答がなければ次のアドレスを試します（待ち時間の制限がないのは最後のアドレスだけ）。使える IPv4 のアドレスが時間切れで打ち切られ、最後に試すアドレスが家庭や職場の回線で通じない IPv6 だと、どのアドレスにもつながらず接続は失敗します。Node-RED は 15 秒ごとに接続し直しますが、毎回同じ理由で失敗するため、ステータスは「接続中」のまま変わりません。</p>
+        <p>broker.hivemq.com と test.mosquitto.org はサーバーが欧州にあり、日本からは応答までに 250 ミリ秒以上かかることがあります。どちらも IPv4 と IPv6 の両方のアドレスを持つため、IPv6 が使えない回線では上の失敗が起きます。本ガイドが broker.emqx.io を使うのはこのためです。</p>
+        <p><strong>対処方法:</strong></p>
+        <ol>
+            <li>ブローカー設定の Server を <code>broker.emqx.io</code> に変えてデプロイする（まずはこれを試す）</li>
+            <li>どうしても遠いブローカーを使う場合は、Node.js の待ち時間を延ばして Node-RED を起動する。<code>node -v</code> で Node.js のバージョンを確かめ、<strong>v20.13 以降（v22 なら v22.1 以降）</strong>の場合だけ使える方法である。いったん Node-RED を止めてから、次のコマンドで起動し直す
+                <ul>
+                    <li>Windows（コマンドプロンプト。PowerShell では効かない）:
+                        <div class="code-block">set NODE_OPTIONS=--network-family-autoselection-attempt-timeout=1000
+node-red</div>
+                    </li>
+                    <li>Mac・Linux（ターミナル）:
+                        <div class="code-block">NODE_OPTIONS=--network-family-autoselection-attempt-timeout=1000 node-red</div>
+                    </li>
+                </ul>
+                <code>1000</code> は待ち時間（ミリ秒）です。Windows ではコマンドプロンプトのウィンドウを閉じるまで、Mac・Linux ではこのコマンドで起動した Node-RED にだけ設定が効きます。
+                <ul>
+                    <li>成功: Node-RED が起動し、ステータスが緑の「接続済」になる</li>
+                    <li>起動しない: <code>--network-family-autoselection-attempt-timeout is not allowed in NODE_OPTIONS</code> と表示されたら、Node.js が古い。設定を外して起動し直し（Windows はコマンドプロンプトを開き直す）、対処1を使う</li>
+                    <li>「接続中」のまま: 待ち時間以外の原因（ファイアウォールなど）を疑う</li>
+                </ul>
+                Raspberry Pi などで Node-RED をサービスとして自動起動している場合、このコマンドの設定は反映されません。対処1を使ってください
+            </li>
+        </ol>
+        
+        <h2 id="section9">9. 実務活用例</h2>
+        
+        <h3>ケース1: 分散センサーネットワーク</h3>
+        <p>複数のRaspberry Pi からセンサーデータをMQTTで収集し、中央のNode-REDで集約・可視化</p>
+        
+        <h3>ケース2: スマートホーム制御</h3>
+        <p>照明、エアコン、ドアロックなどをMQTTでコントロール</p>
+        
+        <h3>ケース3: 工場IoT</h3>
+        <p>製造機器の状態監視、予知保全のためのデータ収集</p>
+        
+        <h3>ケース4: 車両追跡システム</h3>
+        <p>GPSデータをMQTTで送信し、リアルタイム位置追跡</p>
+
+        <h2 id="section10">10. MQTT 用語集</h2>
+        <p>このガイドや MQTT ブローカーの設定画面に出てくる MQTT 固有の用語をまとめました。<strong>クライアント／サーバー／ブローカー／トピック／Pub-Sub</strong> など通信全般の用語は <a href="nodered-network-basics-guide.html#glossary">通信の基礎ガイドの用語集</a> を参照してください。</p>
+
+        <h3 id="term-qos">QoS（Quality of Service）</h3>
+        <p>メッセージ配信の<strong>信頼性レベル</strong>。送信側と受信側がそれぞれ要求でき、ブローカーは<strong>両者の低い方</strong>で配信します。やりとりの違いと設定の組み合わせは<a href="#qos-diff">図で説明しています</a>。</p>
+        <div class="table-scroll">
+        <table>
+            <tr><th>レベル</th><th>呼び名</th><th>保証</th><th>パケット往復</th><th>使いどころ</th></tr>
+            <tr><td><strong>0</strong></td><td>At most once<br>（最大1回）</td><td>送りっぱなし。失われても気にしない</td><td>1 回（PUBLISH のみ）</td><td>頻繁に流すテレメトリ、損失許容データ</td></tr>
+            <tr><td><strong>1</strong></td><td>At least once<br>（少なくとも1回）</td><td>確実に届くが <strong>重複の可能性あり</strong></td><td>2 回（PUBLISH → PUBACK）</td><td>最もよく使われる。重要データ全般</td></tr>
+            <tr><td><strong>2</strong></td><td>Exactly once<br>（正確に1回）</td><td>重複なしで確実に 1 回だけ</td><td>4 回（PUBLISH → PUBREC → PUBREL → PUBCOMP）</td><td>「2 回実行されると困る」決済・制御コマンド</td></tr>
+        </table>
+        </div>
+        <div class="tip">
+            QoS が上がるほど確実ですが、パケット往復が増えて重くなります。迷ったら QoS 1 で十分なケースが大半です。Node-RED の既定は QoS 1 ではなく、mqtt in が 2、mqtt out が空欄（<code>msg.qos</code> が無ければ 0）です。表の「確実に届く」「確実に 1 回だけ」には、回線が切れたときの条件があります（<a href="#qos-diff">QoS の設定による違い</a>と、次の「回線が止まったときの挙動」を参照）。
+        </div>
+
+        <h4 id="term-qos-outage">回線が止まったときの挙動（QoS 1 以上で、一定の間隔で発行する場合）</h4>
+        <p>QoS 1 は「届くまで送り直す」仕組みですが、Node-RED の mqtt out ノードで回線が止まったとき、すべての msg が送り直されるわけではありません。止まった時間が長いと、QoS 1 でも msg が失われます。ここでは、まず仕組みから理論上の値を求め、次に実際に試した結果の一例を示します。</p>
+
+        <h5>仕組み（MQTT の仕様と Node-RED の実装）</h5>
+        <ol>
+            <li><strong>QoS 1 の送り直し：</strong>送る側は、ブローカーから受け取りの応答（PUBACK）が来るまで、msg を「未確認」として取っておきます。MQTT の仕様（3.1.1）が送り直しを必須としているのは、<a href="#term-clean-session">Clean Session</a> を false にしてつなぎ直したときだけです。Node-RED が使う通信ライブラリ（MQTT.js）は、既定の true のままでも、つなぎ直したときに未確認の msg を送り直します。</li>
+            <li><strong>切断に気づくまでの時間：</strong>回線が止まっても、通信の土台である TCP の接続はすぐには切れません（Linux の既定では、確認の来ないデータを 15 分以上送り直し続けます）。そこで MQTT は<a href="#term-keepalive">キープアライブ</a>で切断を見つけます。Node-RED は、ブローカーからの応答（PUBACK や PINGRESP など）を最後に受け取ってから<strong>キープアライブ時間の 1.5 倍</strong>がたつと、切断と判定します。msg を発行しても、この時間は延びません。それまでステータスは緑の「接続済」のままです。</li>
+            <li><strong>切断と判定したあと：</strong>再び「接続済」になるまでの間に届いた msg は、QoS にかかわらず、<strong>送られず、取っておかれもせずに捨てられます</strong>。捨てたことを知らせるエラーも出ません。</li>
+            <li><strong>接続し直すまで：</strong>Node-RED は、settings.js の <code>mqttReconnectTime</code> の間隔で接続を試みます。Node-RED が最初に作る settings.js では 15 秒です。接続の試みがすぐに失敗する場合、回線が戻ってから次の試みまでは 0〜15 秒です。ただし、回線が戻ったときに進行中の試みがあれば、その試みが時間切れになるのを待つため、さらに長くかかります。そのあと、接続の処理と、取っておいた msg を送り直す処理が終わるまでは「接続済」にならず、その間の msg も捨てられます。</li>
+        </ol>
+        <p>ブローカーの側も、クライアントから何も届かない状態がキープアライブ時間の 1.5 倍続くと切断します（MQTT の仕様）。<a href="#term-lwt">Last Will</a> を設定していれば、このとき発行されます。</p>
+
+        <h5>理論上の値</h5>
+        <p>キープアライブ時間を <var>K</var> 秒、発行の間隔を <var>P</var> 秒、回線が止まった長さを <var>L</var> 秒、回線が戻ってから再び「接続済」になるまでの時間を <var>R</var> 秒とします。ここでの値は、Node-RED 5.0.7（MQTT.js 5.15.2）、MQTT 3.1.1 で、<var>P</var> が <var>K</var> より短く、止まる前は発行ごとの応答がすぐに返っていた場合の概算です。OS が切断を先に知らせてきた場合は当てはまりません。</p>
+        <p>この条件では、最後の応答は回線が止まる 0〜<var>P</var> 秒前に届いています。そのため、止まってから切断と判定するまでの時間 <var>D</var> は次の範囲になります。</p>
+        <div class="code-block">D = 1.5×K − P 〜 1.5×K 秒
+
+K = 60、P = 10 なら
+D = 80〜90 秒</div>
+        <ul>
+            <li><strong>L が D より短いとき：</strong>回線が戻り、切断と判定する前にブローカーからの応答が届いて通信が再開すれば、止まっている間の msg は失われず、まとめて届きます。ただし TCP は送り直しの間隔を回ごとに延ばしていくため、回線が戻ってから通信が再開するまで、数秒〜数十秒かかることがあります。その間に D を過ぎると、次の「L が D より長いとき」と同じになります</li>
+            <li><strong>L が D より長いとき：</strong>止まってから判定までの msg（約 D ÷ P 件）は取っておかれ、新しい接続で送り直されて届きます。判定から再び「接続済」になるまでの msg は失われます。その件数は、およそ（L − D ＋ R）÷ P 件です</li>
+        </ul>
+        <p>キープアライブ時間が既定の 60 秒で、10 秒ごとに QoS 1 で発行する場合の理論値です。止まっている間に発行した msg について数えています。30 秒の行は、止まる前の TCP の接続がまだ使え、切断と判定する前にブローカーからの応答が届いて通信が再開した場合です。そうでなければ、30 秒の停止でも msg が失われることがあります。</p>
+        <table>
+            <tr><th>止まった長さ</th><th>止まっている間に発行する msg</th><th>届く msg</th><th>失われる msg</th></tr>
+            <tr><td><strong>30 秒</strong></td><td>3 件</td><td>3 件（通信が再開したときにまとめて）</td><td>0 件</td></tr>
+            <tr><td><strong>5 分</strong></td><td>30 件</td><td>8〜9 件（接続し直したあと）</td><td>21〜22 件</td></tr>
+            <tr><td><strong>1 時間</strong></td><td>360 件</td><td>8〜9 件</td><td>351〜352 件</td></tr>
+            <tr><td><strong>半日（12 時間）</strong></td><td>4,320 件</td><td>8〜9 件</td><td>4,311〜4,312 件</td></tr>
+        </table>
+        <p>5 分以上の行では、このほかに、回線が戻ってから「接続済」になるまでの <var>R</var> 秒に発行した msg も失われます。<var>R</var> が 15 秒以内なら 0〜2 件ですが、接続の処理が長引くと増えます。数時間止まっても、取っておかれるのは最初の 8〜9 件だけです。メモリにたまり続けることはありませんが、そのぶん残りはすべて失われます。</p>
+        <p>次の点にも注意してください。</p>
+        <ul>
+            <li>短く止まったあと、つなぎ直さずに通信が再開するのは、止まる前の TCP の接続がまだ使える場合だけです。携帯回線でつなぎ直して IP アドレスが変わったときなどは、前の接続を使い続けられません。その場合は新しい接続で、取っておいた msg が送り直されます。OS が切断を知らせてくれば D より早く判定されることもありますが、IP アドレスが変わっただけですぐに分かるとは限りません</li>
+            <li>取っておいた msg は Node-RED のメモリにあるだけです。止まっている間に Node-RED が再起動したり電源が切れたりすると、その分も失われます</li>
+        </ul>
+
+        <h5>実際の試験の結果（一例）</h5>
+        <p>手元のパソコンで、Node-RED 5.0.7 と MQTT ブローカー（mosquitto）の間に、指示した間だけ通信を止める中継プログラムを置いて試しました。中継は、止めている間、つながっている接続のデータを流さず、新しい接続はすぐに閉じます。これで、ブローカーからの応答が途絶える状態を再現しました。Node-RED は 10 秒ごとに QoS 1 で発行し、キープアライブ時間は既定の 60 秒、接続を試みる間隔は 15 秒です。届いた msg は、ブローカーに直接つないだ別のクライアントで記録しました。</p>
+        <table>
+            <tr><th>止めた長さ</th><th>発行した</th><th>届いた</th><th>失われた</th><th>Node-RED のステータス</th></tr>
+            <tr><td><strong>30 秒</strong></td><td>3 件</td><td>3 件（通信を戻したときにまとめて）</td><td>0 件</td><td>緑の「接続済」のまま</td></tr>
+            <tr><td><strong>240 秒</strong></td><td>24 件</td><td>8 件（接続し直したあと）</td><td>16 件</td><td>止めてから 81 秒後に赤の「切断」、その後は黄色の「接続中」、通信を戻してから 6 秒後に緑の「接続済」</td></tr>
+        </table>
+        <p>240 秒の試験では、止めてから 81 秒後（最後に PUBACK が返ってから約 90 秒後）に切断と判定され、理論値の 80〜90 秒に収まりました。通信を戻してから「接続済」になるまでの 6 秒の間に発行した 1 件も失われ、失われたのは合わせて 17 件でした。理論値の式（240 − 81 ＋ 6）÷ 10 ≒ 16.5 件と合っています。ブローカーも、止めてから 82 秒後に Node-RED を切断と判定しました。どちらの試験でも、同じ msg が2回届くことはありませんでした（QoS 1 で重複が起きないという意味ではありません）。</p>
+        <p>この試験で再現できていないこともあります。中継とのあいだの TCP の接続はパソコンの中で保たれていたため、実際の回線断で起きる TCP の送り直しの遅れや、接続の試みが時間切れになるまで待たされる状態は起きていません。実際の回線では、30 秒の場合でも通信の再開が遅れたり、「接続済」になるまでの時間が延びたりすることがあります。また、数時間〜半日の停止は実際には試しておらず、切断と判定したあとは同じ処理が続くことを Node-RED のソースで確かめています。</p>
+
+        <div class="warning">
+            <p><strong>msg が捨てられても、そのことを知らせるエラーは出ません。</strong>debug にも何も表示されず、catch ノードでも捕まえられません。接続の状態は、mqtt out ノードのステータス、status ノード、Node-RED のログ（ブローカーとの接続・切断の記録）で確かめられます。</p>
+            <p><a href="#term-clean-session">Clean Session</a> を false にしても、この損失は防げません。Clean Session は、購読の情報や未確認の msg などのセッションの状態を引き継ぐかどうかの設定です。mqtt out ノードが通信ライブラリに渡す前に捨てた msg は、引き継ぐ対象に入りません。</p>
+        </div>
+        <div class="tip">
+            <p><strong>取りこぼしたくないときの考え方：</strong></p>
+            <ul>
+                <li><strong>測った時刻を payload に入れる。</strong>回線が戻ったときに、止まっていた間の msg がまとめて届くため、受け取った時刻では測った時刻が分からない</li>
+                <li><strong>重複に備える。</strong>QoS 1 は、応答だけが失われると同じ msg を2回届けることがある。受け取る側で、測った時刻などで重複を取り除く</li>
+                <li><strong>長く止まりうる現場（携帯回線など）では、QoS に頼らず、Node-RED の側でためて送り直す。</strong>status ノードで mqtt out ノードのステータスを受け取り、「接続済」以外の間は msg をファイルやデータベースに保存し、「接続済」に戻ったら順に発行し直す</li>
+            </ul>
+        </div>
+
+        <h3 id="term-retain">Retain（保持メッセージ）</h3>
+        <p>発行時に <code>retain=true</code> を付けると、ブローカーがそのトピックの<strong>最新メッセージを保存</strong>し、後から購読してきたクライアントに<strong>即座に配信</strong>します。</p>
+        <ul>
+            <li><strong>1 トピックにつき 1 メッセージ</strong>だけ保持される（新しい retain で上書き）</li>
+            <li>センサーの最終値、機器の現在状態など「<strong>後から接続してきても今の状態を知りたい</strong>」用途に最適</li>
+            <li><strong>削除方法：</strong>同じトピックに <strong>ペイロード空（0 バイト）かつ retain=true</strong> でメッセージを発行する</li>
+        </ul>
+
+        <h3 id="term-lwt">Last Will（LWT / Last Will and Testament）</h3>
+        <p>クライアントが <strong>予期せず切断</strong> した場合に、ブローカーが代理で発行してくれる「遺言」メッセージ。「あの機器、いつの間にか落ちている」を防ぎます。</p>
+        <table>
+            <tr><th>設定項目</th><th>意味</th></tr>
+            <tr><td>Will Topic</td><td>遺言を流す宛先トピック（例: <code>device/sensor1/status</code>）</td></tr>
+            <tr><td>Will Payload</td><td>流す内容（例: <code>offline</code>、JSON 等）</td></tr>
+            <tr><td>Will QoS</td><td>遺言の配信品質（0/1/2）</td></tr>
+            <tr><td>Will Retain</td><td>遺言を retain にするか（後から購読した人にも届けるか）</td></tr>
+        </table>
+        <p><strong>発火する状況：</strong></p>
+        <ul>
+            <li>ネットワーク／I/O 障害で接続が切れた</li>
+            <li>Keep Alive 期間内に通信がなく、ブローカーが切断を判定した</li>
+            <li>DISCONNECT パケットを送らずにクライアントが落ちた</li>
+            <li>プロトコルエラーでブローカー側から切断された</li>
+        </ul>
+        <p><strong>発火しない状況：</strong>クライアントが <strong>正常に DISCONNECT</strong> を送って切断したとき。</p>
+        <div class="tip">
+            「online / offline」を retain と組み合わせるのが定番パターンです。
+            <ul>
+                <li>接続直後に <code>device/xxx/status = online</code> を <strong>retain=true</strong> で発行</li>
+                <li>Will を <code>device/xxx/status = offline</code> に <strong>retain=true</strong> で設定</li>
+                <li>→ いつ購読しても最新のオンライン状態が分かる</li>
+            </ul>
+        </div>
+
+        <h3 id="term-keepalive">Keep Alive（接続維持間隔）</h3>
+        <p>クライアントとブローカーが <strong>「お互い生きてるよ」を確認する間隔（秒）</strong>。接続時に交渉して決まります。</p>
+        <ul>
+            <li><strong>クライアント側：</strong>この間隔の間に普通の通信が無ければ <strong>PINGREQ</strong>（ハートビート）を送る。ブローカーは <strong>PINGRESP</strong> で応答</li>
+            <li><strong>ブローカー側：</strong>Keep Alive の <strong>1.5 倍</strong> の時間、クライアントから何も来なかったら接続を切断し、設定があれば <strong>Last Will を発行</strong></li>
+            <li><strong>既定値：</strong>Node-RED の MQTT ブローカー設定では <code>60</code> 秒</li>
+            <li><strong>0 にすると無効</strong>（最大 18 時間 12 分 15 秒 ＝ 65535 秒）</li>
+        </ul>
+
+        <h3 id="term-clean-session">Clean Session（MQTT 3.1.1）／ Clean Start（MQTT 5）</h3>
+        <p>接続時に <strong>過去のセッション情報を引き継ぐかどうか</strong>のフラグ。</p>
+        <table>
+            <tr><th>値</th><th>挙動</th><th>使いどころ</th></tr>
+            <tr><td><strong>true（既定）</strong></td><td>過去のセッション状態を<strong>すべて破棄</strong>して新規開始。購読も毎回やり直し</td><td>常時オンラインで状態を持ち越す必要がないクライアント</td></tr>
+            <tr><td><strong>false</strong></td><td>前回のセッションを<strong>再開</strong>。購読リスト、QoS 1/2 の未送信メッセージが<strong>サーバー側に保持</strong>される</td><td>一時的にオフラインになっても、再接続後に取りこぼしを受け取りたいモバイル機器など</td></tr>
+        </table>
+        <div class="warning">
+            <p><strong>注意：</strong>Clean Session = false にする場合、<strong>固定の Client ID</strong> を設定する必要があります（ブローカーがクライアントを特定できないとセッション再開できないため）。空欄や毎回ランダムな ID では false にしても意味がありません。</p>
+            <p>MQTT 5 では「Clean Start」と「Session Expiry Interval」の 2 つに分かれ、より細かい制御が可能になっています。Clean Start をオフにしても、Session Expiry Interval（エディターの「セッション有効期限 (秒)」）が空欄か 0 だと、切断した時点でセッションが消えます。</p>
+        </div>
+
+        <h3>参考リンク</h3>
+        <ul>
+            <li><a href="https://mqtt.org/" target="_blank" rel="noopener">MQTT 公式サイト</a></li>
+            <li><a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html" target="_blank" rel="noopener">MQTT 3.1.1 仕様（OASIS）</a></li>
+            <li><a href="https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html" target="_blank" rel="noopener">MQTT 5.0 仕様（OASIS）</a></li>
+            <li><a href="nodered-network-basics-guide.html#glossary">通信の基礎ガイド 用語集</a>（ブローカー・トピック・Pub/Sub など）</li>
+        </ul>
+
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/user-guide/nodes#mqtt" target="_blank">📚 Node-RED 公式ドキュメント - MQTT</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

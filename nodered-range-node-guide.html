@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Range ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .formula { background-color: #f0f0f0; padding: 10px 15px; border-radius: 5px; font-family: 'Courier New', monospace; margin: 10px 0; text-align: center; font-size: 16px; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Range ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. 設定詳細</a></li>
+                <li><a href="#section3">3. 実用的な使用パターン</a></li>                <li><a href="#section4">4. 演習問題</a></li>
+                <li><a href="#section5">5. まとめ</a></li>
+                <li><a href="#section6">6. トラブルシューティング</a></li>
+                <li><a href="#section7">7. 実務活用例</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">1. 概要</h2>
+        
+        <p><strong>Range ノード</strong>は、数値を別の範囲にマッピング（変換）するノードです。入力値を指定した入力範囲から出力範囲に線形変換します。</p>
+        
+        <p><strong>ボリュームつまみに例えると</strong>：オーディオ機器のボリュームつまみを考えます。つまみの物理的な回転角度（0〜270度）を、音量（0〜100%）に変換するようなものです。Range ノードは、このような「ある範囲の値を別の範囲の値に変換する」処理を行います。</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">数値入力</span>
+            <span class="arrow">→</span>
+            <span class="node node-range">Range</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>ポイント:</strong></p>
+            <ul>
+                <li>入力範囲と出力範囲を指定して線形変換</li>
+                <li>センサー値の正規化に最適</li>
+                <li>範囲外の値の処理方法を選択可能</li>
+                <li>整数への丸め処理も可能</li>
+            </ul>
+        </div>
+        
+        <h3>変換の仕組み</h3>
+        <div class="formula">
+            出力値 = (入力値 - 入力最小) × (出力最大 - 出力最小) ÷ (入力最大 - 入力最小) + 出力最小
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>range ノードは、数値を「入力の範囲」から「出力の範囲」へ、同じ割合の位置に置き換えます。センサーの生の値を 0〜100 などの扱いやすい値に直すときに使います。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin range-basic -->
+            <svg class="comic" viewBox="0 0 560 180" role="img" aria-label="range ノードは、入力の範囲 0〜1000 を出力の範囲 0〜100 に比例して変換する。payload 250 は 25 になって出る" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mrngk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mrngr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mrngg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mrngb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mrngo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="44.4" y="30" width="91.2" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="90" y="44" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: 250</text><path d="M130 40 C177.5 40 177.5 40 225.0 40" fill="none" stroke="#999" stroke-width="2"/><rect x="230.0" y="20.0" width="100" height="40" rx="6" fill="#E2D96E" stroke="#999" stroke-width="1.5"/><rect x="230.0" y="20.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M238.0 36 q2.5 -3.5 5 0 M247.0 36 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M240.0 42 Q245.0 48 250.0 42" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="295.0" y="44.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">range</text><rect x="225.0" y="35" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="325.0" y="35" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M335.0 40 C382.5 40 382.5 40 430 40" fill="none" stroke="#999" stroke-width="2"/><rect x="432.7" y="30" width="84.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="475" y="44" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: 25</text><line x1="150" y1="95" x2="450" y2="95" stroke="#37474f" stroke-width="3" stroke-linecap="round"/><line x1="150" y1="89" x2="150" y2="101" stroke="#37474f" stroke-width="2" stroke-linecap="round"/><line x1="450" y1="89" x2="450" y2="101" stroke="#37474f" stroke-width="2" stroke-linecap="round"/><text x="150" y="115" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">0</text><text x="450" y="115" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">1000</text><text x="138" y="99" font-size="11" fill="#666" text-anchor="end" font-weight="normal">入力の範囲</text><circle cx="225.0" cy="95" r="7" fill="#ef6c00"/><line x1="150" y1="145" x2="450" y2="145" stroke="#37474f" stroke-width="3" stroke-linecap="round"/><line x1="150" y1="139" x2="150" y2="151" stroke="#37474f" stroke-width="2" stroke-linecap="round"/><line x1="450" y1="139" x2="450" y2="151" stroke="#37474f" stroke-width="2" stroke-linecap="round"/><text x="150" y="165" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">0</text><text x="450" y="165" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">100</text><text x="138" y="149" font-size="11" fill="#666" text-anchor="end" font-weight="normal">出力の範囲</text><circle cx="225.0" cy="145" r="7" fill="#ef6c00"/><line x1="225.0" y1="103" x2="225.0" y2="137" stroke="#ef6c00" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/><text x="233.0" y="124" font-size="10" fill="#ef6c00" text-anchor="start" font-weight="normal">同じ割合（25%）の位置</text></svg>
+            <!-- comic:end -->
+            <figcaption>0〜1000 の 250 は、0〜100 に直すと 25 になる</figcaption>
+        </figure>
+
+        <h2 id="section2">2. 設定詳細</h2>
+        
+        <h3>主要プロパティ</h3>
+        <p>数値の入力範囲を出力範囲へ写像する。範囲外の値の扱いは「動作」で決める。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>プロパティ</strong></td><td>変換する数値が入っている入力プロパティ</td><td>msg.payload</td></tr>
+            <tr><td><strong>動作</strong></td><td>入力値をどう写像するか。特に入力範囲を外れた値の扱いを決める（下の「動作の種類」から選ぶ）</td><td>msg.payloadの値を拡大/縮小</td></tr>
+            <tr><td><strong>入力値の範囲</strong></td><td>変換前の値が取りうる範囲。最小値と最大値を入力する</td><td>（空）</td></tr>
+            <tr><td><strong>出力値の範囲</strong></td><td>変換後に割り当てる範囲。最小値と最大値を入力する</td><td>（空）</td></tr>
+            <tr><td><strong>小数値を四捨五入し整数値へ変換</strong></td><td>変換結果を四捨五入して整数にするか（チェックボックス）</td><td>オフ</td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上のノード表示名</td><td>（空）</td></tr>
+        </table>
+
+        <h3>「動作」の種類</h3>
+        <p>「動作」セレクタで選べる4つの写像方法。例は入力範囲 0〜10、出力範囲 0〜100 で、範囲外の入力値 15 を与えた場合を示す。</p>
+        <table>
+            <tr><th>選択肢</th><th>説明</th><th>入力15のとき</th></tr>
+            <tr><td><strong>msg.payloadの値を拡大/縮小</strong></td><td>範囲で制限せず、比例関係のまま変換し続ける</td><td>150</td></tr>
+            <tr><td><strong>入力値の範囲外の値を最小値/最大値とし拡大/縮小</strong></td><td>入力範囲を外れた値を範囲の端に丸めてから変換する（クランプ）</td><td>100</td></tr>
+            <tr><td><strong>入力値の範囲外の値を範囲幅で割った余りとし拡大/縮小</strong></td><td>範囲を超えた分を折り返す（15 は範囲幅 10 で割った余り 5 として扱う）</td><td>50</td></tr>
+            <tr><td><strong>値を拡大/縮小(入力範囲外の時はメッセージを削除)</strong></td><td>入力が範囲外ならメッセージを通さない</td><td>（出力されない）</td></tr>
+        </table>
+        
+        <h3>変換例</h3>
+        <div class="code-block">入力範囲: 0 - 1023（ADC値）
+出力範囲: 0 - 100（パーセント）
+
+入力: 0    → 出力: 0
+入力: 512  → 出力: 50.05
+入力: 1023 → 出力: 100</div>
+        
+        <h2 id="section3">3. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のフローJSON（公式サンプルフロー、または応用フロー）をコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル4つ（「Scale input value」「Scale input and round to integer」「Limit input」「Scale and wrap input」）を1つのタブにまとめ、名前の無かった inject ノードと debug ノードに日本語の名前を付けたものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → function → range</strong> からも、元の4つを開けます。</p>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "2afcee6e3e4ef550",
+        "type": "tab",
+        "label": "range",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "827a48c0.912d88",
+        "type": "comment",
+        "z": "2afcee6e3e4ef550",
+        "name": "Map property between different numeric ranges",
+        "info": "Range node can scale a number from one numeric range to another.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/basic/map-between-different-number-ranges).",
+        "x": 240,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "bb23bd77.ce725",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例1: 0",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "topic": "",
+        "payload": "0",
+        "payloadType": "num",
+        "x": 170,
+        "y": 120,
+        "wires": [
+            [
+                "42ed281c.790b38"
+            ]
+        ]
+    },
+    {
+        "id": "42ed281c.790b38",
+        "type": "range",
+        "z": "2afcee6e3e4ef550",
+        "minin": "0",
+        "maxin": "1023",
+        "minout": "0",
+        "maxout": "5",
+        "action": "clamp",
+        "round": false,
+        "property": "payload",
+        "name": "",
+        "x": 390,
+        "y": 160,
+        "wires": [
+            [
+                "56e6dd0f.436c24"
+            ]
+        ]
+    },
+    {
+        "id": "54659d5c.0283e4",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例1: 512",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "topic": "",
+        "payload": "512",
+        "payloadType": "num",
+        "x": 170,
+        "y": 160,
+        "wires": [
+            [
+                "42ed281c.790b38"
+            ]
+        ]
+    },
+    {
+        "id": "85ce0127.07b06",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例1: 1023",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "topic": "",
+        "payload": "1023",
+        "payloadType": "num",
+        "x": 170,
+        "y": 200,
+        "wires": [
+            [
+                "42ed281c.790b38"
+            ]
+        ]
+    },
+    {
+        "id": "56e6dd0f.436c24",
+        "type": "debug",
+        "z": "2afcee6e3e4ef550",
+        "name": "例1: 結果",
+        "active": true,
+        "console": "false",
+        "complete": "false",
+        "x": 590,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "990f33d3.3ffe2",
+        "type": "comment",
+        "z": "2afcee6e3e4ef550",
+        "name": "Scale input value &amp; round result to integer",
+        "info": "Range node can map input value to output value according to mapping specification.\nThe result value is rounded to nearest integer if `Round result to the nearest integer?` checkbox is checked.",
+        "x": 240,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "b2639501.5ad638",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例2: 0",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "0",
+        "payloadType": "num",
+        "x": 190,
+        "y": 320,
+        "wires": [
+            [
+                "dc4509ee.773038"
+            ]
+        ]
+    },
+    {
+        "id": "dc4509ee.773038",
+        "type": "range",
+        "z": "2afcee6e3e4ef550",
+        "minin": "0",
+        "maxin": "9",
+        "minout": "0",
+        "maxout": "128",
+        "action": "scale",
+        "round": true,
+        "property": "payload",
+        "name": "",
+        "x": 360,
+        "y": 320,
+        "wires": [
+            [
+                "50991e7e.2ed24"
+            ]
+        ]
+    },
+    {
+        "id": "50991e7e.2ed24",
+        "type": "debug",
+        "z": "2afcee6e3e4ef550",
+        "name": "例2: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 520,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "335e877f.d24e98",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例2: 10",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "10",
+        "payloadType": "num",
+        "x": 190,
+        "y": 360,
+        "wires": [
+            [
+                "dc4509ee.773038"
+            ]
+        ]
+    },
+    {
+        "id": "5d88207d.4189",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例2: 99",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "99",
+        "payloadType": "num",
+        "x": 190,
+        "y": 400,
+        "wires": [
+            [
+                "dc4509ee.773038"
+            ]
+        ]
+    },
+    {
+        "id": "f0bc6a80.d52578",
+        "type": "comment",
+        "z": "2afcee6e3e4ef550",
+        "name": "Limit input value",
+        "info": "Range node can map input value to output value according to mapping specification.\nThe result value is limited to specified range if `Scale and limit to the target range` is selected.",
+        "x": 140,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "69652849.749198",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例3: 0",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "0",
+        "payloadType": "num",
+        "x": 170,
+        "y": 520,
+        "wires": [
+            [
+                "104f6f14.1c72e1"
+            ]
+        ]
+    },
+    {
+        "id": "104f6f14.1c72e1",
+        "type": "range",
+        "z": "2afcee6e3e4ef550",
+        "minin": "0",
+        "maxin": "100",
+        "minout": "0",
+        "maxout": "90",
+        "action": "clamp",
+        "round": false,
+        "property": "payload",
+        "name": "",
+        "x": 330,
+        "y": 520,
+        "wires": [
+            [
+                "10fcbed4.9c8d71"
+            ]
+        ]
+    },
+    {
+        "id": "10fcbed4.9c8d71",
+        "type": "debug",
+        "z": "2afcee6e3e4ef550",
+        "name": "例3: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "93bb4526.7d6e28",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例3: 10",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "10",
+        "payloadType": "num",
+        "x": 170,
+        "y": 560,
+        "wires": [
+            [
+                "104f6f14.1c72e1"
+            ]
+        ]
+    },
+    {
+        "id": "6892dfd8.42386",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例3: 100",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "100",
+        "payloadType": "num",
+        "x": 170,
+        "y": 600,
+        "wires": [
+            [
+                "104f6f14.1c72e1"
+            ]
+        ]
+    },
+    {
+        "id": "808e354d.8de148",
+        "type": "comment",
+        "z": "2afcee6e3e4ef550",
+        "name": "Scale and wrap input value",
+        "info": "Range node can map input value to output value according to mapping specification.\nThe result value is wrapped if `Scale and wrap within the target range` is selected.",
+        "x": 170,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "2f033c72.51dcc4",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例4: 0",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "0",
+        "payloadType": "num",
+        "x": 170,
+        "y": 720,
+        "wires": [
+            [
+                "cdaa82c4.820de"
+            ]
+        ]
+    },
+    {
+        "id": "cdaa82c4.820de",
+        "type": "range",
+        "z": "2afcee6e3e4ef550",
+        "minin": "0",
+        "maxin": "9",
+        "minout": "0",
+        "maxout": "90",
+        "action": "roll",
+        "round": false,
+        "property": "payload",
+        "name": "",
+        "x": 330,
+        "y": 720,
+        "wires": [
+            [
+                "77f8872b.2a9968"
+            ]
+        ]
+    },
+    {
+        "id": "77f8872b.2a9968",
+        "type": "debug",
+        "z": "2afcee6e3e4ef550",
+        "name": "例4: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "84ac6a7e.77b8d8",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例4: 10",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "10",
+        "payloadType": "num",
+        "x": 170,
+        "y": 760,
+        "wires": [
+            [
+                "cdaa82c4.820de"
+            ]
+        ]
+    },
+    {
+        "id": "92f554c3.b08ad8",
+        "type": "inject",
+        "z": "2afcee6e3e4ef550",
+        "name": "例4: 100",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "100",
+        "payloadType": "num",
+        "x": 170,
+        "y": 800,
+        "wires": [
+            [
+                "cdaa82c4.820de"
+            ]
+        ]
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローには、公式サンプルの4つの例が、上から順に並んでいます。それぞれの先頭に、英語の comment ノードがあります。どの例も、3つの inject → range → debug という同じ並びで、違うのは range の設定だけです。名前の無かった inject と debug には、「例1: 512」「例1: 結果」のように、例の番号を付けた名前を付けてあります。inject の名前の数が、そのボタンが送る <code>msg.payload</code> の値です。</p>
+
+        <table>
+            <tr>
+                <th>例</th>
+                <th>comment ノードの見出し（意味）</th>
+                <th>range の設定</th>
+                <th>ボタンと、「例N: 結果」に出る値</th>
+            </tr>
+            <tr>
+                <td><strong>例1</strong></td>
+                <td>Map property between different numeric ranges（値を、別の数の範囲に写す）</td>
+                <td>入力値の範囲 0〜1023、出力値の範囲 0〜5。「動作」は「入力値の範囲外の値を最小値/最大値とし拡大/縮小」。四捨五入はオフ</td>
+                <td>0 → <code>0</code>、512 → <code>2.5024437927663734</code>、1023 → <code>5</code></td>
+            </tr>
+            <tr>
+                <td><strong>例2</strong></td>
+                <td>Scale input value &amp; round result to integer（入力を拡大/縮小し、結果を整数に丸める）</td>
+                <td>入力値の範囲 0〜9、出力値の範囲 0〜128。「動作」は「msg.payloadの値を拡大/縮小」。「小数値を四捨五入し整数値へ変換」がオン</td>
+                <td>0 → <code>0</code>、10 → <code>142</code>、99 → <code>1408</code></td>
+            </tr>
+            <tr>
+                <td><strong>例3</strong></td>
+                <td>Limit input value（入力の値を制限する）</td>
+                <td>入力値の範囲 0〜100、出力値の範囲 0〜90。「動作」は「入力値の範囲外の値を最小値/最大値とし拡大/縮小」</td>
+                <td>0 → <code>0</code>、10 → <code>9</code>、100 → <code>90</code></td>
+            </tr>
+            <tr>
+                <td><strong>例4</strong></td>
+                <td>Scale and wrap input value（入力を拡大/縮小し、折り返す）</td>
+                <td>入力値の範囲 0〜9、出力値の範囲 0〜90。「動作」は「入力値の範囲外の値を範囲幅で割った余りとし拡大/縮小」</td>
+                <td>0 → <code>0</code>、10 → <code>10</code>、100 → <code>10</code></td>
+            </tr>
+        </table>
+
+        <p>それぞれの例で確かめることは、次のとおりです。</p>
+        <ul>
+            <li><strong>例1:</strong> 0〜1023 は、マイコンのアナログ入力（10 ビットの ADC）でよく使う範囲で、それを 0〜5（ボルト）に写しています。四捨五入がオフなので、512 は <code>2.5</code> ちょうどではなく、<code>512 ÷ 1023 × 5</code> の計算結果がそのまま出ます。</li>
+            <li><strong>例2:</strong> 10 と 99 は、入力値の範囲（0〜9）の外にあります。「msg.payloadの値を拡大/縮小」は範囲で制限しないので、出力値の範囲（0〜128）を超えた値が出ます。10 は <code>10 ÷ 9 × 128 = 142.2…</code> で、四捨五入されて <code>142</code> になります。</li>
+            <li><strong>例3:</strong> 3つのボタンの値（0、10、100）は、どれも入力値の範囲の中にあります。このため、制限が働く様子は、ボタンを押すだけでは見えません。「例3: 100」の inject を開いて値を 150 に変えると、結果は <code>135</code> ではなく、上限の <code>90</code> になります。</li>
+            <li><strong>例4:</strong> 10 と 100 は範囲の外にあります。どちらも、範囲の幅（9）で割った余りが 1 なので、1 を入れたときと同じ <code>10</code>（<code>1 ÷ 9 × 90</code>）になります。角度のように、端まで行くと最初に戻る値に使います。</li>
+        </ul>
+
+        <h3>応用（サイト独自）: 「動作」の比較と温度変換</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。同じ入力を3つの「動作」で変換して比べる部分と、摂氏を華氏に変換する部分があり、下のパターン1・2の実例になっています。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "range_sample_tab",
+        "type": "tab",
+        "label": "Range サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "range_comment",
+        "type": "comment",
+        "z": "range_sample_tab",
+        "name": "📏 Range ノード サンプル",
+        "info": "様々なRange変換のデモンストレーション",
+        "x": 160,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "inject_50",
+        "type": "inject",
+        "z": "range_sample_tab",
+        "name": "50を送信",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "50",
+        "payloadType": "num",
+        "x": 140,
+        "y": 100,
+        "wires": [["range_basic"]]
+    },
+    {
+        "id": "range_basic",
+        "type": "range",
+        "z": "range_sample_tab",
+        "minin": "0",
+        "maxin": "100",
+        "minout": "0",
+        "maxout": "255",
+        "action": "scale",
+        "round": true,
+        "property": "payload",
+        "name": "0-100 → 0-255",
+        "x": 340,
+        "y": 100,
+        "wires": [["debug_basic"]]
+    },
+    {
+        "id": "debug_basic",
+        "type": "debug",
+        "z": "range_sample_tab",
+        "name": "基本変換結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 560,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "comment_limit",
+        "type": "comment",
+        "z": "range_sample_tab",
+        "name": "━━━ 範囲制限デモ ━━━",
+        "info": "",
+        "x": 160,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "inject_150",
+        "type": "inject",
+        "z": "range_sample_tab",
+        "name": "150を送信（範囲外）",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "150",
+        "payloadType": "num",
+        "x": 170,
+        "y": 220,
+        "wires": [["range_limit", "range_scale", "range_wrap"]]
+    },
+    {
+        "id": "range_limit",
+        "type": "range",
+        "z": "range_sample_tab",
+        "minin": "0",
+        "maxin": "100",
+        "minout": "0",
+        "maxout": "255",
+        "action": "clamp",
+        "round": true,
+        "property": "payload",
+        "name": "クランプ",
+        "x": 410,
+        "y": 180,
+        "wires": [["debug_limit"]]
+    },
+    {
+        "id": "debug_limit",
+        "type": "debug",
+        "z": "range_sample_tab",
+        "name": "クランプ: 255",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 590,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "range_scale",
+        "type": "range",
+        "z": "range_sample_tab",
+        "minin": "0",
+        "maxin": "100",
+        "minout": "0",
+        "maxout": "255",
+        "action": "scale",
+        "round": true,
+        "property": "payload",
+        "name": "拡大/縮小のみ",
+        "x": 410,
+        "y": 220,
+        "wires": [["debug_scale"]]
+    },
+    {
+        "id": "debug_scale",
+        "type": "debug",
+        "z": "range_sample_tab",
+        "name": "拡大/縮小: 383",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 590,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "range_wrap",
+        "type": "range",
+        "z": "range_sample_tab",
+        "minin": "0",
+        "maxin": "100",
+        "minout": "0",
+        "maxout": "255",
+        "action": "roll",
+        "round": true,
+        "property": "payload",
+        "name": "折り返し",
+        "x": 410,
+        "y": 260,
+        "wires": [["debug_wrap"]]
+    },
+    {
+        "id": "debug_wrap",
+        "type": "debug",
+        "z": "range_sample_tab",
+        "name": "折り返し: 128",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 590,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "comment_temp",
+        "type": "comment",
+        "z": "range_sample_tab",
+        "name": "━━━ 温度変換デモ ━━━",
+        "info": "",
+        "x": 160,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "inject_25c",
+        "type": "inject",
+        "z": "range_sample_tab",
+        "name": "25°C",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "25",
+        "payloadType": "num",
+        "x": 130,
+        "y": 380,
+        "wires": [["range_temp"]]
+    },
+    {
+        "id": "range_temp",
+        "type": "range",
+        "z": "range_sample_tab",
+        "minin": "0",
+        "maxin": "100",
+        "minout": "32",
+        "maxout": "212",
+        "action": "scale",
+        "round": false,
+        "property": "payload",
+        "name": "摂氏→華氏",
+        "x": 310,
+        "y": 380,
+        "wires": [["debug_temp"]]
+    },
+    {
+        "id": "debug_temp",
+        "type": "debug",
+        "z": "range_sample_tab",
+        "name": "77°F",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 490,
+        "y": 380,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>応用フローは、3つの部分に分かれています。2つ目と3つ目の部分は、先頭の comment ノードの名前で見分けられます。</p>
+
+        <table>
+            <tr>
+                <th>部分</th>
+                <th>ノードの並び</th>
+                <th>range の設定と、ボタンを押すと出るもの</th>
+                <th>パターン</th>
+            </tr>
+            <tr>
+                <td><strong>基本の変換</strong>（先頭の「📏 Range ノード サンプル」のすぐ下）</td>
+                <td>「50を送信」（inject）→「0-100 → 0-255」（range）→「基本変換結果」（debug）</td>
+                <td>入力値の範囲 0〜100、出力値の範囲 0〜255、四捨五入がオン。50 を送ると、<code>127.5</code> が四捨五入されて <code>128</code> が出る</td>
+                <td>―（下のパターンには無い）</td>
+            </tr>
+            <tr>
+                <td><strong>━━━ 範囲制限デモ ━━━</strong></td>
+                <td>「150を送信（範囲外）」（inject）から、「クランプ」「拡大/縮小のみ」「折り返し」の3つの range へ同じ msg を送り、それぞれの debug に出す</td>
+                <td>3つの range は、範囲（0〜100 → 0〜255）と四捨五入（オン）が同じで、「動作」だけが違う。150 を送ると、「クランプ: 255」に <code>255</code>、「拡大/縮小: 383」に <code>383</code>、「折り返し: 128」に <code>128</code> が出る。debug の名前に、出るはずの値を書いてある</td>
+                <td>パターン1</td>
+            </tr>
+            <tr>
+                <td><strong>━━━ 温度変換デモ ━━━</strong></td>
+                <td>「25°C」（inject）→「摂氏→華氏」（range）→「77°F」（debug）</td>
+                <td>入力値の範囲 0〜100、出力値の範囲 32〜212、四捨五入はオフ。出力値の範囲を 0 から始めないことで、掛け算と足し算（× 1.8 + 32）を1つのノードで行っている。25 を送ると <code>77</code> が出る</td>
+                <td>パターン2</td>
+            </tr>
+        </table>
+
+        <p>「動作」の4つ目の選択肢（値を拡大/縮小(入力範囲外の時はメッセージを削除)）を使う range ノードは、公式サンプルにも応用フローにも含まれていません。</p>
+
+        <h3>パターン1: 範囲制限モードの比較</h3>
+        <p>応用フローの「範囲制限デモ」を参照してください。同じ入力値（150）に対して、3つのモードで異なる結果になります。</p>
+        <p><strong>用途:</strong> 範囲外の入力値をどう扱うかを3つの方式で比較</p>
+        <div class="node-example">
+            <span class="node node-inject">150を送信</span>
+            <span class="arrow">→</span>
+            <span class="node node-range">クランプ</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">255（上限に制限）</span>
+        </div>
+        <p><strong>3つの動作の違い:</strong></p>
+        <table>
+            <tr><th>「動作」の選択肢</th><th>入力150（範囲外）の結果</th><th>説明</th></tr>
+            <tr><td>入力値の範囲外の値を最小値/最大値とし拡大/縮小</td><td>255</td><td>出力範囲の端に制限（クランプ）</td></tr>
+            <tr><td>msg.payloadの値を拡大/縮小</td><td>383</td><td>制限せず比例のまま変換</td></tr>
+            <tr><td>入力値の範囲外の値を範囲幅で割った余りとし拡大/縮小</td><td>128</td><td>範囲内に折り返し（循環）</td></tr>
+        </table>
+        
+        <h3>パターン2: 温度変換（摂氏→華氏）</h3>
+        <p>応用フローの「温度変換デモ」を参照してください。</p>
+        <p><strong>用途:</strong> 摂氏の温度を華氏に変換</p>
+        <div class="node-example">
+            <span class="node node-inject">25°C</span>
+            <span class="arrow">→</span>
+            <span class="node node-range">摂氏→華氏</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">77°F</span>
+        </div>
+        <p><strong>設定:</strong></p>
+        <ul>
+            <li>入力値の範囲: 0〜100（摂氏）</li>
+            <li>出力値の範囲: 32〜212（華氏）</li>
+            <li>変換式: F = C × 1.8 + 32</li>
+        </ul>
+        
+        <h2 id="section4">4. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 基本的な範囲変換 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> 0〜100の入力を0〜255のPWM値に変換するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> パーセント値をLEDの明るさやモーターの速度を指定するPWM値に変換する場面で使います。</p>
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>入力: 0〜100（パーセント）</li>
+                <li>出力: 0〜255（PWM値）</li>
+                <li>整数に丸める</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>75を入力したとき、デバッグパネルに <code>191</code>（75/100×255 = 191.25 → 191に丸め）が表示される</li>
+                <li>0を入力すると <code>0</code>、100を入力すると <code>255</code> が表示される（境界値が正確に変換される）</li>
+                <li>出力が整数になっている（小数点以下が丸められている）</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>range ノードで「入力値の範囲」を 0-100、「出力値の範囲」を 0-255 に設定し、「小数値を四捨五入し整数値へ変換」にチェックを入れます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "75%", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "75", "payloadType": "num", "x": 130, "y": 100, "wires": [["ex1_range"]]},
+    {"id": "ex1_range", "type": "range", "z": "ex1_tab", "minin": "0", "maxin": "100", "minout": "0", "maxout": "255", "action": "scale", "round": true, "property": "payload", "name": "0-100 → 0-255", "x": 320, "y": 100, "wires": [["ex1_debug"]]},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "PWM値", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "auto", "x": 510, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: センサー値の正規化 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> 12bit ADC（0〜4095）の値を0〜100%に正規化してください。</p>
+            <p><strong>💼 使いどころ:</strong> 12bit ADCなどセンサーの生の値を0〜100%の指標に変換する場面で使います。</p>
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>入力: 0〜4095（12bit ADC値）</li>
+                <li>出力: 0〜100（パーセント）</li>
+                <li>小数点以下1桁で表示</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>2048を入力したとき、デバッグパネルに <code>50</code> または <code>50.0</code> が表示される（4095の半分で50%）</li>
+                <li>0を入力すると <code>0</code>、4095を入力すると <code>100</code> が表示される</li>
+                <li>出力が小数点以下1桁までに丸められている（例: 1000 を入力すると <code>24.4</code>。2048 の結果 50.0 は、数値なので Debug には <code>50</code> と表示される）</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>「小数値を四捨五入し整数値へ変換」をオフにすると小数点以下も保持されます（2048 は 50.01221… になります）。小数点以下1桁にそろえるには、後ろに Change ノードを置き、「値の代入」で <code>msg.payload</code> に「JSONata式」型の <code>$round(payload, 1)</code> を設定します。<code>$round()</code> の2つ目の引数が、残す小数点以下の桁数です。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "2048 (50%)", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "2048", "payloadType": "num", "x": 150, "y": 100, "wires": [["ex2_range"]]},
+    {"id": "ex2_range", "type": "range", "z": "ex2_tab", "minin": "0", "maxin": "4095", "minout": "0", "maxout": "100", "action": "clamp", "round": false, "property": "payload", "name": "ADC→%", "x": 330, "y": 100, "wires": [["ex2_change"]]},
+    {"id": "ex2_change", "type": "change", "z": "ex2_tab", "name": "小数点1桁", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "$round(payload, 1)", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 500, "y": 100, "wires": [["ex2_debug"]]},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "%表示", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "auto", "x": 670, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: 範囲制限の活用 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> モーター制御で、入力が範囲外でも安全な値に制限するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 速度指令が想定範囲を超えても上限・下限に収めて安全な出力を保つ場面で使います。</p>
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>入力: -100〜100（速度指令）</li>
+                <li>出力: 0〜255（PWM出力）</li>
+                <li>範囲外の値は上限/下限で制限</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>50を入力すると <code>191</code>（-100〜100の中間よりやや上）が表示される</li>
+                <li>150（範囲外）を入力しても <code>255</code>（上限値）が表示され、255を超えない</li>
+                <li>-50（負の値）を入力すると <code>64</code>（-100〜100の下半分に対応）が表示される</li>
+                <li>範囲外の値を入力してもエラーにならず、安全な値に制限されて出力される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>「動作」で「入力値の範囲外の値を最小値/最大値とし拡大/縮小」を選ぶと、範囲外の値は範囲の端に制限されます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_inject1", "type": "inject", "z": "ex3_tab", "name": "50（正常）", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "50", "payloadType": "num", "x": 150, "y": 80, "wires": [["ex3_range"]]},
+    {"id": "ex3_inject2", "type": "inject", "z": "ex3_tab", "name": "150（範囲外）", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "150", "payloadType": "num", "x": 160, "y": 120, "wires": [["ex3_range"]]},
+    {"id": "ex3_inject3", "type": "inject", "z": "ex3_tab", "name": "-50（負の値）", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "-50", "payloadType": "num", "x": 160, "y": 160, "wires": [["ex3_range"]]},
+    {"id": "ex3_range", "type": "range", "z": "ex3_tab", "minin": "-100", "maxin": "100", "minout": "0", "maxout": "255", "action": "clamp", "round": true, "property": "payload", "name": "速度→PWM（制限付き）", "x": 400, "y": 120, "wires": [["ex3_debug"]]},
+    {"id": "ex3_debug", "type": "debug", "z": "ex3_tab", "name": "PWM出力", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "auto", "x": 620, "y": 120, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 温度スケール変換 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> 摂氏温度を華氏温度に変換するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 摂氏で測った温度を華氏表記が必要な機器や資料に合わせて変換する場面で使います。</p>
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>摂氏 0°C = 華氏 32°F</li>
+                <li>摂氏 100°C = 華氏 212°F</li>
+                <li>負の温度も対応</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>0を入力すると <code>32</code>（水の凍点）が表示される</li>
+                <li>100を入力すると <code>212</code>（水の沸点）が表示される</li>
+                <li>25を入力すると <code>77</code> が表示される（25°C = 77°F）</li>
+                <li>負の温度（例: -10）を入力しても正しく変換される（-10°C = 14°F）</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>入力範囲を -40〜100（摂氏）、出力範囲を -40〜212（華氏）に設定。-40度は摂氏と華氏で同じ値です。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_inject1", "type": "inject", "z": "ex4_tab", "name": "0°C", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "0", "payloadType": "num", "x": 130, "y": 80, "wires": [["ex4_range"]]},
+    {"id": "ex4_inject2", "type": "inject", "z": "ex4_tab", "name": "25°C", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "25", "payloadType": "num", "x": 130, "y": 120, "wires": [["ex4_range"]]},
+    {"id": "ex4_inject3", "type": "inject", "z": "ex4_tab", "name": "100°C", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "100", "payloadType": "num", "x": 140, "y": 160, "wires": [["ex4_range"]]},
+    {"id": "ex4_range", "type": "range", "z": "ex4_tab", "minin": "0", "maxin": "100", "minout": "32", "maxout": "212", "action": "scale", "round": false, "property": "payload", "name": "摂氏→華氏", "x": 330, "y": 120, "wires": [["ex4_debug"]]},
+    {"id": "ex4_debug", "type": "debug", "z": "ex4_tab", "name": "華氏温度", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "auto", "x": 520, "y": 120, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section5">5. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>重要ポイント:</strong></p>
+            <ul>
+                <li>Range ノードは数値を線形変換するシンプルなノード</li>
+                <li>センサー値の正規化やスケール変換に最適</li>
+                <li>範囲外の値の処理方法を4種類から選択可能</li>
+                <li>Round オプションで整数化が可能</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>入力が数値でない場合はエラーになる</li>
+                <li>非線形な変換が必要な場合は Function ノードを使用</li>
+                <li>範囲外の値の処理方法を用途に応じて適切に選択</li>
+            </ul>
+        </div>
+        
+        <h2 id="section6">6. トラブルシューティング</h2>
+        
+        <table>
+            <tr><th>問題</th><th>原因</th><th>解決方法</th></tr>
+            <tr><td>出力が NaN になる</td><td>入力が数値でない</td><td>Change ノードで数値型に変換</td></tr>
+            <tr><td>期待通りの値にならない</td><td>範囲設定ミス</td><td>入力/出力範囲を確認</td></tr>
+            <tr><td>小数が出力される</td><td>Round が無効</td><td>Round にチェックを入れる</td></tr>
+            <tr><td>範囲外の値が出力される</td><td>「動作」が「msg.payloadの値を拡大/縮小」</td><td>「入力値の範囲外の値を最小値/最大値とし拡大/縮小」に変更</td></tr>
+        </table>
+        
+        <h2 id="section7">7. 実務活用例</h2>
+        
+        <h3>ケース1: IoTセンサーの値変換</h3>
+        <p>アナログセンサーの生データを人間が理解しやすい単位に変換。例：ADC値→温度、電圧→圧力など。</p>
+        
+        <h3>ケース2: モーター/LED制御</h3>
+        <p>UIのスライダー値（0-100）をPWMデューティ比（0-255）に変換して、モーターやLEDを制御。</p>
+        
+        <h3>ケース3: データの正規化</h3>
+        <p>異なるスケールのセンサーデータを統一した範囲に正規化して、比較や可視化を容易に。</p>
+        
+        <h3>ケース4: プロトコル変換</h3>
+        <p>異なる機器間でのデータ形式変換。例：0-10Vアナログ信号を0-100%のデジタル値に変換。</p>
+        
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/" target="_blank">📚 Node-RED 公式ドキュメント</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

@@ -1,0 +1,5296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Dashboard 2.0 表示系ウィジェット ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #b92d5d;
+            border-bottom: 3px solid #b92d5d;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #d33682;
+            margin-top: 40px;
+            border-left: 5px solid #d33682;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        
+        h4 {
+            color: #666;
+            margin-top: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .important {
+            background-color: #fce4ec;
+            border-left: 4px solid #b92d5d;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+        
+        .js-code {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            position: relative;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #b92d5d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-button:hover {
+            background-color: #9a2550;
+        }
+        
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+        
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        
+        .exercise {
+            background-color: #f3e5f5;
+            border: 2px solid #9c27b0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .exercise h3 {
+            color: #7b1fa2;
+            margin-top: 0;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #b92d5d;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        details {
+            margin: 15px 0;
+        }
+        
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #b92d5d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        summary:hover {
+            background-color: #9a2550;
+        }
+        
+        .widget-card {
+            background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%);
+            border: 2px solid #b92d5d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .widget-card h3 {
+            color: #b92d5d;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .widget-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .badge-display {
+            background-color: #b92d5d;
+            color: white;
+        }
+        
+        .badge-dynamic {
+            background-color: #2196f3;
+            color: white;
+        }
+        
+        .badge-html {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #b92d5d;
+            margin-top: 0;
+        }
+        
+        .mode-section {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .mode-section h4 {
+            color: #b92d5d;
+            margin-top: 0;
+            border-bottom: 2px solid #b92d5d;
+            padding-bottom: 8px;
+        }
+        
+        .dynamic-prop {
+            background-color: #e3f2fd;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .comparison-table {
+            margin: 20px 0;
+        }
+        
+        .comparison-table th {
+            background-color: #d33682;
+        }
+        
+        .position-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+            max-width: 300px;
+        }
+        
+        .position-cell {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        
+        .position-cell.active {
+            background-color: #b92d5d;
+            color: white;
+            border-color: #b92d5d;
+        }
+        
+        .toc {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .toc h3 {
+            color: #b92d5d;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .toc ol {
+            margin: 0;
+            padding-left: 25px;
+        }
+        
+        .toc li {
+            margin: 8px 0;
+        }
+        
+        .toc a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+        /* 折り返せない長い文字列（URL や JSON）が、狭い画面でページを横に広げないようにする */
+        @media (max-width: 640px) {
+            .container { overflow-wrap: break-word; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📺 Node-RED Dashboard 2.0 表示系ウィジェット ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <p>このガイドでは、Dashboard 2.0の<strong>表示系ウィジェット</strong>について詳しく解説します。これらのウィジェットは、データや情報をユーザーに視覚的に伝えるために使用します。</p>
+        
+        <div class="important">
+            <p><strong>📌 このガイドで学べること:</strong></p>
+            <ul>
+                <li>text: テキスト表示の基本と応用</li>
+                <li>markdown: リッチテキストとMermaidチャート</li>
+                <li>notification: トースト通知の活用</li>
+                <li>audio: オーディオ再生とText-to-Speech</li>
+            </ul>
+        </div>
+        
+        <div class="toc">
+            <h3>📑 目次</h3>
+            <ol>
+                <li><a href="#section1">表示系ウィジェットの概要</a></li>
+                <li><a href="#section2">サンプルフロー</a></li>
+                <li><a href="#section3">text（テキスト表示）</a></li>
+                <li><a href="#section4">markdown（Markdownビューア）</a></li>
+                <li><a href="#section5">notification（通知）</a></li>
+                <li><a href="#section6">audio（オーディオ）</a></li>
+                <li><a href="#section7">実践演習</a></li>
+                <li><a href="#section8">まとめ</a></li>
+                <li><a href="#section9">トラブルシューティング</a></li>
+                <li><a href="#section10">実務での活用例</a></li>
+                <li><a href="#section11">追加リソース</a></li>
+            </ol>
+        </div>
+        
+        <h2 id="section1">🎯 1. 表示系ウィジェットの概要</h2>
+        
+        <h3>🤔 表示系ウィジェットとは？</h3>
+        <p>
+            表示系ウィジェットは、<strong>ユーザーに情報を見せる（出力する）ため</strong>のウィジェットです。
+            日常生活で例えると、<strong>掲示板や案内表示</strong>のようなものです。
+        </p>
+        
+        <div class="tip">
+            <p><strong>🏢 オフィスビルに例えると:</strong></p>
+            <ul>
+                <li>📝 <strong>text</strong> = 部屋の表札・名札（シンプルな情報表示）</li>
+                <li>📰 <strong>markdown</strong> = 掲示板（書式付きの詳細情報）</li>
+                <li>🔔 <strong>notification</strong> = 館内放送・アラート（一時的な通知）</li>
+                <li>🔊 <strong>audio</strong> = BGM・音声案内（音声による情報伝達）</li>
+            </ul>
+        </div>
+        
+        <h3>📊 表示系ウィジェット一覧</h3>
+        
+        <table>
+            <tr>
+                <th>ウィジェット</th>
+                <th>用途</th>
+                <th>HTML対応</th>
+                <th>動的更新</th>
+            </tr>
+            <tr>
+                <td><strong>text</strong></td>
+                <td>シンプルなテキスト表示</td>
+                <td>✅</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>markdown</strong></td>
+                <td>Markdown/Mermaid表示</td>
+                <td>✅（Markdown経由）</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>notification</strong></td>
+                <td>ポップアップ通知</td>
+                <td>✅</td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>audio</strong></td>
+                <td>音声再生・TTS</td>
+                <td>-</td>
+                <td>✅</td>
+            </tr>
+        </table>
+        
+        <h3>動作を図で見る</h3>
+        <p>表示系のウィジェットは、受け取った msg.payload をダッシュボードの画面に映します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin dash-text -->
+            <svg class="comic" viewBox="0 0 560 150" role="img" aria-label="ui-text ノードは、受け取った msg.payload の値をダッシュボードの画面に表示する。25.3 が届くと、画面の「温度」の横に 25.3 と出る" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mdtxk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mdtxr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mdtxg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mdtxb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mdtxo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="31.1" y="60" width="97.8" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="80" y="74" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: 25.3</text><path d="M120 70 C147.5 70 147.5 70 175.0 70" fill="none" stroke="#999" stroke-width="2"/><rect x="180.0" y="50.0" width="100" height="40" rx="6" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="180.0" y="50.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M188.0 66 q2.5 -3.5 5 0 M197.0 66 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M190.0 72 Q195.0 78 200.0 72" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="245.0" y="74.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">ui-text</text><rect x="175.0" y="65" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="360" y="25" width="190" height="100" rx="6" fill="#fff" stroke="#37474f" stroke-width="1.8"/><rect x="360" y="25" width="190" height="20" rx="6" fill="#1976d2"/><rect x="360" y="39" width="190" height="6" fill="#1976d2"/><text x="370" y="39" font-size="10" fill="#fff" text-anchor="start" font-weight="bold">ダッシュボード</text><text x="380" y="80" font-size="13" fill="#666" text-anchor="start" font-weight="normal">温度</text><text x="530" y="80" font-size="18" fill="#1976d2" text-anchor="end" font-weight="bold">25.3</text><line x1="282" y1="70" x2="355" y2="70" stroke="#2e7d32" stroke-width="2" marker-end="url(#mdtxg)"/><text x="318" y="58" font-size="10" fill="#2e7d32" text-anchor="middle" font-weight="bold">表示</text></svg>
+            <!-- comic:end -->
+            <figcaption>ui-text に届いた値が、画面のラベルの横に表示される</figcaption>
+        </figure>
+
+        <h2 id="section2">🔥 2. サンプルフロー</h2>
+        
+        <div class="important">
+            <p><strong>📥 サンプルフローを試す手順:</strong></p>
+            <ol>
+                <li>下のフローJSONを「コピー」ボタンでコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+                <li>エディタ右上の<strong>「デプロイ」ボタンをクリック</strong>（クリックするまでフローは動きません）</li>
+                <li>ブラウザでダッシュボード（<code>http://localhost:1880/dashboard</code>）を開き、左のメニューからページを選んで動作を確認</li>
+            </ol>
+            <p>このサイトの Dashboard 2.0 のフロー（このあとの「公式サンプルフロー」「応用フロー」と、演習の解答例）は、すべて同じダッシュボードの設定ノード（ui-base）を共有しています。2つ目以降のフローを読み込むと、「読み込もうとしているノードのいくつかは、既にワークスペース内に存在しています。」という通知が出ます。<strong>「コピーを読み込み」</strong>を選んでください。共有している設定ノードは既にあるものが使われ、ページは1つのダッシュボードにまとまります。ダッシュボード全体の見た目（ヘッダーやメニューの表示）は、最初に読み込んだフローの ui-base の設定になります。</p>
+            <p><strong>ページが表示されないとき:</strong> ダッシュボードの設定ノード（ui-base）が2つ以上あると、そのうち1つのページしか表示されません。このサイトの以前の版のフローを読み込んでいると、この状態になります。以前の版のフローのタブを削除してから、エディタの <strong>メニュー → 設定ノード</strong> を開き、画面上部の「未使用」を選んで、どのノードからも使われていない ui-group・ui-page・ui-base・ui-theme を削除します。ui-group を消すとそれを使っていた ui-page が、ui-page を消すと ui-base が未使用になるので、未使用のものが無くなるまで繰り返してください。そのあとで、フローを読み込み直します。</p>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Dashboard 2.0 の開発元である FlowFuse が公開している公式サンプルを、1つのタブにまとめたものです。出典は次の2か所です。</p>
+        <ul>
+            <li><strong>公式ドキュメント</strong>: 各ウィジェットの解説ページ（<a href="https://dashboard.flowfuse.com/" target="_blank">dashboard.flowfuse.com</a>）に載っているサンプル。表の「出典」に、載っているページを書いています</li>
+            <li><strong>GitHub examples</strong>: <a href="https://github.com/FlowFuse/node-red-dashboard/tree/main/examples" target="_blank">GitHub リポジトリの examples フォルダ</a>にあるサンプル。npm パッケージには含まれないため、Node-RED エディタの <strong>メニュー → 読み込み → サンプル</strong> には出てきません</li>
+        </ul>
+        <p>ノードの設定値とノードIDは公式のままです。このサイトで手を加えたのは次の点だけです。</p>
+        <ul>
+            <li>1つのタブにまとめ、例が重ならないよう位置をずらし、例の名前を書いたコメントノードを置いた</li>
+            <li>GitHub examples はグループ（ui-group）が空のままで、読み込んでもダッシュボードに表示されない。そこで「GitHub Examples（表示系）」ページ（<code>/flowfuse-examples-display</code>）と例ごとのグループを用意し、各ウィジェットに割り当てた</li>
+            <li>同じ設定ノード（ui-base など）が例ごとに少しずつ違う値で入っていたため、1つにそろえた</li>
+        </ul>
+        <div style="overflow-x: auto;">
+            <table>
+                <tr>
+                    <th>例（出典・表示されるページ）</th>
+                    <th>内容</th>
+                </tr>
+                <tr>
+                    <td><strong>ui-text-suffix</strong><br>公式ドキュメント（ui-text）<br><code>/dashboard/<wbr>templates</code></td>
+                    <td>スライダーの値に template ノードで「°C」を付け、ui-text に「5°C」のように表示します。値に単位を付けて見せる場面で使います。</td>
+                </tr>
+                <tr>
+                    <td><strong>ui-text-html-injection</strong><br>公式ドキュメント（ui-text）<br><code>/dashboard/<wbr>templates</code></td>
+                    <td>template ノードで作った HTML のリンクを ui-text に送り、リンクとして表示します。Inject のボタンを押すと表示されます。</td>
+                </tr>
+                <tr>
+                    <td><strong>help-markdown</strong><br>GitHub examples<br><code>/dashboard/<wbr>flowfuse-examples-display</code></td>
+                    <td>Markdown で書いたリンク集（公式ドキュメントへの案内）を表示します。入力は不要で、デプロイすると表示されます。</td>
+                </tr>
+            </table>
+        </div>
+        <p>notification の公式サンプル（swith-w-notification）は、<a href="nodered-dashboard2-widgets-input.html">入力系ガイド</a>の公式サンプルフローに入っています。audio の公式サンプルはありません。notification と audio は、次の応用フローで扱います。</p>
+        <details>
+            <summary>📥 表示系 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "dash2_display_official_tab",
+        "type": "tab",
+        "label": "表示系 公式サンプル",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "cmt_dash2_display_official_ui_text_suffix",
+        "type": "comment",
+        "z": "dash2_display_official_tab",
+        "name": "ui-text-suffix（公式ドキュメント ui-text）",
+        "info": "",
+        "x": 320,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "03a4fb2ae4f1a0d6",
+        "type": "template",
+        "z": "dash2_display_official_tab",
+        "name": "Add Suffix",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "{{ payload }}°C",
+        "output": "str",
+        "x": 340,
+        "y": 110,
+        "wires": [
+            [
+                "96b97d1a5c6db5ba"
+            ]
+        ]
+    },
+    {
+        "id": "96b97d1a5c6db5ba",
+        "type": "ui-text",
+        "z": "dash2_display_official_tab",
+        "group": "ecd8ebed2d3bfedb",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "name": "",
+        "label": "Render Text",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "Helvetica, sans-serif",
+        "fontSize": "16",
+        "color": "#616161",
+        "className": "",
+        "x": 540,
+        "y": 110,
+        "wires": []
+    },
+    {
+        "id": "48bf87d13b3e1c07",
+        "type": "ui-slider",
+        "z": "dash2_display_official_tab",
+        "group": "ecd8ebed2d3bfedb",
+        "name": "",
+        "label": "slider",
+        "tooltip": "",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "outs": "all",
+        "topic": "topic",
+        "topicType": "msg",
+        "thumbLabel": "true",
+        "showTicks": "always",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "className": "",
+        "iconPrepend": "",
+        "iconAppend": "",
+        "color": "",
+        "colorTrack": "",
+        "colorThumb": "",
+        "x": 200,
+        "y": 110,
+        "wires": [
+            [
+                "03a4fb2ae4f1a0d6"
+            ]
+        ]
+    },
+    {
+        "id": "cmt_dash2_display_official_ui_text_html_injection",
+        "type": "comment",
+        "z": "dash2_display_official_tab",
+        "name": "ui-text-html-injection（公式ドキュメント ui-text）",
+        "info": "",
+        "x": 320,
+        "y": 190,
+        "wires": []
+    },
+    {
+        "id": "ae7bd2bf8272885a",
+        "type": "inject",
+        "z": "dash2_display_official_tab",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "My Payload",
+        "payloadType": "str",
+        "x": 200,
+        "y": 240,
+        "wires": [
+            [
+                "829b6eb5f65d8740"
+            ]
+        ]
+    },
+    {
+        "id": "829b6eb5f65d8740",
+        "type": "template",
+        "z": "dash2_display_official_tab",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;a href=\"https://flowfuse.com\">{{ payload }}&lt;/a>",
+        "output": "str",
+        "x": 370,
+        "y": 240,
+        "wires": [
+            [
+                "c868e2e2087184be"
+            ]
+        ]
+    },
+    {
+        "id": "c868e2e2087184be",
+        "type": "ui-text",
+        "z": "dash2_display_official_tab",
+        "group": "ecd8ebed2d3bfedb",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "name": "",
+        "label": "HTML Injection Example:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "Helvetica, sans-serif",
+        "fontSize": "16",
+        "color": "#616161",
+        "className": "",
+        "x": 540,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "cmt_dash2_display_official_help_markdown",
+        "type": "comment",
+        "z": "dash2_display_official_tab",
+        "name": "help-markdown（GitHub examples）",
+        "info": "",
+        "x": 320,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "45fc71e9f522a663",
+        "type": "ui-markdown",
+        "z": "dash2_display_official_tab",
+        "group": "dash2_display_gh_grp_help_markdown",
+        "name": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "content": "# Dashboard 2.0 Documentation\n\n## Quick start Guides Below:\n\n[Getting Started](https://dashboard.flowfuse.com/getting-started.html)\n\n[Migration Guide](https://dashboard.flowfuse.com/user/migration.html)\n\n[UI Template Examples](https://dashboard.flowfuse.com/user/template-examples.html)\n\n[Charts](https://dashboard.flowfuse.com/nodes/widgets/ui-chart.html)\n\n## [Issues](https://github.com/FlowFuse/node-red-dashboard/issues)\n\n## [Contributions](https://dashboard.flowfuse.com/contributing/)\n\n## [FlowFuse](https://flowfuse.com/)\n",
+        "className": "",
+        "x": 200,
+        "y": 370,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-control",
+            "ui-notification",
+            "ui-text",
+            "ui-template"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "none",
+        "navigationStyle": "default",
+        "titleBarStyle": "default"
+    },
+    {
+        "id": "129e99574def90a3",
+        "type": "ui-theme",
+        "name": "Custom Theme",
+        "colors": {
+            "surface": "#000000",
+            "primary": "#ff4000",
+            "bgPage": "#f0f0f0",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9d9"
+        },
+        "sizes": {
+            "pagePadding": "24px",
+            "groupGap": "12px",
+            "groupBorderRadius": "9px",
+            "widgetGap": "6px",
+            "density": "default"
+        }
+    },
+    {
+        "id": "afa24cae12543ca5",
+        "type": "ui-theme",
+        "name": "Example Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#fafdff",
+            "groupOutline": "#000000"
+        },
+        "sizes": {
+            "groupGap": "12px",
+            "widgetGap": "12px",
+            "pagePadding": "12px",
+            "groupBorderRadius": "0px",
+            "density": "default"
+        }
+    },
+    {
+        "id": "a9b32250ebfa989b",
+        "type": "ui-page",
+        "name": "Template Examples",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/templates",
+        "icon": "view-dashboard",
+        "layout": "flex",
+        "theme": "129e99574def90a3",
+        "order": 14,
+        "className": ""
+    },
+    {
+        "id": "dash2_display_gh_page",
+        "type": "ui-page",
+        "name": "GitHub Examples（表示系）",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/flowfuse-examples-display",
+        "icon": "github",
+        "layout": "grid",
+        "theme": "afa24cae12543ca5",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 30,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "ecd8ebed2d3bfedb",
+        "type": "ui-group",
+        "name": "Text Input",
+        "page": "a9b32250ebfa989b",
+        "width": "6",
+        "height": "",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "dash2_display_gh_grp_help_markdown",
+        "type": "ui-group",
+        "name": "help-markdown",
+        "page": "dash2_display_gh_page",
+        "width": "6",
+        "height": "1",
+        "order": 5,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    }
+]</div>
+        </details>
+
+        <h3>応用（サイト独自）: 全パターンのサンプル</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。このガイドで説明する4種類のウィジェットの使い方を、1つのタブにまとめています。ダッシュボードでは <code>/dashboard/display-widgets</code> に表示されます。3章以降の説明は、このフローを例に進めます。</p>
+        <details>
+            <summary>📋 応用フローJSON（クリックで展開）</summary>
+            <p style="margin: 10px 0; color: #666;"><small>このサンプルには text, markdown, notification, audio の全パターンが含まれています</small></p>
+            <div class="flow-json">[
+    {
+        "id": "289c4fb42bfdacf9",
+        "type": "tab",
+        "label": "表示系ウィジェット",
+        "disabled": false,
+        "info": "Dashboard 2.0 表示系ウィジェットのサンプル"
+    },
+    {
+        "id": "8a360052a6ac4aa9",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "━━━ 📝 ui-text サンプル ━━━",
+        "info": "",
+        "x": 160,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "491423b783369936",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン1: シンプルなテキスト表示",
+        "info": "",
+        "x": 180,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "cba24325da99bcbf",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "センサー値",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "現在の温度: 25.5℃",
+        "payloadType": "str",
+        "x": 130,
+        "y": 120,
+        "wires": [
+            [
+                "ad4de93c829d850f"
+            ]
+        ]
+    },
+    {
+        "id": "ad4de93c829d850f",
+        "type": "ui-text",
+        "z": "289c4fb42bfdacf9",
+        "group": "sample_ui_group_text",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "シンプルテキスト",
+        "label": "ステータス:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 340,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "5ab02164fa917931",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン2: HTML装飾付きテキスト（Template経由）",
+        "info": "",
+        "x": 220,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "b196d12c5d24f7bd",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "データ送信",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "FlowFuse",
+        "payloadType": "str",
+        "x": 130,
+        "y": 220,
+        "wires": [
+            [
+                "567e1f367c19f46b"
+            ]
+        ]
+    },
+    {
+        "id": "567e1f367c19f46b",
+        "type": "template",
+        "z": "289c4fb42bfdacf9",
+        "name": "HTML生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "&lt;a href=\"https://flowfuse.com\" target=\"_blank\">FlowFuse&lt;/a>へようこそ！\n&lt;br>\n&lt;strong>重要:&lt;/strong> &lt;span style=\"color:red\">警告メッセージ&lt;/span>",
+        "output": "str",
+        "x": 300,
+        "y": 220,
+        "wires": [
+            [
+                "f4ba7b48dedccb2f"
+            ]
+        ]
+    },
+    {
+        "id": "f4ba7b48dedccb2f",
+        "type": "ui-text",
+        "z": "289c4fb42bfdacf9",
+        "group": "sample_ui_group_text",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "HTMLテキスト",
+        "label": "",
+        "format": "{{msg.payload}}",
+        "layout": "row-left",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 480,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "c6aa3f00cb2154ce",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン3: JSONata式で値をフォーマット",
+        "info": "",
+        "x": 200,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "af07ce26dd544d63",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "温度値",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "25.678",
+        "payloadType": "num",
+        "x": 120,
+        "y": 320,
+        "wires": [
+            [
+                "ca66755d1cc0bede"
+            ]
+        ]
+    },
+    {
+        "id": "ca66755d1cc0bede",
+        "type": "ui-text",
+        "z": "289c4fb42bfdacf9",
+        "group": "sample_ui_group_text",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "JSONataフォーマット",
+        "label": "温度:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "$round(payload, 1)",
+        "valueType": "jsonata",
+        "x": 360,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "8939939a8777513a",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン4: プレフィックス/サフィックスの追加",
+        "info": "",
+        "x": 210,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "2b2ed53f581d2a99",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "温度値",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "25.5",
+        "payloadType": "num",
+        "x": 120,
+        "y": 420,
+        "wires": [
+            [
+                "39d1630f4220d208"
+            ]
+        ]
+    },
+    {
+        "id": "39d1630f4220d208",
+        "type": "template",
+        "z": "289c4fb42bfdacf9",
+        "name": "単位追加",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "{{payload}} ℃",
+        "output": "str",
+        "x": 290,
+        "y": 420,
+        "wires": [
+            [
+                "3f23b4684076a184"
+            ]
+        ]
+    },
+    {
+        "id": "3f23b4684076a184",
+        "type": "ui-text",
+        "z": "289c4fb42bfdacf9",
+        "group": "sample_ui_group_text",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "単位付き表示",
+        "label": "温度:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 480,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "09b1386036e9f9fd",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "━━━ 📰 ui-markdown サンプル ━━━",
+        "info": "",
+        "x": 180,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "f644e84296d5bd65",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン1: 静的ドキュメント表示",
+        "info": "",
+        "x": 180,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "ebe7dc4c54c38776",
+        "type": "ui-markdown",
+        "z": "289c4fb42bfdacf9",
+        "group": "sample_ui_group_markdown",
+        "name": "操作説明",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "content": "## 📖 操作説明\n\n### 基本操作\n1. **開始ボタン**をクリックして処理を開始\n2. ステータスを確認\n3. 完了後、**停止ボタン**で終了\n\n### 注意事項\n- 処理中は画面を閉じないでください\n- エラー時は管理者に連絡\n\n---\n*詳細は[マニュアル](https://example.com)を参照*",
+        "className": "",
+        "x": 130,
+        "y": 580,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dc8e3ab53f9fa6d5",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン2: 動的レポート生成",
+        "info": "",
+        "x": 170,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "3ddf9ce3aa2880c8",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "センサーデータ",
+        "props": [
+            {
+                "p": "payload.temperature",
+                "v": "25.5",
+                "vt": "num"
+            },
+            {
+                "p": "payload.humidity",
+                "v": "60",
+                "vt": "num"
+            },
+            {
+                "p": "payload.timestamp",
+                "v": "",
+                "vt": "date"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 140,
+        "y": 680,
+        "wires": [
+            [
+                "d16f4b82d6161953"
+            ]
+        ]
+    },
+    {
+        "id": "d16f4b82d6161953",
+        "type": "ui-markdown",
+        "z": "289c4fb42bfdacf9",
+        "group": "sample_ui_group_markdown",
+        "name": "センサーレポート",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "content": "## 📊 センサーレポート\n\n| 項目 | 値 |\n|------|----|\n| 🌡️ 温度 | **{{ msg?.payload?.temperature || '--' }}** ℃ |\n| 💧 湿度 | **{{ msg?.payload?.humidity || '--' }}** % |\n\n---\n\n*最終更新: {{ msg?.payload?.timestamp || '取得中...' }}*",
+        "className": "",
+        "x": 380,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "83cc66b8b8f069e7",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン3: Mermaidチャート表示",
+        "info": "",
+        "x": 180,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "86dc89394e7a12aa",
+        "type": "ui-markdown",
+        "z": "289c4fb42bfdacf9",
+        "group": "sample_ui_group_markdown",
+        "name": "システム構成図",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "content": "## 🔧 システム構成図\n\n```mermaid\ngraph TD;\n    A[センサー] --> B[Node-RED];\n    B --> C[Dashboard];\n    B --> D[データベース];\n    C --> E[ユーザー];\n```",
+        "className": "",
+        "x": 150,
+        "y": 780,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3d78ef1f081d306c",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "━━━ 🔔 ui-notification サンプル ━━━",
+        "info": "",
+        "x": 190,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "2d48715fd01e8025",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン1: シンプルな通知",
+        "info": "",
+        "x": 160,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "b8e4a95adb057146",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "完了通知",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "処理が完了しました",
+        "payloadType": "str",
+        "x": 130,
+        "y": 940,
+        "wires": [
+            [
+                "e36825aeb356a81a"
+            ]
+        ]
+    },
+    {
+        "id": "e36825aeb356a81a",
+        "type": "ui-notification",
+        "z": "289c4fb42bfdacf9",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "top right",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "3",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "OK",
+        "allowConfirm": false,
+        "confirmText": "",
+        "raw": false,
+        "className": "",
+        "name": "シンプル通知",
+        "x": 350,
+        "y": 940,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c2bcf1928674b982",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン2: HTMLを含むリッチ通知",
+        "info": "",
+        "x": 180,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "fb417647e0580698",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "警告データ",
+        "props": [
+            {
+                "p": "payload",
+                "v": "85",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 1040,
+        "wires": [
+            [
+                "a74fa659a6bdb19c"
+            ]
+        ]
+    },
+    {
+        "id": "a74fa659a6bdb19c",
+        "type": "function",
+        "z": "289c4fb42bfdacf9",
+        "name": "HTML生成",
+        "func": "msg.payload = `\n⚠️ 警告\nセンサー値が閾値を超えました\n現在値: ${msg.payload}℃\n`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 290,
+        "y": 1040,
+        "wires": [
+            [
+                "313db1b819a9b152"
+            ]
+        ]
+    },
+    {
+        "id": "313db1b819a9b152",
+        "type": "ui-notification",
+        "z": "289c4fb42bfdacf9",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "top center",
+        "colorDefault": false,
+        "color": "#ff9800",
+        "displayTime": "5",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "閉じる",
+        "allowConfirm": false,
+        "confirmText": "",
+        "raw": true,
+        "className": "",
+        "name": "リッチ通知",
+        "x": 470,
+        "y": 1040,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3e84d02bf90fc690",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン3: 確認ダイアログと結果の処理分岐",
+        "info": "",
+        "x": 210,
+        "y": 1100,
+        "wires": []
+    },
+    {
+        "id": "89633e5bf0977894",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "確認要求",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "ui_update",
+                "v": "{\"allowConfirm\":true,\"confirmText\":\"実行\",\"allowDismiss\":true,\"dismissText\":\"キャンセル\",\"displayTime\":0,\"position\":\"center center\",\"color\":\"#2196f3\"}",
+                "vt": "json"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "この操作を実行しますか？",
+        "payloadType": "str",
+        "x": 130,
+        "y": 1140,
+        "wires": [
+            [
+                "4441429339a04176"
+            ]
+        ]
+    },
+    {
+        "id": "4441429339a04176",
+        "type": "ui-notification",
+        "z": "289c4fb42bfdacf9",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "center center",
+        "colorDefault": false,
+        "color": "#2196f3",
+        "displayTime": "0",
+        "showCountdown": false,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "キャンセル",
+        "allowConfirm": true,
+        "confirmText": "実行",
+        "raw": false,
+        "className": "",
+        "name": "確認ダイアログ",
+        "x": 360,
+        "y": 1140,
+        "wires": [
+            [
+                "pattern3_switch"
+            ]
+        ]
+    },
+    {
+        "id": "pattern3_switch",
+        "type": "switch",
+        "z": "289c4fb42bfdacf9",
+        "name": "実行/キャンセル判定",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "実行",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "キャンセル",
+                "vt": "str"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 570,
+        "y": 1140,
+        "wires": [
+            [
+                "pattern3_debug_exec"
+            ],
+            [
+                "pattern3_debug_cancel"
+            ]
+        ]
+    },
+    {
+        "id": "pattern3_debug_exec",
+        "type": "debug",
+        "z": "289c4fb42bfdacf9",
+        "name": "実行処理",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "'実行されました'",
+        "statusType": "jsonata",
+        "x": 770,
+        "y": 1120,
+        "wires": []
+    },
+    {
+        "id": "pattern3_debug_cancel",
+        "type": "debug",
+        "z": "289c4fb42bfdacf9",
+        "name": "キャンセル処理",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "'キャンセルされました'",
+        "statusType": "jsonata",
+        "x": 780,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "5f776d012acd26d3",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン4: 全クライアントへの一斉通知",
+        "info": "",
+        "x": 200,
+        "y": 1200,
+        "wires": []
+    },
+    {
+        "id": "faf9ea5cbf24b8b9",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "緊急通知",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "🚨 システムメンテナンスを開始します",
+        "payloadType": "str",
+        "x": 130,
+        "y": 1240,
+        "wires": [
+            [
+                "220bb51fa0b8dd39"
+            ]
+        ]
+    },
+    {
+        "id": "220bb51fa0b8dd39",
+        "type": "change",
+        "z": "289c4fb42bfdacf9",
+        "name": "_client削除",
+        "rules": [
+            {
+                "t": "delete",
+                "p": "_client",
+                "pt": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 310,
+        "y": 1240,
+        "wires": [
+            [
+                "2929a71cada84ecd"
+            ]
+        ]
+    },
+    {
+        "id": "2929a71cada84ecd",
+        "type": "ui-notification",
+        "z": "289c4fb42bfdacf9",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "top center",
+        "colorDefault": false,
+        "color": "#f44336",
+        "displayTime": "10",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "確認",
+        "allowConfirm": false,
+        "confirmText": "",
+        "raw": false,
+        "className": "",
+        "name": "全員通知",
+        "x": 490,
+        "y": 1240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3511b9fdece8deef",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "━━━ 🔊 ui-audio サンプル（⚠️音が鳴ります）━━━",
+        "info": "",
+        "x": 170,
+        "y": 1320,
+        "wires": []
+    },
+    {
+        "id": "00e5d1548bef800c",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン1: BGM再生（Audio Player）",
+        "info": "",
+        "x": 190,
+        "y": 1360,
+        "wires": []
+    },
+    {
+        "id": "audio_reset_inject",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "起動時リセット",
+        "props": [
+            {
+                "p": "playback",
+                "v": "stop",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.5,
+        "topic": "",
+        "x": 140,
+        "y": 1400,
+        "wires": [
+            [
+                "e403d7f609744706"
+            ]
+        ]
+    },
+    {
+        "id": "7330d4e44b92a815",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "URL設定",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        "payloadType": "str",
+        "x": 110,
+        "y": 1440,
+        "wires": [
+            [
+                "e403d7f609744706"
+            ]
+        ]
+    },
+    {
+        "id": "e403d7f609744706",
+        "type": "ui-audio",
+        "z": "289c4fb42bfdacf9",
+        "group": "sample_ui_group_audio",
+        "name": "Audio Player",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "mode": "src",
+        "voice": "",
+        "src": "",
+        "autoplay": "off",
+        "loop": "off",
+        "muted": "off",
+        "className": "",
+        "x": 330,
+        "y": 1420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "da23772057ce8f26",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン2: アラート音声（TTS）",
+        "info": "",
+        "x": 170,
+        "y": 1500,
+        "wires": []
+    },
+    {
+        "id": "0a0e894c02267584",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "温度データ",
+        "props": [
+            {
+                "p": "payload.temperature",
+                "v": "85",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 1540,
+        "wires": [
+            [
+                "85188f3a9cd9d566"
+            ]
+        ]
+    },
+    {
+        "id": "85188f3a9cd9d566",
+        "type": "function",
+        "z": "289c4fb42bfdacf9",
+        "name": "閾値判定",
+        "func": "if (msg.payload.temperature > 80) {\n    msg.payload = {\n        text: \"警告！温度が80度を超えました\",\n        rate: 1.2,\n        volume: 100\n    };\n    return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 1540,
+        "wires": [
+            [
+                "935347c615c04902"
+            ]
+        ]
+    },
+    {
+        "id": "935347c615c04902",
+        "type": "ui-audio",
+        "z": "289c4fb42bfdacf9",
+        "group": "",
+        "ui": "c2e1aa56f50f03bd",
+        "name": "TTS",
+        "order": "",
+        "width": "",
+        "height": "",
+        "mode": "tts",
+        "voice": "urn:moz-tts:osx:com.apple.voice.compact.ja-JP.Kyoko",
+        "src": "",
+        "autoplay": "off",
+        "loop": "off",
+        "muted": "off",
+        "className": "",
+        "x": 470,
+        "y": 1540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e534c25ce7de35f9",
+        "type": "comment",
+        "z": "289c4fb42bfdacf9",
+        "name": "パターン3: 多言語音声案内",
+        "info": "",
+        "x": 160,
+        "y": 1600,
+        "wires": []
+    },
+    {
+        "id": "8101307a1fecb87c",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "日本語",
+        "props": [
+            {
+                "p": "payload",
+                "v": "{\"text\":\"ようこそ、ダッシュボードへ\",\"lang\":\"ja-JP\"}",
+                "vt": "json"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 120,
+        "y": 1640,
+        "wires": [
+            [
+                "176c70581fe252da"
+            ]
+        ]
+    },
+    {
+        "id": "e7fbfe3e98ddb96b",
+        "type": "inject",
+        "z": "289c4fb42bfdacf9",
+        "name": "英語",
+        "props": [
+            {
+                "p": "payload",
+                "v": "{\"text\":\"Welcome to the dashboard\",\"lang\":\"en-US\"}",
+                "vt": "json"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 110,
+        "y": 1680,
+        "wires": [
+            [
+                "176c70581fe252da"
+            ]
+        ]
+    },
+    {
+        "id": "176c70581fe252da",
+        "type": "ui-audio",
+        "z": "289c4fb42bfdacf9",
+        "group": "",
+        "ui": "c2e1aa56f50f03bd",
+        "name": "多言語TTS",
+        "order": "",
+        "width": "",
+        "height": "",
+        "mode": "tts",
+        "voice": "",
+        "src": "",
+        "autoplay": "off",
+        "loop": "off",
+        "muted": "off",
+        "className": "",
+        "x": 290,
+        "y": 1660,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showPageTitle": true,
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "sample_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#b92d5d",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px",
+            "density": "default"
+        }
+    },
+    {
+        "id": "sample_ui_page",
+        "type": "ui-page",
+        "name": "表示系サンプル",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/display-widgets",
+        "icon": "mdi-monitor",
+        "layout": "grid",
+        "theme": "sample_ui_theme",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "sample_ui_group_text",
+        "type": "ui-group",
+        "name": "📝 テキスト表示",
+        "page": "sample_ui_page",
+        "width": "6",
+        "height": "-1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "sample_ui_group_markdown",
+        "type": "ui-group",
+        "name": "📰 Markdown表示",
+        "page": "sample_ui_page",
+        "width": "6",
+        "height": "-1",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "sample_ui_group_audio",
+        "type": "ui-group",
+        "name": "🔊 オーディオ（⚠️音が鳴ります）",
+        "page": "sample_ui_page",
+        "width": "6",
+        "height": "-1",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default"
+    },
+    {
+        "id": "b39caf71bb018d4b",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.29.0"
+        }
+    }
+]</div>
+        </details>
+        
+        <h2 id="section3">📝 3. text（テキスト表示）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-display">表示</span>
+                text ウィジェット
+            </h3>
+            <p>編集不可のテキストフィールドを表示します。<code>msg.payload</code>を受け取るたびに表示内容が更新されます。</p>
+        </div>
+        
+        <div class="tip">
+            <p><strong>📌 サンプルフロー参照:</strong> 2章の応用フローの「📝 ui-text サンプル」セクションに、以下のパターン1〜4の実例が含まれています。</p>
+        </div>
+        
+        <h3>⚙️ 基本設定</h3>
+
+        <p>このウィジェットのエディターは日本語化されています。日本語化済みの項目はその表示をそのまま見出しにし、日本語訳が用意されていない項目だけ「<strong>英語ラベル</strong>（日本語訳）」の形式で示します。下表はエディターの設定パネルの並びに沿っています。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>動的変更</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディタ上のノード表示名</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>グループ</strong></td>
+                <td>ウィジェットを配置するグループ（必須）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>ウィジェットの幅×高さ（グループ幅が上限）。ボタンでサイズ指定ダイアログが開く</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>ラベル</strong></td>
+                <td>値の横などに表示する見出し文字列（HTML可）</td>
+                <td>✅ msg.ui_update.label</td>
+            </tr>
+            <tr>
+                <td><strong>Value</strong>（値）</td>
+                <td>表示する値。左の型セレクタ（typedInput）で取得元を選ぶ（msg / flow / global / 文字列 / JSONata 等）。既定は <code>msg.payload</code></td>
+                <td>✅</td>
+            </tr>
+            <tr>
+                <td><strong>クラス</strong></td>
+                <td>任意のCSSクラス名（プレースホルダは「任意のCSSクラス名」）</td>
+                <td>✅ msg.class</td>
+            </tr>
+            <tr>
+                <td><strong>Wrap Text</strong>（テキストの折り返し）</td>
+                <td>長いテキストを折り返して表示するか</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>配置</strong></td>
+                <td>ラベルと値のレイアウト（5種から選択）。既定は row-spread</td>
+                <td>✅ msg.ui_update.layout</td>
+            </tr>
+            <tr>
+                <td><strong>様式</strong></td>
+                <td>カスタムスタイルの有効化。チェックボックス「様式を適用」をオンにすると以下3項目が現れる</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>文字の種類</strong></td>
+                <td>フォント（様式の適用時）</td>
+                <td>✅ msg.ui_update.font</td>
+            </tr>
+            <tr>
+                <td><strong>文字サイズ</strong></td>
+                <td>フォントサイズ（様式の適用時）</td>
+                <td>✅ msg.ui_update.fontSize</td>
+            </tr>
+            <tr>
+                <td><strong>文字の色</strong></td>
+                <td>文字色（様式の適用時）</td>
+                <td>✅ msg.ui_update.color</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <p><strong>📌 補足:</strong> 内部プロパティ <code>format</code>（既定 <code>{{msg.payload}}</code>）は設定パネルに表示されない項目で、表示文字列のテンプレートとして使われます。エディターの設定欄には現れないため上表には載せていませんが、フローのJSONには含まれます。</p>
+        </div>
+        
+        <h3>📐 Layout（配置）オプション</h3>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4>row-left</h4>
+                <p>ラベルと値を左寄せで横並び</p>
+                <div class="code-block">[Label] [Value        ]</div>
+            </div>
+            <div class="feature-card">
+                <h4>row-center</h4>
+                <p>ラベルと値を中央寄せで横並び</p>
+                <div class="code-block">    [Label] [Value]    </div>
+            </div>
+            <div class="feature-card">
+                <h4>row-right</h4>
+                <p>ラベルと値を右寄せで横並び</p>
+                <div class="code-block">[        Label] [Value]</div>
+            </div>
+            <div class="feature-card">
+                <h4>row-spread</h4>
+                <p>ラベルを左、値を右に配置</p>
+                <div class="code-block">[Label]         [Value]</div>
+            </div>
+            <div class="feature-card">
+                <h4>col-center</h4>
+                <p>ラベルと値を縦に中央配置</p>
+                <div class="code-block">    [Label]
+    [Value]</div>
+            </div>
+        </div>
+        
+        <h3>🎨 使用パターン</h3>
+        
+        <h4>パターン1: シンプルなテキスト表示</h4>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-text">text</span>
+        </div>
+        
+        <p><strong>用途:</strong> センサー値やステータスの表示</p>
+        
+        <div class="code-block">msg.payload = "現在の温度: 25.5℃"</div>
+        
+        <h4>パターン2: HTML装飾付きテキスト</h4>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-text">text</span>
+        </div>
+        
+        <p><strong>用途:</strong> リンクや強調表示を含むテキスト</p>
+        
+        <div class="code-block">// TemplateノードでHTML生成
+&lt;a href="https://flowfuse.com" target="_blank"&gt;FlowFuse&lt;/a&gt;へようこそ！
+&lt;br&gt;
+&lt;strong&gt;重要:&lt;/strong&gt; &lt;span style="color:red"&gt;警告メッセージ&lt;/span&gt;</div>
+        
+        <h4>パターン3: JSONata式で値をフォーマット</h4>
+        <p><strong>用途:</strong> 表示前の値の計算と整形</p>
+        
+        <p>ui-textのValue設定で「JSONata」を選択すると、値を動的にフォーマットできます。</p>
+        
+        <div class="code-block">// 小数点1桁に丸める
+$round(payload, 1)
+
+// 単位を付ける
+payload & " ℃"
+
+// 条件分岐
+payload > 30 ? "高温注意" : "正常"</div>
+        
+        <h4>パターン4: プレフィックス/サフィックスの追加</h4>
+        <p><strong>用途:</strong> 値の前後への単位や見出しの付加</p>
+        
+        <div class="warning">
+            <p><strong>⚠️ Dashboard 1.0との違い:</strong></p>
+            <p>Dashboard 1.0の<code>valueFormat</code>オプションはセキュリティ上の理由から廃止されました。代わりにNode-REDの<strong>Templateノード</strong>を使用します。</p>
+        </div>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(温度値)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(単位追加)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-text">text</span>
+        </div>
+        
+        <div class="code-block">// Templateノードの内容
+{{payload}} ℃</div>
+        
+        <h3>🔄 動的プロパティ</h3>
+        
+        <p>msg.ui_updateオブジェクトを使用して、実行時にプロパティを変更できます。</p>
+        
+        <div class="dynamic-prop">
+msg.ui_update = {
+    label: "新しいラベル",
+    layout: "row-spread",
+    font: "monospace",
+    fontSize: "24px",
+    color: "#ff0000"
+};
+msg.class = "my-custom-class";
+        </div>
+        
+        <h2 id="section4">📰 4. markdown（Markdownビューア）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-display">表示</span>
+                <span class="widget-badge badge-html">リッチテキスト</span>
+                markdown ウィジェット
+            </h3>
+            <p>Markdown記法で書式付きテキストを表示します。Mermaidチャートにも対応しています。</p>
+        </div>
+        
+        <div class="tip">
+            <p><strong>📌 サンプルフロー参照:</strong> 2章の応用フローの「📰 ui-markdown サンプル」セクションに、以下のパターン1〜3の実例が含まれています。</p>
+        </div>
+        
+        <h3>⚙️ 基本設定</h3>
+
+        <p>このウィジェットのエディターは英語表示で日本語ロケールがありません。そのため見出しは「<strong>英語ラベル</strong>（日本語訳）」の形式で示します（先頭の「名前」は Node-RED 共通項目のため日本語表示）。Width / Height / Order はサブフロー内に置いたときだけ個別欄として現れ、通常は Size ボタンから設定します。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>動的変更</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディタ上のノード表示名</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>ウィジェットを配置するグループ（必須）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>ウィジェットの幅×高さ（グループ幅が上限）。ボタンでサイズ指定ダイアログが開く</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Content</strong>（内容）</td>
+                <td>表示する Markdown 本文。mustache構文（<code>{{msg.payload}}</code> 等）で msg 値を埋め込める</td>
+                <td>✅（mustache構文）</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（CSSクラス）</td>
+                <td>任意のCSSクラス名（プレースホルダは「Optional CSS class name(s)」）</td>
+                <td>✅ msg.class</td>
+            </tr>
+        </table>
+
+        <h3>📝 Markdown記法サポート</h3>
+        
+        <div class="code-block"># 見出し1
+## 見出し2
+### 見出し3
+
+**太字** と *斜体*
+
+`インラインコード` とコードブロック:
+```js
+function hello() {
+    console.log('Hello World');
+}
+```
+
+- リスト項目1
+- リスト項目2
+
+[リンク](https://flowfuse.com)
+
+> 引用文
+
+| ヘッダー1 | ヘッダー2 |
+|----------|----------|
+| セル1    | セル2    |</div>
+        
+        <h3>🔗 mustache構文でmsg値を埋め込み</h3>
+        
+        <p>二重中括弧 <code>{{ }}</code> を使用してmsgの値を埋め込めます。</p>
+        
+        <div class="code-block">## センサーデータ
+
+現在の温度: **{{ msg?.payload?.temperature || '取得中...' }}** ℃
+
+更新時刻: {{ msg?.payload?.timestamp || 'N/A' }}</div>
+        
+        <div class="tip">
+            <p><strong>💡 プレースホルダーの設定:</strong></p>
+            <p><code>{{ msg?.payload || 'プレースホルダー' }}</code> の形式で、メッセージ受信前のデフォルト値を設定できます。</p>
+        </div>
+        
+        <h3>📊 Mermaidチャート対応</h3>
+        
+        <p>Markdownのコードブロック内で<code>mermaid</code>タイプを指定すると、Mermaidチャートを描画できます。</p>
+        
+        <div class="code-block"># システム構成図
+
+```mermaid
+graph TD;
+    A[センサー] --> B[Node-RED];
+    B --> C[Dashboard];
+    B --> D[データベース];
+    C --> E[ユーザー];
+```</div>
+        
+        <h4>動的なMermaidチャート</h4>
+        
+        <div class="code-block"># 売上比率
+
+```mermaid
+pie title 売上構成
+    "製品A" : {{ msg?.payload?.productA || 30 }}
+    "製品B" : {{ msg?.payload?.productB || 25 }}
+    "製品C" : {{ msg?.payload?.productC || 45 }}
+```</div>
+        
+        <h3>🎨 使用パターン</h3>
+        
+        <h4>パターン1: ドキュメント表示</h4>
+        
+        <div class="node-example">
+            <span class="node node-ui-markdown">markdown<br><small>(静的コンテンツ)</small></span>
+        </div>
+        
+        <p><strong>用途:</strong> ヘルプページ、操作説明、利用規約など</p>
+        
+        <h4>パターン2: 動的レポート生成</h4>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">Function<br><small>(データ整形)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-markdown">markdown</span>
+        </div>
+        
+        <p><strong>用途:</strong> センサーデータのレポート、システム状態表示</p>
+        
+        <h4>パターン3: フローチャート/図の表示</h4>
+        
+        <div class="node-example">
+            <span class="node node-ui-markdown">markdown<br><small>(Mermaid)</small></span>
+        </div>
+        
+        <p><strong>用途:</strong> システム構成図、ステートマシン、シーケンス図</p>
+        
+        <h2 id="section5">🔔 5. notification（通知）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-display">表示</span>
+                <span class="widget-badge badge-dynamic">一時的</span>
+                notification ウィジェット
+            </h3>
+            <p>Dashboard 1.0では「Toast」と呼ばれていた機能です。画面上に一時的なポップアップ通知を表示します。</p>
+        </div>
+        
+        <div class="tip">
+            <p><strong>📌 サンプルフロー参照:</strong> 2章の応用フローの「🔔 ui-notification サンプル」セクションに、以下のパターン1〜4の実例が含まれています。</p>
+        </div>
+        
+        <h3>⚙️ 基本設定</h3>
+        
+        <p>このウィジェットのエディターは英語表示で日本語ロケールがありません。そのため見出しは「<strong>英語ラベル</strong>（日本語訳）」の形式で示します（先頭の「名前」は Node-RED 共通項目のため日本語表示）。通知はオーバーレイ表示でグループには属さないため、Group / Size 欄はありません。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>動的変更</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディタ上のノード表示名</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>UI</strong>（表示先UI）</td>
+                <td>通知を表示するダッシュボード（ui-base）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Position</strong>（表示位置）</td>
+                <td>画面上の表示位置（7択）</td>
+                <td>✅ msg.ui_update.position</td>
+            </tr>
+            <tr>
+                <td><strong>Default</strong>（既定色を使う）</td>
+                <td>Color の既定色を使うか。チェックを外すと Color 欄で色を指定できる（内部プロパティ名は colorDefault）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Color</strong>（色）</td>
+                <td>通知の色（Default を外したとき有効）</td>
+                <td>✅ msg.ui_update.color</td>
+            </tr>
+            <tr>
+                <td><strong>Timeout (S)</strong>（表示時間・秒）</td>
+                <td>自動で閉じるまでの秒数。<code>0</code> で無期限（内部プロパティ名は displayTime）</td>
+                <td>✅ msg.ui_update.displayTime</td>
+            </tr>
+            <tr>
+                <td><strong>Show timeout countdown bar on notification</strong>（カウントダウンバーを表示）</td>
+                <td>残り時間のプログレスバーを表示する</td>
+                <td>✅ msg.ui_update.showCountdown</td>
+            </tr>
+            <tr>
+                <td><strong>Allow Manual Dismissal</strong>（手動で閉じるのを許可）</td>
+                <td>閉じるボタンを表示する</td>
+                <td>✅ msg.ui_update.allowDismiss</td>
+            </tr>
+            <tr>
+                <td><strong>Button Label</strong>（ボタンラベル・閉じる）</td>
+                <td>閉じるボタンの文言。Allow Manual Dismissal の直下に現れる（内部プロパティ名は dismissText）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Allow Manual Confirmation</strong>（手動確認を許可）</td>
+                <td>確認ボタンを表示する。有効にすると出力ポートが増え、確認時にメッセージが流れる</td>
+                <td>✅ msg.ui_update.allowConfirm</td>
+            </tr>
+            <tr>
+                <td><strong>Button Label</strong>（ボタンラベル・確認）</td>
+                <td>確認ボタンの文言。Allow Manual Confirmation の直下に現れる（内部プロパティ名は confirmText）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Accept raw HTML/JavaScript input in msg.payload to format popup.</strong>（生HTML/JS入力を許可）</td>
+                <td>msg.payload の HTML/JavaScript をそのまま解釈する。信頼できる入力のみで使う（内部プロパティ名は raw）</td>
+                <td>✅ msg.ui_update.raw</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（CSSクラス）</td>
+                <td>任意のCSSクラス名（プレースホルダは「Optional CSS class name(s)」）</td>
+                <td>✅ msg.class</td>
+            </tr>
+        </table>
+        
+        <h3>📍 Position（表示位置）オプション</h3>
+        
+        <p>選択肢は7つで、保存される値（msg.ui_update.position で指定する文字列）は次のとおりです。中段は中央の1つだけで、center-left / center-right はありません。</p>
+
+        <div class="position-grid">
+            <div class="position-cell">Top Left<br><code>top left</code></div>
+            <div class="position-cell">Top Center<br><code>top center</code></div>
+            <div class="position-cell">Top Right<br><code>top right</code></div>
+            <div class="position-cell"></div>
+            <div class="position-cell">Center<br><code>center center</code></div>
+            <div class="position-cell"></div>
+            <div class="position-cell">Bottom Left<br><code>bottom left</code></div>
+            <div class="position-cell">Bottom Center<br><code>bottom center</code></div>
+            <div class="position-cell">Bottom Right<br><code>bottom right</code></div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>💡 無期限表示:</strong></p>
+            <p>Timeoutを<code>0</code>に設定すると通知は自動で閉じません。この場合、<code>allowDismiss</code>または<code>allowConfirm</code>を有効にしないとユーザーが閉じられません。</p>
+        </div>
+        
+        <h3>🎨 使用パターン</h3>
+        
+        <h4>パターン1: シンプルな通知</h4>
+        <p><strong>用途:</strong> 処理の完了などのポップアップ通知</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-notification">notification</span>
+        </div>
+        
+        <div class="code-block">msg.payload = "処理が完了しました";</div>
+        
+        <h4>パターン2: HTMLを含むリッチ通知</h4>
+        <p><strong>用途:</strong> 強調や改行を使った読みやすい通知</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">Function</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-notification">notification</span>
+        </div>
+        
+        <div class="code-block">msg.payload = `
+&lt;h3&gt;⚠️ 警告&lt;/h3&gt;
+&lt;p&gt;センサー値が閾値を超えました&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;現在値:&lt;/strong&gt; 85℃&lt;/p&gt;
+`;
+return msg;</div>
+        
+        <h4>パターン3: 確認ダイアログと結果の処理分岐</h4>
+        <p><strong>用途:</strong> 確認ダイアログの表示と、押されたボタンによる処理の分岐</p>
+        
+        <p>確認ダイアログ（Confirm/Dismiss付き通知）を表示し、ユーザーの選択に応じて<strong>下流の処理を分岐</strong>させることができます。ui-notificationノードの出力を使用すると、ボタンがクリックされたときにメッセージが送信されます。</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-notification">notification</span>
+            <span class="arrow">→</span>
+            <span class="node node-switch outputs-2">Switch</span>
+            <span class="branch">
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-debug">実行処理</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-debug">キャンセル処理</span></span>
+            </span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>📌 動作の流れ:</strong></p>
+            <ol>
+                <li>Injectノードで確認ダイアログを表示</li>
+                <li>ユーザーが「実行」または「キャンセル」をクリック</li>
+                <li>ui-notificationは<strong>クリックされたボタンのテキスト</strong>をmsg.payloadとして出力</li>
+                <li>Switchノードで「実行」「キャンセル」を判定して処理を分岐</li>
+            </ol>
+        </div>
+        
+        <div class="warning">
+            <p><strong>⚠️ この確認ダイアログは接続中の全員に表示される:</strong></p>
+            <p>既定の構成では、通知の宛先は <code>msg._client.socketId</code> の有無で決まります。Inject ノードが作るメッセージにはこれが無いため、<strong>ダッシュボードを開いているすべての画面</strong>に同じ確認ダイアログが出ます。各自が「実行」を押せるので、押された回数だけ下流の処理が動きます。</p>
+            <p>取り消せない操作の確認に使うなら、ダイアログを出すきっかけをダッシュボードのボタン（ui-button など）にします。ウィジェットの出力には <code>msg._client</code> が付くため（ui-base の「Include Client Data」が既定で有効）、そのメッセージをそのまま通知へ渡せば、押した本人の画面にだけダイアログが出ます。ここでいう「そのまま」は <code>msg._client</code> を保ったまま、という意味です。途中の Function ノードで <code>msg = { payload: ... }</code> のように新しいオブジェクトを作って返すと <code>_client</code> が消え、全員配信に戻ります。詳しくは<a href="nodered-dashboard2-widgets-advanced-part2-control-spacer.html">control / spacer ガイド</a>の「特定クライアントへの送信」を参照してください。</p>
+        </div>
+
+        <div class="code-block">// Injectノードの設定
+msg.payload = "この操作を実行しますか？";
+msg.ui_update = {
+    allowConfirm: true,
+    confirmText: "実行",      // ← 確認時にこの文字列が出力される
+    allowDismiss: true,
+    dismissText: "キャンセル", // ← 却下時にこの文字列が出力される
+    displayTime: 0,           // 手動で閉じるまで表示
+    position: "center center",
+    color: "#2196f3"
+};
+return msg;</div>
+        
+        <div class="code-block">// Switchノードの設定
+プロパティ: msg.payload
+条件1: == "実行"      → 出力1（実行処理へ）
+条件2: == "キャンセル" → 出力2（キャンセル処理へ）</div>
+        
+        <h4>パターン4: 全クライアントへの一斉通知</h4>
+        <p><strong>用途:</strong> 画面を開いている全員への同じ通知の配信</p>
+        
+        <div class="warning">
+            <p><strong>⚠️ 宛先は msg._client の有無で決まる（既定の構成の場合）:</strong></p>
+            <ul>
+                <li><code>msg._client.socketId</code> が<strong>ある</strong>: その1クライアントにだけ表示される</li>
+                <li><strong>ない</strong>: 接続中のすべてのクライアントに表示される</li>
+            </ul>
+            <p>ダッシュボードのウィジェットから流れてきたメッセージには <code>msg._client</code> が付いています（ui-base の「Include Client Data」が既定で有効）。そのまま通知へ渡すと操作した本人にしか出ないため、全員に配るには Change ノードで <code>msg._client</code> を削除します。</p>
+            <p>一方、Inject ノードが作るメッセージには最初から <code>msg._client</code> がないので、削除しなくても全員に配信されます。下の構成にある Change ノードは、Inject を起点にしている限り何もしていません。起点をウィジェットの操作に差し替えたときに効きます。</p>
+        </div>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">Change<br><small>(delete _client)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-notification">notification</span>
+        </div>
+        
+        <h3>🔄 動的プロパティ</h3>
+        
+        <div class="dynamic-prop">
+msg.ui_update = {
+    position: "top right",
+    color: "#ff5722",
+    displayTime: 10,
+    showCountdown: true,
+    allowDismiss: true,
+    dismissText: "閉じる",
+    allowConfirm: false,
+    raw: true
+};
+msg.show = true;  // 表示/非表示の制御
+        </div>
+        
+        <h2 id="section6">🔊 6. audio（オーディオ）</h2>
+        
+        <div class="widget-card">
+            <h3>
+                <span class="widget-badge badge-display">表示</span>
+                audio ウィジェット
+            </h3>
+            <p>ダッシュボードにオーディオ機能を追加します。音声ファイルの再生とText-to-Speech（TTS）の2つのモードがあります。</p>
+        </div>
+        
+        <div class="tip">
+            <p><strong>📌 サンプルフロー参照:</strong> 2章の応用フローの「🔊 ui-audio サンプル」セクションに、以下のパターン1〜3の実例が含まれています。</p>
+        </div>
+        
+        <h3>🎚️ モード選択</h3>
+        
+        <div class="feature-grid">
+            <div class="mode-section">
+                <h4>🎵 Audio Player モード</h4>
+                <p>URLから音声ファイルを再生するプレイヤーをダッシュボードに表示します。</p>
+                <ul>
+                    <li>Group設定が必要（画面に表示）</li>
+                    <li>再生コントロール付き</li>
+                    <li>自動再生、ループ、ミュート対応</li>
+                </ul>
+            </div>
+            <div class="mode-section">
+                <h4>🗣️ Text-to-Speech モード</h4>
+                <p>ブラウザ内蔵のTTS機能でテキストを音声で読み上げます。</p>
+                <ul>
+                    <li>UI設定が必要（画面には非表示）</li>
+                    <li>音声・速度・ピッチ指定可能</li>
+                    <li>⚠️ ユーザージェスチャー後のみ動作</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h3>⚙️ 基本設定</h3>
+
+        <p>このウィジェットのエディターは英語表示で日本語ロケールがありません。そのため見出しは「<strong>英語ラベル</strong>（日本語訳）」の形式で示します（先頭の「名前」は Node-RED 共通項目のため日本語表示）。表示される欄は Mode で切り替わり、Audio Player では Group / Size / Source など、Text-to-Speech では UI / Voice が現れます。Order はサブフロー内のときだけ個別欄になります。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>動的変更</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディタ上のノード表示名</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Mode</strong>（モード）</td>
+                <td>動作モード。Audio Player（音声ファイル再生）/ Text-to-Speech（読み上げ）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>ウィジェットを配置するグループ（Audio Player モード）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>UI</strong>（表示先UI）</td>
+                <td>所属するダッシュボード（Text-to-Speech モード。画面には表示されない）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>プレイヤーの幅×高さ（Audio Player モード）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Source</strong>（音源）</td>
+                <td>音声ファイルのURL（Audio Player モード）</td>
+                <td>✅ msg.ui_update.source</td>
+            </tr>
+            <tr>
+                <td><strong>Autoplay</strong>（自動再生）</td>
+                <td>読み込み後に自動再生するか。ユーザー操作の後でのみ有効</td>
+                <td>✅ msg.ui_update.autoplay</td>
+            </tr>
+            <tr>
+                <td><strong>Loop</strong>（ループ）</td>
+                <td>繰り返し再生するか</td>
+                <td>✅ msg.ui_update.loop</td>
+            </tr>
+            <tr>
+                <td><strong>Muted</strong>（ミュート）</td>
+                <td>消音で再生するか</td>
+                <td>✅ msg.ui_update.muted</td>
+            </tr>
+            <tr>
+                <td><strong>Voice</strong>（音声）</td>
+                <td>読み上げ音声（Text-to-Speech モード。既定はブラウザ標準の音声）</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Class</strong>（CSSクラス）</td>
+                <td>任意のCSSクラス名（プレースホルダは「Optional CSS class name(s)」）</td>
+                <td>✅ msg.class</td>
+            </tr>
+        </table>
+
+        <h3>🎮 再生制御</h3>
+        
+        <p><code>msg.playback</code>を使用して再生を制御できます。</p>
+        
+        <div class="code-block">// 再生開始/再開
+msg.playback = "play";
+
+// 一時停止
+msg.playback = "pause";
+
+// 停止（最初に戻る）
+msg.playback = "stop";
+
+// resume は play のエイリアス
+msg.playback = "resume";</div>
+        
+        <h3>🗣️ Text-to-Speech の使い方</h3>
+        
+        <h4>シンプルな読み上げ</h4>
+        
+        <div class="code-block">msg.payload = "こんにちは、Node-REDダッシュボードへようこそ";</div>
+        
+        <h4>詳細設定付き読み上げ</h4>
+        
+        <div class="code-block">msg.payload = {
+    text: "Hello World",
+    voice: "Google US English",  // 音声名またはインデックス
+    rate: 1.1,    // 速度（0.1〜10）
+    pitch: 0.9,   // ピッチ（0〜2）
+    volume: 88    // 音量（0〜100）
+};</div>
+        
+        <div class="tip">
+            <p><strong>💡 利用可能な音声の確認:</strong></p>
+            <p>ブラウザのコンソールで <code>speechSynthesis.getVoices()</code> を実行すると、利用可能な音声のリストを確認できます。</p>
+        </div>
+        
+        <div class="warning">
+            <p><strong>⚠️ ブラウザのセキュリティ制限:</strong></p>
+            <p>TTSはブラウザのセキュリティ制限により、<strong>ユーザーが最初にダッシュボードをクリックした後</strong>でないと動作しません。これは自動音声再生を防ぐためのブラウザ仕様です。</p>
+        </div>
+        
+        <h3>🎨 使用パターン</h3>
+        
+        <h4>パターン1: BGM再生（Audio Playerモード）</h4>
+        <p><strong>用途:</strong> ユーザーが再生・停止を操作できるプレイヤーの設置</p>
+        
+        <p>Audio Playerモードでは、ダッシュボード上に<strong>標準のオーディオプレイヤーUI</strong>が表示され、ユーザーが再生/一時停止/シーク/音量を操作できます。</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(起動時リセット)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-audio">audio<br><small>(Audio Player)</small></span>
+        </div>
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(URL設定)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-audio">audio<br><small>(Audio Player)</small></span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>💡 ポイント:</strong></p>
+            <ul>
+                <li>Injectノードは<strong>音声URLを設定</strong>するためのテスト用です</li>
+                <li>再生/停止はダッシュボード上の<strong>プレイヤーUIで操作</strong>します</li>
+                <li>autoplayを有効にすると、URL受信時に自動再生されます</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>⚠️ フロー再起動時の自動再生を防ぐ:</strong></p>
+            <p>Audio Playerはブラウザ側で状態を保持するため、フローの再起動（デプロイ）時に前回の音声が自動再生されることがあります。これを防ぐには、<strong>起動時リセット用のInjectノード</strong>を追加します：</p>
+            <ul>
+                <li><code>once: true</code>（起動後1回だけ実行）</li>
+                <li><code>msg.playback = "stop"</code>（オーディオを停止）</li>
+            </ul>
+        </div>
+        
+        <div class="code-block">// 音声URLを送信（自動再生・ループ有効）
+msg.payload = "https://example.com/bgm.mp3";
+msg.ui_update = {
+    autoplay: "on",
+    loop: "on"
+};</div>
+        
+        <h4>パターン2: アラート音声</h4>
+        <p><strong>用途:</strong> 閾値を超えたときの音による警告</p>
+        
+        <div class="node-example">
+            <span class="node node-function">Function<br><small>(閾値判定)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-audio">audio<br><small>(TTS)</small></span>
+        </div>
+        
+        <div class="code-block">if (msg.payload.temperature > 80) {
+    msg.payload = {
+        text: "警告！温度が80度を超えました",
+        rate: 1.2,
+        volume: 100
+    };
+    return msg;
+}
+return null;</div>
+        
+        <h4>パターン3: 多言語音声案内</h4>
+        <p><strong>用途:</strong> 言語を切り替えた音声案内</p>
+        
+        <div class="code-block">// 日本語
+msg.payload = {
+    text: "ようこそ",
+    lang: "ja-JP"
+};
+
+// 英語
+msg.payload = {
+    text: "Welcome",
+    lang: "en-US"
+};</div>
+        
+        <h2 id="section7">🏋️ 7. 実践演習</h2>
+
+        <div class="tip">
+            <p><strong>📌 複数のフローを読み込むとき:</strong> このサイトの Dashboard 2.0 のフロー（サンプルフローと演習の解答例）は、すべて同じダッシュボード設定ノード（ui-base）を共有しています。2つ目以降のフローを読み込むと、「読み込もうとしているノードのいくつかは、既にワークスペース内に存在しています。」という通知が出ます。<strong>「コピーを読み込み」</strong>を選んでください。共有している設定ノードは既にあるものが使われ、どのフローのページも1つのダッシュボードにまとまります。ページはダッシュボードの左のメニューから選べます。ダッシュボード全体の見た目（ヘッダーやメニューの表示）は、最初に読み込んだフローの ui-base の設定になります。</p>
+            <p><strong>ページが表示されないとき:</strong> ダッシュボードの設定ノード（ui-base）が2つ以上あると、そのうち1つのページしか表示されません。このサイトの以前の版のフローを読み込んでいると、この状態になります。以前の版のフローのタブを削除してから、エディタの <strong>メニュー → 設定ノード</strong> を開き、画面上部の「未使用」を選んで、どのノードからも使われていない ui-group・ui-page・ui-base・ui-theme を削除します。ui-group を消すとそれを使っていた ui-page が、ui-page を消すと ui-base が未使用になるので、未使用のものが無くなるまで繰り返してください。そのあとで、フローを読み込み直します。</p>
+        </div>
+        
+        <p>各表示系ウィジェットの理解を深めるため、ウィジェット別の演習問題を用意しました。初級→中級→上級の順に挑戦してください。</p>
+        
+        <div class="tip">
+            <p><strong>💡 演習の進め方:</strong></p>
+            <ul>
+                <li>まず要求仕様を読んで、自分でフローを考えてみましょう</li>
+                <li>詰まったらヒントを開いて参考にしてください</li>
+                <li>解答例は一例です。同じ結果が得られれば別の方法でもOK！</li>
+                <li>解答フローには完全なダッシュボード構成が含まれているため、インポート後すぐにデプロイして動作確認できます</li>
+            </ul>
+        </div>
+        
+        <!-- ===== text ウィジェット演習 ===== -->
+        <h3>📝 text ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 T-1: シンプルなステータス表示<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>「稼働中」というステータスをダッシュボードに表示するフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 決まった文字列を画面に出し、表示までの流れを確かめる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、ui-textノードを使用</li>
+                <li>ラベル: 「システム状態:」</li>
+                <li>値: 「稼働中」</li>
+                <li>Layout: row-spread（ラベル左、値右）</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: 「稼働中」（文字列）</li>
+                </ul>
+                <p><strong>ui-textノードの設定:</strong></p>
+                <ul>
+                    <li>Group: 選択（必須）</li>
+                    <li>Label: 「システム状態:」</li>
+                    <li>Layout: row-spread</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_1",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "t1_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "t1_ui_page",
+        "type": "ui-page",
+        "name": "演習T-1",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/t1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "t1_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "t1_ui_group",
+        "type": "ui-group",
+        "name": "ステータス",
+        "page": "t1_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "t1_inject",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_1",
+        "name": "稼働中",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "稼働中",
+        "payloadType": "str",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "t1_ui_text"
+            ]
+        ]
+    },
+    {
+        "id": "t1_ui_text",
+        "type": "ui-text",
+        "z": "dashboard2_widgets_display_tab_1",
+        "group": "t1_ui_group",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "ステータス表示",
+        "label": "システム状態:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 330,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 T-2: 現在時刻の表示<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>現在時刻を「HH:MM:SS」形式で表示するフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 更新され続ける値を、決めた書式に整えて画面に出す場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject（1秒間隔で自動送信）、Change、ui-textノードを使用</li>
+                <li>「現在時刻:」というラベル付き</li>
+                <li>Layout: row-spread</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>繰り返し: 指定した時間間隔 → 1秒</li>
+                    <li>msg.payload: タイムスタンプ（timestamp）</li>
+                </ul>
+                <p><strong>Changeノードの設定:</strong> 「値の代入」で <code>msg.payload</code> に「JSONata式」型の次の式を設定します。</p>
+                <div class="code-block">$moment(payload).format("HH:mm:ss")</div>
+                <p><code>$moment</code> は Node-RED が JSONata に追加している日時の関数です。タイムスタンプを受け取り、<code>format</code> の書式で文字列にします。<code>HH</code> は24時間表記の時、<code>mm</code> は分、<code>ss</code> は秒で、時刻は Node-RED を動かしているコンピューターのタイムゾーンで表されます。</p>
+                <p><strong>ui-textノード:</strong> Label「現在時刻:」、Layout「row-spread」を設定</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_2",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "t2_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "t2_ui_page",
+        "type": "ui-page",
+        "name": "演習T-2",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/t2",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "t2_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "t2_ui_group",
+        "type": "ui-group",
+        "name": "時刻表示",
+        "page": "t2_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "t2_inject",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_2",
+        "name": "1秒間隔",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "t2_change"
+            ]
+        ]
+    },
+    {
+        "id": "t2_change",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_2",
+        "name": "時刻フォーマット",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$moment(payload).format(\"HH:mm:ss\")",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 320,
+        "y": 100,
+        "wires": [
+            [
+                "t2_ui_text"
+            ]
+        ]
+    },
+    {
+        "id": "t2_ui_text",
+        "type": "ui-text",
+        "z": "dashboard2_widgets_display_tab_2",
+        "group": "t2_ui_group",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "時刻表示",
+        "label": "現在時刻:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 510,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 T-3: 温度による動的スタイル変更<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>温度値に応じて文字色を変更するフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 値の水準に応じて文字色を変え、注意すべき状態を目立たせる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Change、ui-textノードを使用</li>
+                <li>温度30℃以上: 赤色（#ff0000）</li>
+                <li>温度30℃未満: 緑色（#4caf50）</li>
+                <li>文字サイズは20pxに設定</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>高温テスト用: msg.payload に数値 32 を設定</li>
+                    <li>通常テスト用: msg.payload に数値 25 を設定</li>
+                </ul>
+                <p><strong>Changeノードの設定:</strong> 「値の代入」のルールを2つ、次の順に並べます。</p>
+                <ol>
+                    <li><code>msg.ui_update</code> に「JSONata式」型の <code>{"color": payload &gt;= 30 ? "#ff0000" : "#4caf50", "fontSize": "20px"}</code></li>
+                    <li><code>msg.payload</code> に「JSONata式」型の <code>payload &amp; " ℃"</code></li>
+                </ol>
+                <p>ルールは上から順に実行されます。1つ目で数値の <code>payload</code> を使って色を決め、2つ目で <code>payload</code> を「32 ℃」のような文字列に変えます。順序を逆にすると、色を決める時点で <code>payload</code> が文字列になっていて、比較が正しく働きません。</p>
+                <p><strong>ui-textノード:</strong> Styleチェックボックスを有効化（動的スタイル変更に必須）</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_3",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例4",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "t3_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "t3_ui_page",
+        "type": "ui-page",
+        "name": "演習T-3",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/t3",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "t3_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "t3_ui_group",
+        "type": "ui-group",
+        "name": "温度モニター",
+        "page": "t3_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "t3_inject_hot",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_3",
+        "name": "高温 (32℃)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "32",
+        "payloadType": "num",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "t3_change"
+            ]
+        ]
+    },
+    {
+        "id": "t3_inject_normal",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_3",
+        "name": "通常 (25℃)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "25",
+        "payloadType": "num",
+        "x": 130,
+        "y": 160,
+        "wires": [
+            [
+                "t3_change"
+            ]
+        ]
+    },
+    {
+        "id": "t3_change",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_3",
+        "name": "色設定",
+        "rules": [
+            {
+                "t": "set",
+                "p": "ui_update",
+                "pt": "msg",
+                "to": "{\"color\": payload >= 30 ? \"#ff0000\" : \"#4caf50\", \"fontSize\": \"20px\"}",
+                "tot": "jsonata"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload &amp; \" ℃\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 320,
+        "y": 130,
+        "wires": [
+            [
+                "t3_ui_text"
+            ]
+        ]
+    },
+    {
+        "id": "t3_ui_text",
+        "type": "ui-text",
+        "z": "dashboard2_widgets_display_tab_3",
+        "group": "t3_ui_group",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "温度表示",
+        "label": "温度:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 490,
+        "y": 130,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 T-4: HTMLリンク付きステータス表示<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>システムステータスをHTMLリンク付きで表示するフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 状態の表示に、別ページへの入口を添える場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Template、ui-textノードを使用</li>
+                <li>ステータス名をクリック可能なリンクとして表示</li>
+                <li>ステータス値は色付き（緑=正常、赤=エラー）</li>
+                <li>リンクは新しいタブで開く（target="_blank"）</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload.name: "サーバーA"</li>
+                    <li>msg.payload.status: "正常"（または"エラー"）</li>
+                    <li>msg.payload.url: "https://example.com/serverA"</li>
+                    <li>msg.payload.color: "green"（正常）/ "red"（エラー）</li>
+                </ul>
+                <p><strong>Templateノード:</strong> Node-REDのTemplateは<strong>Mustache</strong>で描画されるため、<code>{{#eq ...}}</code>のような比較構文や三項演算子は使えません。色のような「条件で決まる値」は<strong>Injectや上流のChange/Functionで先に <code>msg.payload.color</code> を用意</strong>し、テンプレートでは差し込むだけにします。</p>
+                <div class="code-block">&lt;a href="{{payload.url}}" target="_blank"&gt;{{payload.name}}&lt;/a&gt;:
+&lt;span style="color: {{payload.color}}; font-weight: bold;"&gt;{{payload.status}}&lt;/span&gt;</div>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_4",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例5",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "t4_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "t4_ui_page",
+        "type": "ui-page",
+        "name": "演習T-4",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/t4",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "t4_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "t4_ui_group",
+        "type": "ui-group",
+        "name": "サーバーステータス",
+        "page": "t4_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "t4_inject_ok",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_4",
+        "name": "正常ステータス",
+        "props": [
+            {
+                "p": "payload.name",
+                "v": "サーバーA",
+                "vt": "str"
+            },
+            {
+                "p": "payload.status",
+                "v": "正常",
+                "vt": "str"
+            },
+            {
+                "p": "payload.url",
+                "v": "https://example.com/serverA",
+                "vt": "str"
+            },
+            {
+                "p": "payload.color",
+                "v": "green",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "t4_template"
+            ]
+        ]
+    },
+    {
+        "id": "t4_inject_err",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_4",
+        "name": "エラーステータス",
+        "props": [
+            {
+                "p": "payload.name",
+                "v": "サーバーB",
+                "vt": "str"
+            },
+            {
+                "p": "payload.status",
+                "v": "エラー",
+                "vt": "str"
+            },
+            {
+                "p": "payload.url",
+                "v": "https://example.com/serverB",
+                "vt": "str"
+            },
+            {
+                "p": "payload.color",
+                "v": "red",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 140,
+        "y": 160,
+        "wires": [
+            [
+                "t4_template"
+            ]
+        ]
+    },
+    {
+        "id": "t4_template",
+        "type": "template",
+        "z": "dashboard2_widgets_display_tab_4",
+        "name": "HTML生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "&lt;a href=\"{{payload.url}}\" target=\"_blank\">{{payload.name}}&lt;/a>: &lt;span style=\"color: {{payload.color}}; font-weight: bold;\">{{payload.status}}&lt;/span>",
+        "output": "str",
+        "x": 340,
+        "y": 130,
+        "wires": [
+            [
+                "t4_ui_text"
+            ]
+        ]
+    },
+    {
+        "id": "t4_ui_text",
+        "type": "ui-text",
+        "z": "dashboard2_widgets_display_tab_4",
+        "group": "t4_ui_group",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "ステータス表示",
+        "label": "",
+        "format": "{{msg.payload}}",
+        "layout": "row-left",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 530,
+        "y": 130,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <!-- ===== markdown ウィジェット演習 ===== -->
+        <h3>📰 markdown ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 M-1: 静的ヘルプページ<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>ダッシュボードの操作説明をMarkdown形式で表示するヘルプページを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 操作説明のような長めの文章を、見出しや箇条書きのまま画面に載せる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ui-markdownノードを使用（入力接続なし）</li>
+                <li>見出し、箇条書き、強調（太字）を含める</li>
+                <li>外部リンクを1つ以上含める</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ui-markdownノードの設定:</strong></p>
+                <ul>
+                    <li>Groupを選択（必須）</li>
+                    <li>Contentに直接Markdownを記述</li>
+                </ul>
+                <p><strong>Markdown記法:</strong></p>
+                <div class="code-block">## 見出し2
+### 見出し3
+
+- 箇条書き項目
+- **太字のテキスト**
+
+[リンクテキスト](https://example.com)</div>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_5",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例6",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "m1_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "m1_ui_page",
+        "type": "ui-page",
+        "name": "演習M-1",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/m1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "m1_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "m1_ui_group",
+        "type": "ui-group",
+        "name": "ヘルプ",
+        "page": "m1_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "m1_markdown",
+        "type": "ui-markdown",
+        "z": "dashboard2_widgets_display_tab_5",
+        "group": "m1_ui_group",
+        "name": "ヘルプページ",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "content": "## 📖 操作ガイド\n\n### 基本操作\n1. **開始ボタン**をクリックして処理を開始\n2. ステータス表示で進捗を確認\n3. **停止ボタン**で終了\n\n### 注意事項\n- 処理中は画面を閉じないでください\n- エラー時は管理者に連絡\n\n---\n*詳細は [公式ドキュメント](https://dashboard.flowfuse.com/) を参照*",
+        "className": "",
+        "x": 150,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 M-2: 動的センサーレポート<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>複数のセンサーデータをMarkdown形式のテーブルで表示してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 複数の測定値を表の形にまとめて報告する場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、ui-markdownノードを使用</li>
+                <li>温度・湿度・気圧をテーブル形式で表示</li>
+                <li>mustache構文で動的に値を埋め込む</li>
+                <li>プレースホルダー（未取得時の表示）を設定</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload.temperature: 25.5 (数値)</li>
+                    <li>msg.payload.humidity: 60 (数値)</li>
+                    <li>msg.payload.pressure: 1013 (数値)</li>
+                </ul>
+                <p><strong>ui-markdownのContent:</strong></p>
+                <div class="code-block">## 📊 環境レポート
+
+| 項目 | 値 |
+|------|----|
+| 温度 | {{ msg?.payload?.temperature || '--' }} ℃ |
+| 湿度 | {{ msg?.payload?.humidity || '--' }} % |</div>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_6",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例7",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "m2_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "m2_ui_page",
+        "type": "ui-page",
+        "name": "演習M-2",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/m2",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "m2_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "m2_ui_group",
+        "type": "ui-group",
+        "name": "センサーデータ",
+        "page": "m2_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "m2_inject",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_6",
+        "name": "センサーデータ",
+        "props": [
+            {
+                "p": "payload.temperature",
+                "v": "25.5",
+                "vt": "num"
+            },
+            {
+                "p": "payload.humidity",
+                "v": "60",
+                "vt": "num"
+            },
+            {
+                "p": "payload.pressure",
+                "v": "1013",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "m2_markdown"
+            ]
+        ]
+    },
+    {
+        "id": "m2_markdown",
+        "type": "ui-markdown",
+        "z": "dashboard2_widgets_display_tab_6",
+        "group": "m2_ui_group",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "センサーレポート",
+        "content": "## 📊 環境モニタリングレポート\n\n| センサー | 値 | 単位 |\n|---------|-----|-----|\n| 🌡️ 温度 | **{{ msg?.payload?.temperature || '--' }}** | ℃ |\n| 💧 湿度 | **{{ msg?.payload?.humidity || '--' }}** | % |\n| 🌀 気圧 | **{{ msg?.payload?.pressure || '--' }}** | hPa |\n\n---\n*データ受信時に自動更新*",
+        "className": "",
+        "x": 360,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 M-3: Mermaidシステム構成図<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>Mermaidを使ってシステム構成図を動的に生成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 構成図を文章から描かせ、内容の変化に合わせて図を差し替える場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Change、ui-markdownノードを使用</li>
+                <li>Mermaidのgraph TD形式でフローチャートを描画</li>
+                <li>ノードの状態（正常/異常）に応じて色を変更</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload.serverStatus: "正常"または"異常"</li>
+                    <li>msg.payload.dbStatus: "正常"または"異常"</li>
+                </ul>
+                <p><strong>Changeノードの設定:</strong> 「値の代入」で <code>msg.payload</code> に「JSONata式」型の次の式を設定します。</p>
+                <div class="code-block">{
+    "serverStyle": payload.serverStatus = "正常" ? "fill:#4caf50,color:#fff" : "fill:#f44336,color:#fff",
+    "dbStyle": payload.dbStatus = "正常" ? "fill:#4caf50,color:#fff" : "fill:#f44336,color:#fff",
+    "serverStatus": payload.serverStatus,
+    "dbStatus": payload.dbStatus
+}</div>
+                <p>JSONata では等しいかどうかを <code>=</code> 1つで比べます。<code>条件 ? 値1 : 値2</code> は、条件が成り立てば値1、成り立たなければ値2になります。</p>
+                <p><strong>ui-markdownのContent:</strong></p>
+                <div class="code-block">## システム状態
+
+```mermaid
+graph TD;
+    A[センサー] --> B[サーバー];
+    B --> C[データベース];
+    style B {{ msg?.payload?.serverStyle || '' }};
+    style C {{ msg?.payload?.dbStyle || '' }};
+```</div>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_7",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例8",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "m3_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "m3_ui_page",
+        "type": "ui-page",
+        "name": "演習M-3",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/m3",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "m3_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "m3_ui_group",
+        "type": "ui-group",
+        "name": "システム構成",
+        "page": "m3_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "m3_inject_ok",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_7",
+        "name": "全正常",
+        "props": [
+            {
+                "p": "payload.serverStatus",
+                "v": "正常",
+                "vt": "str"
+            },
+            {
+                "p": "payload.dbStatus",
+                "v": "正常",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 110,
+        "y": 100,
+        "wires": [
+            [
+                "m3_change"
+            ]
+        ]
+    },
+    {
+        "id": "m3_inject_err",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_7",
+        "name": "DB異常",
+        "props": [
+            {
+                "p": "payload.serverStatus",
+                "v": "正常",
+                "vt": "str"
+            },
+            {
+                "p": "payload.dbStatus",
+                "v": "異常",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 110,
+        "y": 160,
+        "wires": [
+            [
+                "m3_change"
+            ]
+        ]
+    },
+    {
+        "id": "m3_change",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_7",
+        "name": "スタイル生成",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\n    \"serverStyle\": payload.serverStatus = \"正常\" ? \"fill:#4caf50,color:#fff\" : \"fill:#f44336,color:#fff\",\n    \"dbStyle\": payload.dbStatus = \"正常\" ? \"fill:#4caf50,color:#fff\" : \"fill:#f44336,color:#fff\",\n    \"serverStatus\": payload.serverStatus,\n    \"dbStatus\": payload.dbStatus\n}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 300,
+        "y": 130,
+        "wires": [
+            [
+                "m3_markdown"
+            ]
+        ]
+    },
+    {
+        "id": "m3_markdown",
+        "type": "ui-markdown",
+        "z": "dashboard2_widgets_display_tab_7",
+        "group": "m3_ui_group",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "システム構成図",
+        "content": "## 🔧 システム状態\n\n```mermaid\ngraph TD;\n    A[センサー] --> B[サーバー];\n    B --> C[データベース];\n    B --> D[Dashboard];\n    style B {{ msg?.payload?.serverStyle || '' }};\n    style C {{ msg?.payload?.dbStyle || '' }};\n```\n\n| コンポーネント | 状態 |\n|---------------|------|\n| サーバー | {{ msg?.payload?.serverStatus || '不明' }} |\n| データベース | {{ msg?.payload?.dbStatus || '不明' }} |",
+        "x": 490,
+        "y": 130,
+        "wires": [
+            []
+        ]
+    }
+]</div>
+            </details>
+        </div>
+        
+        <!-- ===== notification ウィジェット演習 ===== -->
+        <h3>🔔 notification ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 N-1: シンプルな通知表示<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>ボタンをクリックすると「処理が完了しました」という通知を表示するフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 処理が終わったことを、画面を見ている人へその場で知らせる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、ui-notificationノードを使用</li>
+                <li>通知の表示位置: top right</li>
+                <li>表示時間: 3秒</li>
+                <li>カウントダウンバーを表示</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: 「処理が完了しました」（文字列）</li>
+                </ul>
+                <p><strong>ui-notificationノードの設定:</strong></p>
+                <ul>
+                    <li>UI: 適切なui-baseを選択（必須）</li>
+                    <li>Position: Top Right（top right）</li>
+                    <li>Timeout (S): 3</li>
+                    <li>Show timeout countdown bar on notification: チェック</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_8",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例9",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "n1_inject",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_8",
+        "name": "通知送信",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "処理が完了しました",
+        "payloadType": "str",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "n1_notify"
+            ]
+        ]
+    },
+    {
+        "id": "n1_notify",
+        "type": "ui-notification",
+        "z": "dashboard2_widgets_display_tab_8",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "top right",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "3",
+        "showCountdown": true,
+        "allowDismiss": true,
+        "dismissText": "OK",
+        "allowConfirm": false,
+        "confirmText": "",
+        "raw": false,
+        "name": "完了通知",
+        "x": 330,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 N-2: 確認ダイアログの結果分岐<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>確認ダイアログを表示し、ユーザーの選択（OK/NG）に応じて処理を分岐させるフローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 操作の前に確認を取り、押されたボタンに応じて処理を分ける場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、ui-notification、Switch、Change、Debugノードを使用</li>
+                <li>notificationで「処理を実行しますか？」と確認ダイアログを表示</li>
+                <li>OKボタン押下時: Debugノードに「処理を実行しました」と表示</li>
+                <li>NGボタン（キャンセル）押下時: 何も表示しない（Debugに出力なし）</li>
+            </ul>
+            
+            <div class="tip">
+                <p><strong>📌 ポイント:</strong> 2章の応用フローの「パターン3: 確認ダイアログと結果の処理分岐」を参考にしてください。なお Inject を起点にしたこの構成では、接続中の全員にダイアログが出て、各自が応答できます。取り消せない操作の確認に使う場合の対処は、パターン3の注意書きを参照してください。</p>
+            </div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: 「処理を実行しますか？」（文字列）</li>
+                </ul>
+                <p><strong>ui-notificationの出力:</strong></p>
+                <ul>
+                    <li>確認ボタンがクリックされると、<strong>confirmTextに設定した文字列</strong>（この場合「OK」）がmsg.payloadに出力されます</li>
+                    <li>却下ボタンがクリックされると、<strong>dismissTextに設定した文字列</strong>（この場合「NG」）がmsg.payloadに出力されます</li>
+                </ul>
+                <p><strong>Switchノードの設定:</strong></p>
+                <ul>
+                    <li>プロパティ: msg.payload</li>
+                    <li>条件: == "OK"（確認ボタンが押された場合のみ出力）</li>
+                </ul>
+                <p><strong>Changeノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payloadを「処理を実行しました」に設定</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_9",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例10",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "n2_inject",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_9",
+        "name": "確認要求",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "処理を実行しますか？",
+        "payloadType": "str",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "n2_notification"
+            ]
+        ]
+    },
+    {
+        "id": "n2_notification",
+        "type": "ui-notification",
+        "z": "dashboard2_widgets_display_tab_9",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "center center",
+        "colorDefault": false,
+        "color": "#2196f3",
+        "displayTime": "0",
+        "showCountdown": false,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "NG",
+        "allowConfirm": true,
+        "confirmText": "OK",
+        "raw": false,
+        "className": "",
+        "name": "確認ダイアログ",
+        "x": 350,
+        "y": 100,
+        "wires": [
+            [
+                "n2_switch"
+            ]
+        ]
+    },
+    {
+        "id": "n2_switch",
+        "type": "switch",
+        "z": "dashboard2_widgets_display_tab_9",
+        "name": "OK判定",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "OK",
+                "vt": "str"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 1,
+        "x": 520,
+        "y": 100,
+        "wires": [
+            [
+                "n2_change"
+            ]
+        ]
+    },
+    {
+        "id": "n2_change",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_9",
+        "name": "メッセージ設定",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "処理を実行しました",
+                "tot": "str"
+            }
+        ],
+        "x": 680,
+        "y": 100,
+        "wires": [
+            [
+                "n2_debug"
+            ]
+        ]
+    },
+    {
+        "id": "n2_debug",
+        "type": "debug",
+        "z": "dashboard2_widgets_display_tab_9",
+        "name": "結果表示",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 850,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 N-3: 条件付き通知システム<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>温度値に応じて異なる種類の通知を表示するシステムを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 異常の程度に応じて通知の種類を変え、重要度を伝える場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Switch、ui-notificationノードを使用</li>
+                <li>温度30℃以上: 赤い警告通知（top center）</li>
+                <li>温度20〜30℃: 緑の情報通知（top right）</li>
+                <li>温度20℃未満: 青い注意通知（bottom right）</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Switchノードの設定:</strong></p>
+                <ul>
+                    <li>プロパティ: msg.payload</li>
+                    <li>条件1: >= 30 → 出力1</li>
+                    <li>条件2: >= 20 → 出力2</li>
+                    <li>条件3: その他 → 出力3</li>
+                </ul>
+                <p><strong>出力ごとにChangeノードを置く:</strong></p>
+                <p>3つの出力それぞれにChangeノードをつなぎ、どれも同じ1つのui-notificationへ送ります。各Changeノードには「値の代入」のルールを2つ設定します。</p>
+                <ul>
+                    <li><code>msg.ui_update</code> に「JSON」型で色と表示位置を設定する（例: <code>{"color": "#f44336", "position": "top center"}</code>）</li>
+                    <li><code>msg.payload</code> に「JSONata式」型で表示する文を設定する（例: <code>"⚠️ 高温警告: " &amp; payload &amp; "℃"</code>）</li>
+                </ul>
+                <p>ui-notificationは <code>msg.ui_update</code> の <code>color</code> と <code>position</code> を受け取ると、ノードに設定した色と位置の代わりにその値を使います。</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_10",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例11",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showPageTitle": true,
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "ex3_inject_high",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_10",
+        "name": "高温 (35℃)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "35",
+        "payloadType": "num",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "d2dsp_ex3_switch"
+            ]
+        ]
+    },
+    {
+        "id": "d2dsp_ex3_inject_normal",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_10",
+        "name": "通常 (25℃)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "25",
+        "payloadType": "num",
+        "x": 130,
+        "y": 160,
+        "wires": [
+            [
+                "d2dsp_ex3_switch"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_inject_low",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_10",
+        "name": "低温 (15℃)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "15",
+        "payloadType": "num",
+        "x": 130,
+        "y": 220,
+        "wires": [
+            [
+                "d2dsp_ex3_switch"
+            ]
+        ]
+    },
+    {
+        "id": "d2dsp_ex3_switch",
+        "type": "switch",
+        "z": "dashboard2_widgets_display_tab_10",
+        "name": "温度判定",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "gte",
+                "v": "30",
+                "vt": "num"
+            },
+            {
+                "t": "gte",
+                "v": "20",
+                "vt": "num"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 3,
+        "x": 320,
+        "y": 160,
+        "wires": [
+            [
+                "ex3_change_high"
+            ],
+            [
+                "d2dsp_ex3_change_normal"
+            ],
+            [
+                "ex3_change_low"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_change_high",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_10",
+        "name": "高温警告",
+        "rules": [
+            {
+                "t": "set",
+                "p": "ui_update",
+                "pt": "msg",
+                "to": "{\"color\": \"#f44336\", \"position\": \"top center\"}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "\"⚠️ 高温警告: \" &amp; payload &amp; \"℃\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 490,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_notify"
+            ]
+        ]
+    },
+    {
+        "id": "d2dsp_ex3_change_normal",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_10",
+        "name": "通常通知",
+        "rules": [
+            {
+                "t": "set",
+                "p": "ui_update",
+                "pt": "msg",
+                "to": "{\"color\": \"#4caf50\", \"position\": \"top right\"}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "\"✓ 正常: \" &amp; payload &amp; \"℃\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 490,
+        "y": 160,
+        "wires": [
+            [
+                "ex3_notify"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_change_low",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_10",
+        "name": "低温注意",
+        "rules": [
+            {
+                "t": "set",
+                "p": "ui_update",
+                "pt": "msg",
+                "to": "{\"color\": \"#2196f3\", \"position\": \"bottom right\"}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "\"❄️ 低温注意: \" &amp; payload &amp; \"℃\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 490,
+        "y": 220,
+        "wires": [
+            [
+                "ex3_notify"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_notify",
+        "type": "ui-notification",
+        "z": "dashboard2_widgets_display_tab_10",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "top right",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "3",
+        "showCountdown": true,
+        "allowDismiss": true,
+        "dismissText": "OK",
+        "allowConfirm": false,
+        "confirmText": "",
+        "raw": false,
+        "outputs": 1,
+        "className": "",
+        "name": "通知",
+        "x": 670,
+        "y": 160,
+        "wires": [[]]
+    }
+]</div>
+            </details>
+        </div>
+        
+        <!-- ===== audio ウィジェット演習 ===== -->
+        <h3>🔊 audio ウィジェット演習</h3>
+        
+        <div class="exercise">
+            <h3>演習 A-1: Audio Playerの基本操作<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>ダッシュボード上にオーディオプレイヤーを表示し、BGMを再生できるようにしてください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 音声ファイルの再生を、ユーザーの操作に任せる場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、ui-audio（Audio Playerモード）ノードを使用</li>
+                <li>Injectで音声URLを送信し、自動再生・ループを有効化</li>
+                <li>再生/停止の操作は<strong>ダッシュボード上のプレイヤーUI</strong>で行う</li>
+            </ul>
+            
+            <div class="tip">
+                <p><strong>💡 Audio Playerモードについて:</strong></p>
+                <p>Audio Playerモードでは、ダッシュボードに標準のオーディオプレイヤーUIが表示されます。ユーザーはこのUIで再生/一時停止/シーク/音量調整を操作できます。Injectノードは音声URLを設定するためのテスト用です。</p>
+            </div>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>起動時リセット用Injectノードの設定:</strong></p>
+                <ul>
+                    <li>繰り返し: なし（once: true - 起動後1回だけ実行）</li>
+                    <li>msg.playback: "stop"（文字列）</li>
+                </ul>
+                <p><strong>URL設定用Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: 音声ファイルのURL（例: https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3）</li>
+                    <li>msg.ui_update: {"autoplay":"on", "loop":"on"}</li>
+                </ul>
+                <p><strong>ui-audioノードの設定:</strong></p>
+                <ul>
+                    <li>Mode: Audio Player</li>
+                    <li>Group: 選択（必須 - ダッシュボードにUIを表示するため）</li>
+                    <li>Size: 適切な幅を設定（6など）</li>
+                </ul>
+                <p><strong>❗ ポイント:</strong></p>
+                <ul>
+                    <li>「起動時リセット」はフロー再起動時の自動再生を防ぎます</li>
+                    <li>URL設定Injectをクリック → URLが送信され自動再生開始</li>
+                    <li>一時停止/再開 → ダッシュボードのプレイヤーUIで操作</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_11",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例12",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "a1_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "a1_ui_page",
+        "type": "ui-page",
+        "name": "演習A-1",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/a1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "a1_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "a1_ui_group",
+        "type": "ui-group",
+        "name": "Audio Player",
+        "page": "a1_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "a1_reset",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_11",
+        "name": "起動時リセット",
+        "props": [
+            {
+                "p": "playback",
+                "v": "stop",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.5,
+        "topic": "",
+        "x": 140,
+        "y": 80,
+        "wires": [
+            [
+                "a1_audio"
+            ]
+        ]
+    },
+    {
+        "id": "a1_inject_url",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_11",
+        "name": "URL設定&amp;再生",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "ui_update",
+                "v": "{\"autoplay\":\"on\",\"loop\":\"on\"}",
+                "vt": "json"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+        "payloadType": "str",
+        "x": 150,
+        "y": 120,
+        "wires": [
+            [
+                "a1_audio"
+            ]
+        ]
+    },
+    {
+        "id": "a1_audio",
+        "type": "ui-audio",
+        "z": "dashboard2_widgets_display_tab_11",
+        "group": "a1_ui_group",
+        "name": "BGM Player",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "mode": "src",
+        "voice": "",
+        "src": "",
+        "autoplay": "off",
+        "loop": "off",
+        "muted": "off",
+        "className": "",
+        "x": 360,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    }
+]</div>
+                <p style="margin-top: 10px; color: #666;"><small>※ 再生/一時停止はダッシュボード上のプレイヤーUIで操作します。「起動時リセット」はフロー再起動時の自動再生を防ぎます。</small></p>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 A-2: TTS音声読み上げ<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>テキストを音声で読み上げるTTS（Text-to-Speech）フローを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 画面を見られない状況で、内容を音声で伝える場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、ui-audio（TTSモード）ノードを使用</li>
+                <li>日本語で「こんにちは、ダッシュボードへようこそ」と読み上げ</li>
+                <li>速度と音量を指定</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payloadをJSONオブジェクトとして設定:</li>
+                </ul>
+                <div class="code-block">{
+  "text": "こんにちは、ダッシュボードへようこそ",
+  "rate": 1.0,
+  "volume": 100
+}</div>
+                <p><strong>ui-audioノード:</strong></p>
+                <ul>
+                    <li>Mode: Text-to-Speech</li>
+                    <li>UI: 選択（必須）</li>
+                </ul>
+                <p><strong>❗ 注意:</strong> TTSはユーザーがダッシュボードをクリックした後でないと動作しません</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_12",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例13",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "a2_inject",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_12",
+        "name": "読み上げ",
+        "props": [
+            {
+                "p": "payload",
+                "v": "{\"text\":\"こんにちは、ダッシュボードへようこそ\",\"rate\":1.0,\"volume\":100}",
+                "vt": "json"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "a2_tts"
+            ]
+        ]
+    },
+    {
+        "id": "a2_tts",
+        "type": "ui-audio",
+        "z": "dashboard2_widgets_display_tab_12",
+        "ui": "c2e1aa56f50f03bd",
+        "name": "TTS",
+        "mode": "tts",
+        "voice": "",
+        "src": "",
+        "autoplay": "off",
+        "loop": "off",
+        "muted": "off",
+        "className": "",
+        "x": 310,
+        "y": 100,
+        "wires": [
+            []
+        ]
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習 A-3: 音声アラートシステム<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>異常検知時に音声と視覚の両方でアラートを出すシステムを作成してください。</p>
+            
+            <p><strong>💼 使いどころ:</strong> 異常を音と表示の両方で知らせ、気づき漏れを減らす場面で使います。</p>
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Change、ui-notification、ui-audio（TTS）を使用</li>
+                <li>異常検知時: 通知表示 + 音声読み上げを同時実行</li>
+                <li>音声は日本語で「警告、異常を検知しました」と読み上げ</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>並列処理の実現:</strong></p>
+                <p>Injectノードの出力を2つのChangeノードへつなぎます。1つの出力から複数のノードへ配線すると、同じメッセージが両方へ届きます。一方で通知用、もう一方で音声用の <code>msg.payload</code> を作ります。</p>
+                <p><strong>ui-audio（TTS）の設定:</strong></p>
+                <ul>
+                    <li>Mode: Text-to-Speech</li>
+                    <li>UI: 適切なui-baseを選択</li>
+                </ul>
+                <p><strong>通知用のChangeノード:</strong> 「値の代入」で <code>msg.payload</code> に「文字列」型の <code>&lt;h3&gt;⚠️ 異常検知&lt;/h3&gt;&lt;p&gt;システムに異常が発生しました&lt;/p&gt;</code> を設定します。HTMLとして表示するため、ui-notificationの「Accept raw HTML/JavaScript input in msg.payload to format popup.」をオンにし、色（#f44336）と表示位置（center center）もノード側で設定します。</p>
+                <p><strong>音声用のChangeノード:</strong> 「値の代入」で <code>msg.payload</code> に「JSON」型の次の値を設定します。</p>
+                <div class="code-block">{
+    "text": "警告、異常を検知しました",
+    "rate": 1.0,
+    "volume": 100
+}</div>
+                <p>ui-audio（TTS）は、<code>text</code> を読み上げ、<code>rate</code> を話す速さ、<code>volume</code> を 0〜100 の音量として使います。</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_widgets_display_tab_13",
+        "type": "tab",
+        "label": "dashboard2_widgets_display 例14",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showPageTitle": true,
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "d2dsp_ex4_inject",
+        "type": "inject",
+        "z": "dashboard2_widgets_display_tab_13",
+        "name": "異常検知",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "異常",
+        "payloadType": "str",
+        "x": 120,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_change_notify",
+                "ex4_change_audio"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_change_notify",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_13",
+        "name": "通知内容",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "&lt;h3>⚠️ 異常検知&lt;/h3>&lt;p>システムに異常が発生しました&lt;/p>",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 310,
+        "y": 80,
+        "wires": [
+            [
+                "ex4_notify"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_change_audio",
+        "type": "change",
+        "z": "dashboard2_widgets_display_tab_13",
+        "name": "音声内容",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"text\": \"警告、異常を検知しました\", \"rate\": 1.0, \"volume\": 100}",
+                "tot": "json"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 310,
+        "y": 120,
+        "wires": [
+            [
+                "ex4_audio"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_notify",
+        "type": "ui-notification",
+        "z": "dashboard2_widgets_display_tab_13",
+        "ui": "c2e1aa56f50f03bd",
+        "position": "center center",
+        "colorDefault": false,
+        "color": "#f44336",
+        "displayTime": "0",
+        "showCountdown": false,
+        "allowDismiss": true,
+        "dismissText": "確認",
+        "allowConfirm": false,
+        "confirmText": "",
+        "raw": true,
+        "outputs": 1,
+        "className": "",
+        "name": "警告通知",
+        "x": 510,
+        "y": 80,
+        "wires": [[]]
+    },
+    {
+        "id": "ex4_audio",
+        "type": "ui-audio",
+        "z": "dashboard2_widgets_display_tab_13",
+        "name": "警告音声",
+        "ui": "c2e1aa56f50f03bd",
+        "mode": "tts",
+        "src": "",
+        "autoplay": "off",
+        "loop": "off",
+        "muted": "off",
+        "voice": "",
+        "className": "",
+        "x": 510,
+        "y": 120,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section8">🎓 8. まとめ</h2>
+        
+        <div class="important">
+            <h3>表示系ウィジェットの重要ポイント</h3>
+            <ul>
+                <li>✅ <strong>text</strong>: シンプルなテキスト表示、HTML対応、動的スタイル変更可能</li>
+                <li>✅ <strong>markdown</strong>: リッチテキスト、テーブル、Mermaidチャート対応</li>
+                <li>✅ <strong>notification</strong>: 一時的なポップアップ通知、位置・色・タイムアウト制御</li>
+                <li>✅ <strong>audio</strong>: 音声再生（Audio Player）とTTS（Text-to-Speech）の2モード</li>
+                <li>✅ <strong>動的プロパティ</strong>: msg.ui_updateで実行時にプロパティを変更可能</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <h3>⚠️ よくある間違い</h3>
+            <ul>
+                <li><strong>textのvalueFormat廃止</strong>: Dashboard 1.0のvalueFormatは使えません。Templateノードを使用</li>
+                <li><strong>通知の宛先</strong>: msg._client.socketIdの有無で決まる。ウィジェット由来は既定で単一クライアント、Inject由来は全員（パターン3・4を参照）</li>
+                <li><strong>TTSのユーザージェスチャー</strong>: 自動再生は不可。ユーザーが最初にクリック操作を行う必要あり</li>
+                <li><strong>Markdownの構文</strong>: mustache構文は<code>{{ }}</code>、Mermaidは<code>```mermaid</code>コードブロック</li>
+            </ul>
+        </div>
+        
+        <h2 id="section9">🔧 9. トラブルシューティング</h2>
+        
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>textが更新されない</td>
+                <td>Groupが未選択</td>
+                <td>textノードでGroupを選択</td>
+            </tr>
+            <tr>
+                <td>HTMLが表示されない</td>
+                <td>エスケープされている</td>
+                <td>ui-notificationの場合は「Accept raw HTML/JavaScript input in msg.payload to format popup.」を有効化</td>
+            </tr>
+            <tr>
+                <td>Mermaidが描画されない</td>
+                <td>コードブロックの指定ミス</td>
+                <td><code>```mermaid</code>で始めているか確認</td>
+            </tr>
+            <tr>
+                <td>通知が表示されない</td>
+                <td>UIが未選択</td>
+                <td>ui-notificationでUIを選択</td>
+            </tr>
+            <tr>
+                <td>TTSが動作しない</td>
+                <td>ユーザージェスチャーなし</td>
+                <td>ダッシュボードを一度クリックしてから再試行</td>
+            </tr>
+            <tr>
+                <td>動的スタイルが反映されない</td>
+                <td>Styleが無効</td>
+                <td>ui-textでStyleチェックボックスを有効化</td>
+            </tr>
+            <tr>
+                <td>全クライアントに通知されない</td>
+                <td>ウィジェット由来のメッセージにmsg._clientが残っている</td>
+                <td>Changeノードでmsg._clientを削除（Inject由来では不要）</td>
+            </tr>
+            <tr>
+                <td>フロー再起動時に音が自動再生される</td>
+                <td>Audio Playerがブラウザ側で状態を保持</td>
+                <td>起動時にmsg.playback="stop"を送信するInjectノードを追加（once: true）</td>
+            </tr>
+        </table>
+        
+        <h2 id="section10">💡 10. 実務での活用例</h2>
+        
+        <h3>ケース1: IoTセンサーモニタリング</h3>
+        <div class="code-block">【フロー構成】
+MQTTセンサー → Function(データ整形) → ui-text(リアルタイム値)
+                                    ↘ ui-markdown(統計レポート)
+                                    ↘ Switch → ui-notification(閾値アラート)
+                                            ↘ ui-audio(音声警告)</div>
+        
+        <h3>ケース2: 工場ライン監視</h3>
+        <div class="code-block">【フロー構成】
+PLCデータ → ui-markdown(Mermaidでライン状態図)
+         → ui-text(各工程のステータス) × 複数
+         → 異常検知 → ui-notification + ui-audio(全クライアント通知)</div>
+        
+        <h3>ケース3: スマートホーム</h3>
+        <div class="code-block">【フロー構成】
+各種センサー → ui-markdown(家全体の状態サマリー)
+            → ui-notification(来客通知、異常通知)
+            → ui-audio(音声での状態報告)</div>
+        
+        <h3>ケース4: ヘルプ・ドキュメント表示</h3>
+        <div class="code-block">【フロー構成】
+ui-button(ヘルプ) → ui-notification(クイックヒント)
+ui-markdown(操作マニュアル、利用規約)
+ui-markdown(Mermaidでワークフロー図)</div>
+        
+        <h2 id="section11">📚 11. 追加リソース</h2>
+        
+        <ul>
+            <li><a href="https://dashboard.flowfuse.com/nodes/widgets/ui-text.html" target="_blank">text 公式ドキュメント</a></li>
+            <li><a href="https://dashboard.flowfuse.com/nodes/widgets/ui-markdown.html" target="_blank">markdown 公式ドキュメント</a></li>
+            <li><a href="https://dashboard.flowfuse.com/nodes/widgets/ui-notification.html" target="_blank">notification 公式ドキュメント</a></li>
+            <li><a href="https://dashboard.flowfuse.com/nodes/widgets/ui-audio.html" target="_blank">audio 公式ドキュメント</a></li>
+            <li><a href="https://mermaid.js.org/intro/" target="_blank">Mermaid チャート公式サイト</a></li>
+            <li><a href="https://docs.jsonata.org/" target="_blank">JSONata ドキュメント</a></li>
+            <li><a href="https://flowfuse.com/handbook/development/markdown-how-to/" target="_blank">FlowFuse Markdown ガイド</a></li>
+        </ul>
+        
+        <hr>
+        
+        <p style="text-align: center; color: #999; margin-top: 40px;">
+            <small>このガイドが役に立ちましたら、実際のプロジェクトで練習してみてください！<br>
+            表示系ウィジェットはダッシュボードの情報伝達の基盤となります。</small><br>
+            <small>参照元：FlowFuse Dashboard 2.0 公式ドキュメント</small>
+        </p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var codeBlocks = document.querySelectorAll('.flow-json, .js-code[data-copy="true"]');
+            
+            codeBlocks.forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    
+                    if (block.classList.contains('js-code')) {
+                        code = block.innerText.replace(/コピー(しました!)?$/, '').trim();
+                    }
+                    
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(function(err) {
+                        console.error('コピーに失敗しました:', err);
+                        button.textContent = 'エラー';
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                        }, 2000);
+                    });
+                });
+                
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

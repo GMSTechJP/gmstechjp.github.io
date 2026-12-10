@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED YAML ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .compare-box { display: flex; gap: 20px; flex-wrap: wrap; }
+        .compare-item { flex: 1; min-width: 300px; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+        .compare-item h4 { margin-top: 0; color: #1976d2; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+            .compare-item { flex-basis: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Node-RED YAML ノード完全ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <div class="toc">
+            <h3>📚 目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. 設定詳細</a></li>
+                <li><a href="#section3">3. YAML基本文法</a></li>
+                <li><a href="#section4">4. 実用的な使用パターン</a></li>                <li><a href="#section5">5. 演習問題</a></li>
+                <li><a href="#section6">6. まとめ</a></li>
+                <li><a href="#section7">7. 実務活用例</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">📖 1. 概要</h2>
+        
+        <p><strong>YAML ノード</strong>は、YAML文字列とJavaScriptオブジェクトを相互変換するノードです。YAML（YAML Ain't Markup Language）は人間が読み書きしやすい設定ファイル形式として広く使われています。</p>
+        
+        <p>📝 <strong>レシピカードに例えると</strong>：YAMLは料理のレシピカードのような形式です。材料と手順が見やすく整理されていて、人間にも読みやすく、コンピュータにも処理できます。YAML ノードはこのレシピカード形式とプログラムで扱える形式を相互変換します。</p>
+        
+        <div class="node-example">
+            <span class="node node-file-in">設定ファイル読込</span>
+            <span class="arrow">→</span>
+            <span class="node node-yaml">YAML</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">設定値使用</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>💡 YAMLの特徴:</strong></p>
+            <ul>
+                <li>JSONより人間が読み書きしやすい</li>
+                <li>インデントで構造を表現（括弧不要）</li>
+                <li>コメントが書ける（#で始まる行）</li>
+                <li>Kubernetes、Docker Compose、Ansible等で広く採用</li>
+            </ul>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>yaml ノードは、YAML 形式の文字列とオブジェクトを相互に変換します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin yaml-basic -->
+            <svg class="comic" viewBox="0 0 560 130" role="img" aria-label="yaml ノードは、YAML 形式の文字列が来たらオブジェクトに、オブジェクトが来たら YAML 形式の文字列に変換する" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mymlk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mymlr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mymlg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mymlb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mymlo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="8" y="25" width="101.4" height="73" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><rect x="8" y="25" width="101.4" height="18" rx="5" fill="#90a4ae"/><rect x="8" y="37" width="101.4" height="6" fill="#90a4ae"/><text x="16" y="38" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">入ってくる msg</text><text x="16" y="58" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload:</text><text x="16" y="75" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">"temp: 25</text><text x="16" y="92" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre"> unit: C"</text><path d="M109.4 61.5 C159.7 61.5 159.7 61.5 210.0 61.5" fill="none" stroke="#999" stroke-width="2"/><rect x="215.0" y="41.5" width="100" height="40" rx="6" fill="#DEBD5C" stroke="#999" stroke-width="1.5"/><rect x="215.0" y="41.5" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M223.0 57.5 q2.5 -3.5 5 0 M232.0 57.5 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M225.0 63.5 Q230.0 69.5 235.0 63.5" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="280.0" y="65.7" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">yaml</text><rect x="210.0" y="56.5" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="310.0" y="56.5" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M320.0 61.5 C337.5 61.5 337.5 70.0 355.0 70.0" fill="none" stroke="#999" stroke-width="2"/><rect x="355.0" y="25" width="92.6" height="90" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="355.0" y="25" width="92.6" height="18" rx="5" fill="#7cb342"/><rect x="355.0" y="37" width="92.6" height="6" fill="#7cb342"/><text x="363.0" y="38" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><text x="363.0" y="58" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: {</text><rect x="359.0" y="63" width="84.6" height="16" rx="3" fill="#fff59d"/><text x="363.0" y="75" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">  temp: 25,</text><rect x="359.0" y="80" width="84.6" height="16" rx="3" fill="#fff59d"/><text x="363.0" y="92" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">  unit: "C"</text><text x="363.0" y="109" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">}</text><text x="265" y="110" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">逆向きの変換もできる</text></svg>
+            <!-- comic:end -->
+            <figcaption>YAML の文字列がオブジェクトに変わる</figcaption>
+        </figure>
+
+        <h2 id="section2">⚙️ 2. 設定詳細</h2>
+        
+        <h3>設定項目</h3>
+        <p>YAML ノードの設定はごく少ない。指定したプロパティの値を見て、文字列なら YAML をオブジェクトへ、オブジェクトなら YAML へと、変換の向きを自動で切り替える。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>プロパティ</strong></td><td>変換の対象にする <code>msg</code> のプロパティ。この値が文字列なら YAML からオブジェクトへ、オブジェクトなら YAML へ変換する。</td><td><code>msg.payload</code></td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上の表示名。動作には影響しない。</td><td>（空）</td></tr>
+        </table>
+        
+        <div class="tip">
+            <p><strong>💡 自動変換:</strong></p>
+            <p>入力がYAML文字列の場合 → オブジェクトに変換<br>
+            入力がオブジェクトの場合 → YAML文字列に変換</p>
+        </div>
+        
+        <h2 id="section3">📝 3. YAML基本文法</h2>
+        
+        <h3>基本的な書き方</h3>
+        <div class="compare-box">
+            <div class="compare-item">
+                <h4>YAML形式</h4>
+                <div class="code-block"># コメント
+name: 田中太郎
+age: 30
+active: true
+score: 85.5</div>
+            </div>
+            <div class="compare-item">
+                <h4>対応するJSON</h4>
+                <div class="code-block">{
+  "name": "田中太郎",
+  "age": 30,
+  "active": true,
+  "score": 85.5
+}</div>
+            </div>
+        </div>
+        
+        <h3>ネストした構造</h3>
+        <div class="compare-box">
+            <div class="compare-item">
+                <h4>YAML形式</h4>
+                <div class="code-block">person:
+  name: 山田花子
+  address:
+    city: 東京
+    zip: "100-0001"</div>
+            </div>
+            <div class="compare-item">
+                <h4>対応するJSON</h4>
+                <div class="code-block">{
+  "person": {
+    "name": "山田花子",
+    "address": {
+      "city": "東京",
+      "zip": "100-0001"
+    }
+  }
+}</div>
+            </div>
+        </div>
+        
+        <h3>配列の表現</h3>
+        <div class="compare-box">
+            <div class="compare-item">
+                <h4>YAML形式</h4>
+                <div class="code-block">fruits:
+  - apple
+  - banana
+  - orange
+
+users:
+  - name: 田中
+    role: admin
+  - name: 鈴木
+    role: user</div>
+            </div>
+            <div class="compare-item">
+                <h4>対応するJSON</h4>
+                <div class="code-block">{
+  "fruits": ["apple", "banana", "orange"],
+  "users": [
+    {"name": "田中", "role": "admin"},
+    {"name": "鈴木", "role": "user"}
+  ]
+}</div>
+            </div>
+        </div>
+        
+        <h3>データ型</h3>
+        <table>
+            <tr><th>型</th><th>YAML例</th><th>JavaScript値</th></tr>
+            <tr><td>文字列</td><td><code>name: Hello</code></td><td>"Hello"</td></tr>
+            <tr><td>数値</td><td><code>count: 42</code></td><td>42</td></tr>
+            <tr><td>浮動小数点</td><td><code>pi: 3.14</code></td><td>3.14</td></tr>
+            <tr><td>真偽値</td><td><code>active: true</code></td><td>true</td></tr>
+            <tr><td>null</td><td><code>value: null</code> または <code>value: ~</code></td><td>null</td></tr>
+            <tr><td>日付</td><td><code>date: 2024-01-15</code></td><td>Date オブジェクト</td></tr>
+        </table>
+        
+        <h2 id="section4">🔧 4. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>📥 サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のフローJSON（公式サンプルフロー、または応用フロー）をコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル2つ（「Convert JavaScript object to YAML」「Convert YAML to JavaScript object」）を1つのタブにまとめ、名前の無かった inject ノードと debug ノードに日本語の名前を付けたものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → parser → yaml</strong> からも、元のフローを開けます。</p>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "8d9375172ef3df6f",
+        "type": "tab",
+        "label": "yaml",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "84222b92.d65d18",
+        "type": "inject",
+        "z": "8d9375172ef3df6f",
+        "name": "例1: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 180,
+        "wires": [
+            [
+                "cdd1c154.3a655"
+            ]
+        ]
+    },
+    {
+        "id": "7b014430.dfd94c",
+        "type": "comment",
+        "z": "8d9375172ef3df6f",
+        "name": "Convert JavaScript object to YAML",
+        "info": "YAML node can convert JavaScript object to YAML string.",
+        "x": 240,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "1cd4ad02.9a5423",
+        "type": "debug",
+        "z": "8d9375172ef3df6f",
+        "name": "例1: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 670,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "cdd1c154.3a655",
+        "type": "template",
+        "z": "8d9375172ef3df6f",
+        "name": "JS object",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "json",
+        "syntax": "plain",
+        "template": "{\n    \"fruits\" : {\n        \"kind\": \"Apple\",\n        \"price\": 100,\n        \"origin\": \"Canada\"\n    }\n}",
+        "output": "json",
+        "x": 360,
+        "y": 180,
+        "wires": [
+            [
+                "aaf0100b.16628"
+            ]
+        ]
+    },
+    {
+        "id": "aaf0100b.16628",
+        "type": "yaml",
+        "z": "8d9375172ef3df6f",
+        "property": "payload",
+        "name": "",
+        "x": 510,
+        "y": 180,
+        "wires": [
+            [
+                "1cd4ad02.9a5423"
+            ]
+        ]
+    },
+    {
+        "id": "ba1dab90.8d1da8",
+        "type": "inject",
+        "z": "8d9375172ef3df6f",
+        "name": "例2: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 360,
+        "wires": [
+            [
+                "16617f26.14ced1"
+            ]
+        ]
+    },
+    {
+        "id": "a9f97b00.57d658",
+        "type": "comment",
+        "z": "8d9375172ef3df6f",
+        "name": "Convert YAML to JavaScript object",
+        "info": "YAML node can convert YAML string to JavaScript object.",
+        "x": 240,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "2d0dde7e.a50082",
+        "type": "debug",
+        "z": "8d9375172ef3df6f",
+        "name": "例2: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 690,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "16617f26.14ced1",
+        "type": "template",
+        "z": "8d9375172ef3df6f",
+        "name": "YAML string",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "yaml",
+        "syntax": "plain",
+        "template": "fruits:\n    kind: Apple\n    price: 100\n    origin: Canada",
+        "output": "str",
+        "x": 370,
+        "y": 360,
+        "wires": [
+            [
+                "e2e4f862.f9d7d8"
+            ]
+        ]
+    },
+    {
+        "id": "e2e4f862.f9d7d8",
+        "type": "yaml",
+        "z": "8d9375172ef3df6f",
+        "property": "payload",
+        "name": "",
+        "x": 530,
+        "y": 360,
+        "wires": [
+            [
+                "2d0dde7e.a50082"
+            ]
+        ]
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローには、公式サンプルの2つの例が、上から順に並んでいます。それぞれの先頭に、英語の comment ノードがあります。どちらも、「例N: 実行」（inject）のボタンで動かし、「例N: 結果」（debug）に結果が出ます。inject が送る値（時刻）は使われません。変換するデータは、次の template ノードに書いてあります。</p>
+
+        <table>
+            <tr>
+                <th>例</th>
+                <th>comment ノードの見出し（意味）</th>
+                <th>ノードの並びと設定</th>
+                <th>「例N: 結果」に出るもの</th>
+            </tr>
+            <tr>
+                <td><strong>例1</strong></td>
+                <td>Convert JavaScript object to YAML（JavaScript のオブジェクトを YAML に変換する）</td>
+                <td>「例1: 実行」→「JS object」（template）→ yaml →「例1: 結果」。template は「出力形式」が「JSON」で、書いてある JSON をオブジェクトにして <code>msg.payload</code> に入れる</td>
+                <td>4行の YAML の文字列（下の例）</td>
+            </tr>
+            <tr>
+                <td><strong>例2</strong></td>
+                <td>Convert YAML to JavaScript object（YAML を JavaScript のオブジェクトに変換する）</td>
+                <td>「例2: 実行」→「YAML string」（template）→ yaml →「例2: 結果」。template は「出力形式」が「平文」で、YAML の文字列をそのまま <code>msg.payload</code> に入れる</td>
+                <td><code>{"fruits":{"kind":"Apple","price":100,"origin":"Canada"}}</code></td>
+            </tr>
+        </table>
+
+        <div class="code-block">fruits:
+  kind: Apple
+  price: 100
+  origin: Canada</div>
+
+        <p>yaml ノードは、届いた <code>msg.payload</code> がオブジェクトなら YAML の文字列に、文字列ならオブジェクトに変換します。2つの例は、同じデータを逆向きに変換しています。次の点を確かめてください。</p>
+        <ul>
+            <li><strong>字下げ:</strong> 例1の出力は、字下げが2文字です。例2の template に書いてある YAML は、字下げが4文字です。どちらも同じ意味で、YAML は字下げの深さで入れ子を表します。</li>
+            <li><strong>値の型:</strong> 例2の結果では、<code>price</code> が数の <code>100</code> になります（引用符が付かない）。YAML は、書き方から数・真偽値・文字列を見分けます。XML の変換では、数も文字列になります。</li>
+        </ul>
+
+        <h3>応用（サイト独自）: 設定ファイルの形の YAML と、値の取り出し</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。設定ファイルのような入れ子のある YAML を変換する部分と、変換した結果から値を取り出す部分があり、下のパターン1〜3の実例になっています。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "yaml_sample_tab",
+        "type": "tab",
+        "label": "YAML サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "yaml_comment1",
+        "type": "comment",
+        "z": "yaml_sample_tab",
+        "name": "━━━ YAML → オブジェクト変換 ━━━",
+        "info": "",
+        "x": 180,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "yaml_inject1",
+        "type": "inject",
+        "z": "yaml_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 100,
+        "wires": [["yaml_template1"]]
+    },
+    {
+        "id": "yaml_template1",
+        "type": "template",
+        "z": "yaml_sample_tab",
+        "name": "YAML設定",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "yaml",
+        "syntax": "plain",
+        "template": "# アプリケーション設定\napp:\n  name: My Application\n  version: 1.0.0\n  debug: true\n\n# データベース設定\ndatabase:\n  host: localhost\n  port: 5432\n  name: mydb\n\n# 機能フラグ\nfeatures:\n  - auth\n  - logging\n  - cache",
+        "output": "str",
+        "x": 280,
+        "y": 100,
+        "wires": [["yaml_parse"]]
+    },
+    {
+        "id": "yaml_parse",
+        "type": "yaml",
+        "z": "yaml_sample_tab",
+        "property": "payload",
+        "name": "YAML→Obj",
+        "x": 430,
+        "y": 100,
+        "wires": [["yaml_debug1"]]
+    },
+    {
+        "id": "yaml_debug1",
+        "type": "debug",
+        "z": "yaml_sample_tab",
+        "name": "オブジェクト出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 600,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "yaml_comment2",
+        "type": "comment",
+        "z": "yaml_sample_tab",
+        "name": "━━━ オブジェクト → YAML変換 ━━━",
+        "info": "",
+        "x": 180,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "yaml_inject2",
+        "type": "inject",
+        "z": "yaml_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 240,
+        "wires": [["yaml_func1"]]
+    },
+    {
+        "id": "yaml_func1",
+        "type": "function",
+        "z": "yaml_sample_tab",
+        "name": "Docker Compose構造",
+        "func": "msg.payload = {\n    \"version\": \"3.8\",\n    \"services\": {\n        \"web\": {\n            \"image\": \"nginx:latest\",\n            \"ports\": [\"80:80\"],\n            \"volumes\": [\"./html:/usr/share/nginx/html\"]\n        },\n        \"db\": {\n            \"image\": \"postgres:14\",\n            \"environment\": {\n                \"POSTGRES_DB\": \"mydb\",\n                \"POSTGRES_USER\": \"user\",\n                \"POSTGRES_PASSWORD\": \"password\"\n            }\n        }\n    }\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 320,
+        "y": 240,
+        "wires": [["yaml_build"]]
+    },
+    {
+        "id": "yaml_build",
+        "type": "yaml",
+        "z": "yaml_sample_tab",
+        "property": "payload",
+        "name": "Obj→YAML",
+        "x": 490,
+        "y": 240,
+        "wires": [["yaml_debug2"]]
+    },
+    {
+        "id": "yaml_debug2",
+        "type": "debug",
+        "z": "yaml_sample_tab",
+        "name": "docker-compose.yml",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 670,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "yaml_comment3",
+        "type": "comment",
+        "z": "yaml_sample_tab",
+        "name": "━━━ 設定値の抽出 ━━━",
+        "info": "",
+        "x": 160,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "yaml_inject3",
+        "type": "inject",
+        "z": "yaml_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 380,
+        "wires": [["yaml_template2"]]
+    },
+    {
+        "id": "yaml_template2",
+        "type": "template",
+        "z": "yaml_sample_tab",
+        "name": "センサー設定YAML",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "yaml",
+        "syntax": "plain",
+        "template": "sensors:\n  temperature:\n    pin: 4\n    interval: 5000\n    threshold:\n      min: 10\n      max: 40\n  humidity:\n    pin: 5\n    interval: 10000\n    threshold:\n      min: 30\n      max: 80",
+        "output": "str",
+        "x": 310,
+        "y": 380,
+        "wires": [["yaml_parse2"]]
+    },
+    {
+        "id": "yaml_parse2",
+        "type": "yaml",
+        "z": "yaml_sample_tab",
+        "property": "payload",
+        "name": "YAML→Obj",
+        "x": 470,
+        "y": 380,
+        "wires": [["yaml_func2"]]
+    },
+    {
+        "id": "yaml_func2",
+        "type": "function",
+        "z": "yaml_sample_tab",
+        "name": "温度センサー設定抽出",
+        "func": "const tempConfig = msg.payload.sensors.temperature;\nmsg.payload = {\n    sensor: \"temperature\",\n    gpioPin: tempConfig.pin,\n    readInterval: tempConfig.interval,\n    alertMin: tempConfig.threshold.min,\n    alertMax: tempConfig.threshold.max\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 380,
+        "wires": [["yaml_debug3"]]
+    },
+    {
+        "id": "yaml_debug3",
+        "type": "debug",
+        "z": "yaml_sample_tab",
+        "name": "温度設定",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.readInterval",
+        "statusType": "msg",
+        "x": 860,
+        "y": 380,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>応用フローは、3つの部分に分かれています。各部分の先頭にある comment ノードの名前が、下の表の「部分」に当たります。3つの inject はどれも「実行」という同じ名前なので、comment ノードのすぐ下の行にあるものを押してください。</p>
+
+        <table>
+            <tr>
+                <th>部分</th>
+                <th>ノードの並び</th>
+                <th>見どころと、debug に出るもの</th>
+                <th>パターン</th>
+            </tr>
+            <tr>
+                <td><strong>YAML → オブジェクト変換</strong></td>
+                <td>「実行」（inject）→「YAML設定」（template）→「YAML→Obj」（yaml）→「オブジェクト出力」（debug）</td>
+                <td>設定ファイルの形の YAML を変換する。出力は <code>{"app":{"name":"My Application","version":"1.0.0","debug":true},"database":{"host":"localhost","port":5432,"name":"mydb"},"features":["auth","logging","cache"]}</code>。<code>#</code> で始まるコメントの行は消える。<code>true</code> は真偽値、<code>5432</code> は数、<code>1.0.0</code> は文字列になり、<code>-</code> で始まる行は配列になる</td>
+                <td>パターン1</td>
+            </tr>
+            <tr>
+                <td><strong>オブジェクト → YAML変換</strong></td>
+                <td>「実行」（inject）→「Docker Compose構造」（function）→「Obj→YAML」（yaml）→「docker-compose.yml」（debug）</td>
+                <td>function が、Docker Compose の設定の形をしたオブジェクトを <code>msg.payload</code> に入れる。出力は、<code>version: '3.8'</code> で始まる複数行の YAML になる。<code>'3.8'</code> に引用符が付くのは、付けないと文字列ではなく数として読まれるため。<code>'80:80'</code> に付くのは、古い規格の YAML を読むソフトが、<code>80:80</code> を数として読むことがあるため（この yaml ノード自身は、引用符が無くても文字列として読む）。「docker-compose.yml」は debug ノードの名前で、ファイルには保存されない</td>
+                <td>パターン2</td>
+            </tr>
+            <tr>
+                <td><strong>設定値の抽出</strong></td>
+                <td>「実行」（inject）→「センサー設定YAML」（template）→「YAML→Obj」（yaml）→「温度センサー設定抽出」（function）→「温度設定」（debug）</td>
+                <td>センサー2種類分の設定の YAML をオブジェクトにしてから、function で温度センサーの設定だけを取り出し、項目の名前を付け直す。出力は <code>{"sensor":"temperature","gpioPin":4,"readInterval":5000,"alertMin":10,"alertMax":40}</code>。XML と違い、値が配列にならないので、<code>msg.payload.sensors.temperature.pin</code> のようにそのままたどれる</td>
+                <td>パターン3</td>
+            </tr>
+        </table>
+
+        
+        <h3>パターン1: YAML → オブジェクト変換</h3>
+        <p><strong>用途:</strong> YAML形式の文字列をオブジェクトに変換</p>
+        <p>応用フローの「YAML → オブジェクト変換」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-template">YAML文字列</span>
+            <span class="arrow">→</span>
+            <span class="node node-yaml">YAML→Obj</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">オブジェクト</span>
+        </div>
+        <p><strong>ポイント:</strong> 設定ファイルの読み込みや外部YAMLデータの解析に使用</p>
+        
+        <h3>パターン2: オブジェクト → YAML変換</h3>
+        <p><strong>用途:</strong> オブジェクトをYAML形式の文字列に変換</p>
+        <p>応用フローの「オブジェクト → YAML変換」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-function">Docker Compose構造</span>
+            <span class="arrow">→</span>
+            <span class="node node-yaml">Obj→YAML</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">docker-compose.yml</span>
+        </div>
+        <p><strong>ポイント:</strong> 設定ファイルの生成やYAML形式での出力に使用</p>
+        
+        <h3>パターン3: 設定値の抽出</h3>
+        <p><strong>用途:</strong> ネストしたYAML設定から特定の値を抽出</p>
+        <p>応用フローの「設定値の抽出」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-template">センサー設定YAML</span>
+            <span class="arrow">→</span>
+            <span class="node node-yaml">YAML→Obj</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">温度センサー設定抽出</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">設定値</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>ネストしたYAMLから特定のセクションを抽出</li>
+            <li><code>msg.payload.sensors.temperature</code> のようにアクセス</li>
+            <li>IoT設定やアプリケーション設定の管理に活用</li>
+        </ul>
+        
+        <h2 id="section5">📝 5. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 基本的なYAML変換 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>📋 課題:</strong> シンプルなYAML文字列をオブジェクトに変換してください。</p>
+            <p><strong>💼 使いどころ:</strong> YAML形式の設定値を、フロー内で扱えるオブジェクトに変換する場面で使います。</p>
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに表示されるpayloadがオブジェクト型（Object）になっている</li>
+                <li><code>name</code> プロパティに <code>"Node-RED"</code>、<code>version</code> プロパティに <code>3</code>（数値型）が入っている</li>
+                <li><code>enabled</code> プロパティに <code>true</code>（ブール型）が入っている</li>
+                <li>YAMLパース中にエラーが発生していない</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Template ノードでYAML文字列を作成し、YAML ノードで変換します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 100, "wires": [["ex1_template"]]},
+    {"id": "ex1_template", "type": "template", "z": "ex1_tab", "name": "YAML", "field": "payload", "fieldType": "msg", "format": "yaml", "syntax": "plain", "template": "name: Node-RED\nversion: 3.0\nenabled: true", "output": "str", "x": 270, "y": 100, "wires": [["ex1_yaml"]]},
+    {"id": "ex1_yaml", "type": "yaml", "z": "ex1_tab", "property": "payload", "name": "YAML→Obj", "x": 410, "y": 100, "wires": [["ex1_debug"]]},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "結果", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 550, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: オブジェクトからYAML生成 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>📋 課題:</strong> JavaScriptオブジェクトからYAML文字列を生成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 設定値をオブジェクトとして組み立て、YAML形式の文字列として出力する場面で使います。</p>
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに表示されるpayloadが文字列型（string）になっている</li>
+                <li>出力文字列が有効なYAML形式になっており、<code>server:</code> キーを含んでいる</li>
+                <li><code>host: localhost</code> と <code>port: 8080</code> がインデントされた形で含まれている</li>
+                <li>オブジェクトからYAMLへの変換が正常に完了し、エラーが発生していない</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Change ノードの「値の代入」で、型を「JSON」に設定してオブジェクトを作成し、YAML ノードで変換します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 100, "wires": [["ex2_change"]]},
+    {"id": "ex2_change", "type": "change", "z": "ex2_tab", "name": "オブジェクト", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"server\":{\"host\":\"localhost\",\"port\":8080},\"logging\":true}", "tot": "json"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 280, "y": 100, "wires": [["ex2_yaml"]]},
+    {"id": "ex2_yaml", "type": "yaml", "z": "ex2_tab", "property": "payload", "name": "Obj→YAML", "x": 430, "y": 100, "wires": [["ex2_debug"]]},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "YAML出力", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 580, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: ネストした設定の取得 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>📋 課題:</strong> ネストしたYAML設定から特定の値を抽出してください。</p>
+            <p><strong>💼 使いどころ:</strong> 階層化されたYAML設定から、接続先ホストやポートなど必要な値だけを取り出す場面で使います。</p>
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルにオブジェクト型のpayloadが表示される</li>
+                <li><code>host</code> プロパティに <code>"db1.example.com"</code>、<code>port</code> プロパティに <code>5432</code>（数値型）が入っている</li>
+                <li><code>connectionString</code> プロパティに <code>"db1.example.com:5432"</code> が入っている</li>
+                <li>ノードのステータス表示（ノード下部）に接続文字列が表示されている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Change ノードの「値の代入」で、型を「JSONata」に設定し、<code>payload.database.primary</code> のようにネストしたプロパティにアクセスします。JSONata式で文字列連結には <code>&amp;</code> 演算子を使います。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_inject", "type": "inject", "z": "ex3_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 100, "wires": [["ex3_template"]]},
+    {"id": "ex3_template", "type": "template", "z": "ex3_tab", "name": "設定YAML", "field": "payload", "fieldType": "msg", "format": "yaml", "syntax": "plain", "template": "database:\n  primary:\n    host: db1.example.com\n    port: 5432\n  replica:\n    host: db2.example.com\n    port: 5432", "output": "str", "x": 280, "y": 100, "wires": [["ex3_yaml"]]},
+    {"id": "ex3_yaml", "type": "yaml", "z": "ex3_tab", "property": "payload", "name": "YAML→Obj", "x": 430, "y": 100, "wires": [["ex3_change"]]},
+    {"id": "ex3_change", "type": "change", "z": "ex3_tab", "name": "Primary DB取得", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"host\": payload.database.primary.host, \"port\": payload.database.primary.port, \"connectionString\": payload.database.primary.host &amp; \":\" &amp; $string(payload.database.primary.port)}", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 600, "y": 100, "wires": [["ex3_debug"]]},
+    {"id": "ex3_debug", "type": "debug", "z": "ex3_tab", "name": "DB設定", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload.connectionString", "statusType": "msg", "x": 770, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 配列を含むYAML <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>📋 課題:</strong> 配列を含むYAMLを解析し、配列の要素数と内容を取得してください。</p>
+            <p><strong>💼 使いどころ:</strong> YAMLに列挙された一覧から、件数や条件に合う項目を取り出す場面で使います。</p>
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルにオブジェクト型のpayloadが表示される</li>
+                <li><code>totalUsers</code> プロパティに <code>3</code>（数値型）が入っている</li>
+                <li><code>admins</code> プロパティが配列型で、<code>["田中"]</code> が入っている</li>
+                <li><code>allNames</code> プロパティが配列型で、<code>["田中", "鈴木", "佐藤"]</code> が入っており、ノードのステータスに <code>3</code> が表示されている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Change ノードの「値の代入」で、型を「JSONata」に設定します。配列の要素数は <code>$count()</code> 関数、フィルタリングは <code>[role="admin"]</code> のようなフィルタ式、名前の抽出は <code>.name</code> で取得できます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_inject", "type": "inject", "z": "ex4_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 100, "wires": [["ex4_template"]]},
+    {"id": "ex4_template", "type": "template", "z": "ex4_tab", "name": "ユーザーYAML", "field": "payload", "fieldType": "msg", "format": "yaml", "syntax": "plain", "template": "users:\n  - name: 田中\n    role: admin\n  - name: 鈴木\n    role: editor\n  - name: 佐藤\n    role: viewer", "output": "str", "x": 290, "y": 100, "wires": [["ex4_yaml"]]},
+    {"id": "ex4_yaml", "type": "yaml", "z": "ex4_tab", "property": "payload", "name": "YAML→Obj", "x": 450, "y": 100, "wires": [["ex4_change"]]},
+    {"id": "ex4_change", "type": "change", "z": "ex4_tab", "name": "ユーザー情報", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"totalUsers\": $count(payload.users), \"admins\": payload.users[role=\"admin\"].name, \"allNames\": payload.users.name}", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 610, "y": 100, "wires": [["ex4_debug"]]},
+    {"id": "ex4_debug", "type": "debug", "z": "ex4_tab", "name": "ユーザー統計", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload.totalUsers", "statusType": "msg", "x": 790, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section6">✅ 6. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>🎯 重要ポイント:</strong></p>
+            <ul>
+                <li>YAML文字列 ↔ オブジェクトの相互変換</li>
+                <li>入力形式を自動判定して変換方向を決定</li>
+                <li>インデントで構造を表現（スペース推奨、タブ非推奨）</li>
+                <li>設定ファイルの読み書きに最適</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>⚠️ 注意事項:</strong></p>
+            <ul>
+                <li>インデントの不整合はエラーの原因（スペース2または4で統一）</li>
+                <li>タブ文字は使用しない（YAML仕様で非推奨）</li>
+                <li>コロン(:)の後にはスペースが必要</li>
+                <li>特殊文字を含む文字列は引用符で囲む</li>
+            </ul>
+        </div>
+        
+        <h2 id="section7">🏭 7. 実務活用例</h2>
+        
+        <h3>ケース1: アプリケーション設定管理</h3>
+        <p>config.yaml ファイルからアプリケーション設定を読み込んでフローで使用。</p>
+        
+        <h3>ケース2: Kubernetes マニフェスト生成</h3>
+        <p>パラメータからKubernetes Deployment/Service のYAMLを動的生成。</p>
+        
+        <h3>ケース3: CI/CD パイプライン設定</h3>
+        <p>GitHub Actions や GitLab CI の設定ファイルを生成・更新。</p>
+        
+        <h3>ケース4: IoTデバイス設定</h3>
+        <p>センサーやアクチュエータの設定をYAMLファイルで管理。</p>
+        
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/" target="_blank">📚 Node-RED 公式ドキュメント</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

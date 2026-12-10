@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Link ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .node-compare { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .node-card { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; flex: 1; min-width: 200px; }
+        .node-card h4 { margin-top: 0; color: #b92d5d; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Link ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. 3種類のLinkノード</a></li>
+                <li><a href="#section3">3. 設定詳細</a></li>
+                <li><a href="#section4">4. 実用的な使用パターン</a></li>                <li><a href="#section5">5. 演習問題</a></li>
+                <li><a href="#section6">6. まとめ</a></li>
+                <li><a href="#section7">7. 実務活用例</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">1. 概要</h2>
+        
+        <p><strong>Link ノード</strong>は、フロー内やフロー間で「仮想的なワイヤー」を作成するノードです。物理的なワイヤーを引かずにノード同士を接続でき、複雑なフローを整理するのに役立ちます。</p>
+        
+        <p>内線電話に例えると、Link ノードは会社の内線電話システムのようなものです。離れた部署（別のフロータブ）にいる人でも、内線番号（Link名）を使えば直接つながることができます。</p>
+        
+        <div class="tip">
+            <p><strong>Link ノードを使うメリット:</strong></p>
+            <ul>
+                <li>ワイヤーの交差を減らしてフローを見やすくする</li>
+                <li>異なるタブ（フロー）間でメッセージを送受信</li>
+                <li>共通処理を再利用可能にする</li>
+                <li>サブルーチンのような呼び出しが可能（Link Call）</li>
+            </ul>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>link ノードは、線を引かずに msg を別の場所へ渡します。link out に入った msg は、つながっている link in から出てきます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin link-basic -->
+            <svg class="comic" viewBox="0 0 560 170" role="img" aria-label="link out ノードに入った msg は、線でつながっていない別のフローの link in ノードから出てくる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mlnkk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mlnkr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mlnkg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mlnkb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mlnko" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="10" y="30" width="260" height="120" rx="8" fill="#fafafa" stroke="#bbb" stroke-dasharray="5 4"/><text x="24" y="50" font-size="11" fill="#666" text-anchor="start" font-weight="bold">フロー 1</text><rect x="290" y="30" width="260" height="120" rx="8" fill="#fafafa" stroke="#bbb" stroke-dasharray="5 4"/><text x="304" y="50" font-size="11" fill="#666" text-anchor="start" font-weight="bold">フロー 2</text><rect x="44.1" y="85" width="31.8" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="60" y="99" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">msg</text><path d="M83 95 C106.5 95 106.5 95 130.0 95" fill="none" stroke="#999" stroke-width="2"/><rect x="135.0" y="75.0" width="100" height="40" rx="6" fill="#ddd" stroke="#999" stroke-width="1.5"/><rect x="135.0" y="75.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M143.0 91 q2.5 -3.5 5 0 M152.0 91 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M145.0 97 Q150.0 103 155.0 97" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="200.0" y="99.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">link out</text><rect x="130.0" y="90" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="325.0" y="75.0" width="100" height="40" rx="6" fill="#ddd" stroke="#999" stroke-width="1.5"/><rect x="325.0" y="75.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M333.0 91 q2.5 -3.5 5 0 M342.0 91 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M335.0 97 Q340.0 103 345.0 97" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="390.0" y="99.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">link in</text><rect x="420.0" y="90" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M430.0 95 C455.0 95 455.0 95 480 95" fill="none" stroke="#999" stroke-width="2"/><rect x="489.1" y="85" width="31.8" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="505" y="99" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">msg</text><path d="M235 80 C260 20 300 20 325 80" fill="none" stroke="#1976d2" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mlnkb)"/><text x="280" y="24" font-size="11" fill="#1976d2" text-anchor="middle" font-weight="bold">見えない線でワープ</text></svg>
+            <!-- comic:end -->
+            <figcaption>フローをまたいで、link out から link in へ msg が渡る</figcaption>
+        </figure>
+        <p>link call を使うと、共通の処理を呼び出して、結果を受け取れます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin link-call -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="link call ノードは、呼び出し先の link in から始まる処理に msg を渡し、最後の link out（呼び出し元へ戻る）で戻ってきた msg を自分の出力から送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mlkck" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mlkcr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mlkcg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mlkcb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mlkco" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="14.1" y="40" width="31.8" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="30" y="54" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">msg</text><path d="M52 50 C61.0 50 61.0 50 70.0 50" fill="none" stroke="#999" stroke-width="2"/><rect x="75.0" y="30.0" width="110" height="40" rx="6" fill="#ddd" stroke="#999" stroke-width="1.5"/><rect x="75.0" y="30.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M83.0 46 q2.5 -3.5 5 0 M92.0 46 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M85.0 52 Q90.0 58 95.0 52" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="145.0" y="54.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">link call</text><rect x="70.0" y="45" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="180.0" y="45" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M190.0 50 C210.0 50 210.0 50 230 50" fill="none" stroke="#999" stroke-width="2"/><rect x="229.3" y="40" width="71.4" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="265" y="54" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">結果の msg</text><rect x="200" y="100" width="350" height="80" rx="8" fill="#fafafa" stroke="#bbb" stroke-dasharray="5 4"/><text x="214" y="118" font-size="11" fill="#666" text-anchor="start" font-weight="bold">呼び出される処理（サブルーチン）</text><rect x="225.0" y="130.0" width="90" height="40" rx="6" fill="#ddd" stroke="#999" stroke-width="1.5"/><rect x="225.0" y="130.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M233.0 146 q2.5 -3.5 5 0 M242.0 146 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M235.0 152 Q240.0 158 245.0 152" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="285.0" y="154.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">link in</text><rect x="310.0" y="145" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="340.0" y="130.0" width="90" height="40" rx="6" fill="#E2D96E" stroke="#999" stroke-width="1.5"/><rect x="340.0" y="130.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M348.0 146 q2.5 -3.5 5 0 M357.0 146 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M350.0 152 Q355.0 158 360.0 152" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="400.0" y="154.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">change</text><rect x="335.0" y="145" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="425.0" y="145" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="450.0" y="130.0" width="90" height="40" rx="6" fill="#ddd" stroke="#999" stroke-width="1.5"/><rect x="450.0" y="130.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M458.0 146 q2.5 -3.5 5 0 M467.0 146 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M460.0 152 Q465.0 158 470.0 152" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="510.0" y="154.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">link out</text><rect x="445.0" y="145" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M320.0 150 C327.5 150 327.5 150 335.0 150" fill="none" stroke="#999" stroke-width="2"/><path d="M435.0 150 C440.0 150 440.0 150 445.0 150" fill="none" stroke="#999" stroke-width="2"/><text x="495" y="180" font-size="9" fill="#666" text-anchor="middle" font-weight="normal">呼び出し元へ戻る</text><path d="M150 72 C170 120 200 150 222 150" fill="none" stroke="#1976d2" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mlkcb)"/><path d="M520 128 C530 70 420 50 345 50" fill="none" stroke="#2e7d32" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mlkcg)"/><text x="175" y="108" font-size="10" fill="#1976d2" text-anchor="middle" font-weight="bold">行き</text><text x="470" y="70" font-size="10" fill="#2e7d32" text-anchor="middle" font-weight="bold">戻り</text></svg>
+            <!-- comic:end -->
+            <figcaption>呼び出した処理の最後の link out から、msg が link call へ戻ってくる</figcaption>
+        </figure>
+
+        <h2 id="section2">2. 3種類のLinkノード</h2>
+        
+        <div class="node-compare">
+            <div class="node-card">
+                <h4>📥 Link In</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-link-in">Link In</span>
+                </div>
+                <p><strong>役割:</strong> メッセージの受信口</p>
+                <p><strong>特徴:</strong></p>
+                <ul>
+                    <li>Link Out または Link Call からメッセージを受け取る</li>
+                    <li>複数の Link Out から受信可能</li>
+                </ul>
+            </div>
+            
+            <div class="node-card">
+                <h4>📤 Link Out</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-link-out">Link Out</span>
+                </div>
+                <p><strong>役割:</strong> メッセージの送信口</p>
+                <p><strong>特徴:</strong></p>
+                <ul>
+                    <li>Link In にメッセージを送信</li>
+                    <li>複数の Link In に同時送信可能</li>
+                </ul>
+            </div>
+            
+            <div class="node-card">
+                <h4>📞 Link Call</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-link-call">Link Call</span>
+                </div>
+                <p><strong>役割:</strong> サブフローを呼び出して結果を受け取る</p>
+                <p><strong>特徴:</strong></p>
+                <ul>
+                    <li>Link In を呼び出し、Link Out（return）で結果を受け取る</li>
+                    <li>関数呼び出しのような動作</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h3>Link Out と Link Call の違い</h3>
+        <table>
+            <tr><th>特徴</th><th>Link Out（通常モード）</th><th>Link Call</th></tr>
+            <tr><td>動作</td><td>送りっぱなし（Fire and Forget）</td><td>結果を待って受け取る</td></tr>
+            <tr><td>戻り値</td><td>なし</td><td>あり（Link Out return経由）</td></tr>
+            <tr><td>用途</td><td>通知、ログ記録、分岐</td><td>共通処理の呼び出し</td></tr>
+            <tr><td>接続先</td><td>Link In</td><td>Link In（return用Link Out必須）</td></tr>
+        </table>
+        
+        <h2 id="section3">3. 設定詳細</h2>
+        
+        <h3>Link In プロパティ</h3>
+        <p>受信口の Link In で設定できる欄は名前だけです。名前の下には、このノードへつながる Link Out や Link Call を選ぶ一覧が並びます（この一覧にラベルはありません）。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>名前</strong></td><td>このリンクの識別名。Link Out や Link Call の接続先一覧に、この名前が表示される</td><td>（なし）</td></tr>
+        </table>
+
+        <h3>Link Out プロパティ</h3>
+        <p>送信口の Link Out は、モードでノードの役割を切り替えます。モードの下に、接続先の Link In を選ぶ一覧が表示されます（この一覧にラベルはありません）。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>モード</strong></td><td>ノードの役割を選ぶ。選択肢は下表の2つ</td><td>接続された全てのlinkノードへ送信</td></tr>
+            <tr><td><strong>名前</strong></td><td>このリンクの識別名</td><td>（なし）</td></tr>
+        </table>
+        <p>モードの選択肢:</p>
+        <table>
+            <tr><th>選択肢</th><th>意味</th></tr>
+            <tr><td><strong>接続された全てのlinkノードへ送信</strong></td><td>通常の送信口。選んだ Link In すべてへメッセージを送る（送りっぱなし）</td></tr>
+            <tr><td><strong>link callノードへ返却</strong></td><td>Link Call から呼ばれた処理の戻り口にする。呼び出し元の Link Call へ結果を返す</td></tr>
+        </table>
+
+        <h3>Link Call プロパティ</h3>
+        <p>Link Call は Link In を呼び出し、戻り口（「link callノードへ返却」モードの Link Out）からの結果を待ちます。「対象を固定で指定」のときは、リンクの種類の下に表示される一覧から呼び出す Link In を選びます。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>タイムアウト</strong></td><td>呼び出し先からの応答を待つ上限。これを超えるとエラーになる</td><td>30（秒）</td></tr>
+            <tr><td><strong>リンクの種類</strong></td><td>呼び出し先の決め方を選ぶ。選択肢は下表の2つ</td><td>対象を固定で指定</td></tr>
+            <tr><td><strong>名前</strong></td><td>ノードの識別名</td><td>（なし）</td></tr>
+        </table>
+        <p>リンクの種類の選択肢:</p>
+        <table>
+            <tr><th>選択肢</th><th>意味</th></tr>
+            <tr><td><strong>対象を固定で指定</strong></td><td>設定画面で呼び出す Link In を選んでおく</td></tr>
+            <tr><td><strong>対象を動的に指定 (msg.target)</strong></td><td>受信したメッセージの <code>msg.target</code> で呼び出し先を切り替える</td></tr>
+        </table>
+        
+        <h2 id="section4">4. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のフローJSON（公式サンプルフロー、または応用フロー）をコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル3つ（「Link within a tab」「Link across tabs」「Link call」）をまとめ、名前の無かった inject ノードと debug ノードに日本語の名前を付けたものです。1つ目と3つ目は「link」というタブに入れ、2つ目はタブをまたぐ例なので、公式のまま「TAB: 1st」「TAB: 2nd」の2つのタブに分けてあります。読み込むと、タブが3つ増えます。エディタの <strong>メニュー → 読み込み → サンプル → node-red → common → link</strong> からも、元のフローを開けます。</p>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "676976faf9e01206",
+        "type": "tab",
+        "label": "link",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "a30d20e6.ec6dc",
+        "type": "link in",
+        "z": "676976faf9e01206",
+        "name": "",
+        "links": [
+            "70d6f012.8fe6d"
+        ],
+        "x": 235,
+        "y": 240,
+        "wires": [
+            [
+                "6bf52c5c.d301c4"
+            ]
+        ]
+    },
+    {
+        "id": "70d6f012.8fe6d",
+        "type": "link out",
+        "z": "676976faf9e01206",
+        "name": "",
+        "links": [
+            "a30d20e6.ec6dc"
+        ],
+        "x": 315,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "353c85ce.993d0a",
+        "type": "inject",
+        "z": "676976faf9e01206",
+        "name": "例1: 実行",
+        "topic": "",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 210,
+        "y": 180,
+        "wires": [
+            [
+                "70d6f012.8fe6d"
+            ]
+        ]
+    },
+    {
+        "id": "6bf52c5c.d301c4",
+        "type": "debug",
+        "z": "676976faf9e01206",
+        "name": "例1: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 370,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "62ea32aa.d73aac",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "Example: Link Node",
+        "info": "Output of link out node can be connected to input of link in node.  The connection between links in/out is not shown, so the flow representation can be simplified.",
+        "x": 130,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "85133fcc.e482",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "Link output of inject node to input of debug node",
+        "info": "",
+        "x": 260,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "c588bc36.87fec",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "↓ connect to link in node",
+        "info": "",
+        "x": 410,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "8abca900.6dfe78",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "↑ connect from link out node",
+        "info": "",
+        "x": 340,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "0364d0b105293afc",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "Example: Link Call",
+        "info": "### Link call node\nThe `link call` node can call a `link in` node then get result from `link out` node.\nIt can be set to a fixed target or passed a `target` in the `msg` for dynamic calling.\n\n### Function link call\nA `link in` node can be called from a function using `node.linkcall`\n",
+        "x": 170,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "f0e17fb6266e3e46",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "↓ call link (fixed target)",
+        "info": "",
+        "x": 420,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "2869c5a483bad49f",
+        "type": "inject",
+        "z": "676976faf9e01206",
+        "name": "例3a: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 460,
+        "wires": [
+            [
+                "06a8cdd201630b4c"
+            ]
+        ]
+    },
+    {
+        "id": "943afa6102c26e24",
+        "type": "debug",
+        "z": "676976faf9e01206",
+        "name": "例3a: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 610,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "06a8cdd201630b4c",
+        "type": "link call",
+        "z": "676976faf9e01206",
+        "name": "",
+        "links": [
+            "e1b6b1fbd9b33c6d"
+        ],
+        "timeout": "30",
+        "x": 390,
+        "y": 460,
+        "wires": [
+            [
+                "943afa6102c26e24"
+            ]
+        ]
+    },
+    {
+        "id": "b23d2de4047ac09b",
+        "type": "link call",
+        "z": "676976faf9e01206",
+        "name": "",
+        "links": [
+            "e1b6b1fbd9b33c6d"
+        ],
+        "linkType": "dynamic",
+        "timeout": "30",
+        "x": 380,
+        "y": 580,
+        "wires": [
+            [
+                "94c83d101ad168b0"
+            ]
+        ]
+    },
+    {
+        "id": "2706a2894820982a",
+        "type": "inject",
+        "z": "676976faf9e01206",
+        "name": "例3b: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "target",
+                "v": "subroutine-1",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 580,
+        "wires": [
+            [
+                "b23d2de4047ac09b"
+            ]
+        ]
+    },
+    {
+        "id": "94c83d101ad168b0",
+        "type": "debug",
+        "z": "676976faf9e01206",
+        "name": "例3b: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 610,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "57355f9fbe74f23c",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "↓ set msg.target",
+        "info": "",
+        "x": 200,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "558bf6ebcececd37",
+        "type": "inject",
+        "z": "676976faf9e01206",
+        "name": "例3c: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "target",
+                "v": "subroutine-1",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 700,
+        "wires": [
+            [
+                "9095bcd27e7c3bd7"
+            ]
+        ]
+    },
+    {
+        "id": "4dbf26da9c203018",
+        "type": "debug",
+        "z": "676976faf9e01206",
+        "name": "例3c: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 610,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "2b032ec174258528",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "↓ call subroutine-1 from a function",
+        "info": "",
+        "x": 450,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "9095bcd27e7c3bd7",
+        "type": "function",
+        "z": "676976faf9e01206",
+        "name": "call subroutine-1",
+        "func": "\nconst m = await node.linkcall('subroutine-1', msg, { timeout: 1000 })\n\nreturn m;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 700,
+        "wires": [
+            [
+                "4dbf26da9c203018"
+            ]
+        ]
+    },
+    {
+        "id": "4237c6c2ee2e5c03",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "name": "↓ call link in (target set by msg.target)",
+        "info": "",
+        "x": 470,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "502424230fe03b8e",
+        "type": "group",
+        "z": "676976faf9e01206",
+        "name": "subroutine-1",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "e1b6b1fbd9b33c6d",
+            "547ff90d37be5bfa",
+            "5dc4c8eee329ed86",
+            "37c42be69a257586",
+            "f2a44468d6af6018"
+        ],
+        "x": 134,
+        "y": 799,
+        "w": 532,
+        "h": 122
+    },
+    {
+        "id": "e1b6b1fbd9b33c6d",
+        "type": "link in",
+        "z": "676976faf9e01206",
+        "g": "502424230fe03b8e",
+        "name": "subroutine-1",
+        "links": [],
+        "x": 175,
+        "y": 840,
+        "wires": [
+            [
+                "547ff90d37be5bfa"
+            ]
+        ]
+    },
+    {
+        "id": "547ff90d37be5bfa",
+        "type": "change",
+        "z": "676976faf9e01206",
+        "g": "502424230fe03b8e",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Hello, from subroutine-1",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 400,
+        "y": 840,
+        "wires": [
+            [
+                "5dc4c8eee329ed86"
+            ]
+        ]
+    },
+    {
+        "id": "5dc4c8eee329ed86",
+        "type": "link out",
+        "z": "676976faf9e01206",
+        "g": "502424230fe03b8e",
+        "name": "",
+        "mode": "return",
+        "links": [],
+        "x": 625,
+        "y": 840,
+        "wires": []
+    },
+    {
+        "id": "37c42be69a257586",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "g": "502424230fe03b8e",
+        "name": "↑ link node \"sunbroutine-1\"",
+        "info": "",
+        "x": 270,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "f2a44468d6af6018",
+        "type": "comment",
+        "z": "676976faf9e01206",
+        "g": "502424230fe03b8e",
+        "name": "return to caller ↑ ",
+        "info": "",
+        "x": 560,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "f51b8a1a.95b448",
+        "type": "tab",
+        "label": "TAB: 1st",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "ec5fae59.42a3b",
+        "type": "tab",
+        "label": "TAB: 2nd",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "fcd2b35a.6a7c4",
+        "type": "link out",
+        "z": "f51b8a1a.95b448",
+        "name": "",
+        "links": [
+            "f5fead9.12cdf5",
+            "cc961da1.25402"
+        ],
+        "x": 335,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "41a35965.1b4ed8",
+        "type": "inject",
+        "z": "f51b8a1a.95b448",
+        "name": "例2: 実行",
+        "topic": "",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 230,
+        "y": 200,
+        "wires": [
+            [
+                "fcd2b35a.6a7c4"
+            ]
+        ]
+    },
+    {
+        "id": "5b4e5338.81ce5c",
+        "type": "comment",
+        "z": "f51b8a1a.95b448",
+        "name": "Example: Link Node across tabs",
+        "info": "Output of link out node can be connected to input of link in node.  The connection between links in/out is not shown, so the flow representation can be simplified.",
+        "x": 190,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "6cc2116d.b2d41",
+        "type": "comment",
+        "z": "f51b8a1a.95b448",
+        "name": "Link output of inject node to input of debug node in 2nd tab",
+        "info": "",
+        "x": 320,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "bdc2bf14.e00a6",
+        "type": "comment",
+        "z": "f51b8a1a.95b448",
+        "name": "↓ connect to link in node in 2nd tab",
+        "info": "",
+        "x": 460,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "cc961da1.25402",
+        "type": "link in",
+        "z": "ec5fae59.42a3b",
+        "name": "",
+        "links": [
+            "fcd2b35a.6a7c4"
+        ],
+        "x": 155,
+        "y": 180,
+        "wires": [
+            [
+                "ce8b8ea5.364cb"
+            ]
+        ]
+    },
+    {
+        "id": "ce8b8ea5.364cb",
+        "type": "debug",
+        "z": "ec5fae59.42a3b",
+        "name": "例2: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 290,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "64752acd.6cfcb4",
+        "type": "comment",
+        "z": "ec5fae59.42a3b",
+        "name": "↑ connect from link out node in 1st tab",
+        "info": "",
+        "x": 290,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "299b832b.6db7dc",
+        "type": "comment",
+        "z": "ec5fae59.42a3b",
+        "name": "Example: Link Node across tabs",
+        "info": "Output of link out node can be connected to input of link in node.  The connection between links in/out is not shown, so the flow representation can be simplified.",
+        "x": 190,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "aa11903.1daf77",
+        "type": "comment",
+        "z": "ec5fae59.42a3b",
+        "name": "Link output of inject node in 1st tab to input of debug node",
+        "info": "",
+        "x": 310,
+        "y": 120,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>読み込むと、「link」「TAB: 1st」「TAB: 2nd」の3つのタブが増えます。例は全部で5つあり、どれも「例N: 実行」（inject）のボタンで動かし、同じ番号の「例N: 結果」（debug）に結果が出ます。link in・link out・link call のノードには名前が付いていないものが多いので、ここでは種類の名前で呼びます。</p>
+
+        <table>
+            <tr>
+                <th>例</th>
+                <th>場所と、comment ノードの見出し（意味）</th>
+                <th>ノードの並びと設定</th>
+                <th>ボタンを押すと出るもの</th>
+            </tr>
+            <tr>
+                <td><strong>例1</strong></td>
+                <td>タブ「link」の上半分。Link output of inject node to input of debug node（inject の出力を、link で debug の入力へつなぐ）</td>
+                <td>上の行:「例1: 実行」→ link out。下の行: link in →「例1: 結果」。link out の接続先に、下の行の link in を選んである。2つのノードの間に配線は無い。「↓ connect to link in node」「↑ connect from link out node」の comment が、つながりの向きを示している</td>
+                <td>「例1: 結果」に <code>Hello, World!</code></td>
+            </tr>
+            <tr>
+                <td><strong>例2</strong></td>
+                <td>タブ「TAB: 1st」と「TAB: 2nd」。Example: Link Node across tabs（タブをまたぐ link ノード）</td>
+                <td>「TAB: 1st」に「例2: 実行」→ link out、「TAB: 2nd」に link in →「例2: 結果」がある。link out の接続先は、別のタブの link in</td>
+                <td>「TAB: 1st」でボタンを押すと、「TAB: 2nd」の「例2: 結果」に <code>Hello, World!</code></td>
+            </tr>
+            <tr>
+                <td><strong>例3a</strong></td>
+                <td>タブ「link」の下半分。↓ call link (fixed target)（link を呼び出す。呼び出し先は固定）</td>
+                <td>「例3a: 実行」→ link call →「例3a: 結果」。link call の「リンクの種類」は「対象を固定で指定」で、呼び出し先に「subroutine-1」（link in）を選んである</td>
+                <td>「例3a: 結果」に <code>Hello, from subroutine-1</code></td>
+            </tr>
+            <tr>
+                <td><strong>例3b</strong></td>
+                <td>↓ set msg.target（msg.target を入れる）、↓ call link in (target set by msg.target)（msg.target で決めた link in を呼び出す）</td>
+                <td>「例3b: 実行」→ link call →「例3b: 結果」。inject が <code>msg.target</code> に、呼び出す link in の名前（<code>subroutine-1</code>）を入れて送る。link call の「リンクの種類」は「対象を動的に指定 (msg.target)」</td>
+                <td>「例3b: 結果」に <code>Hello, from subroutine-1</code></td>
+            </tr>
+            <tr>
+                <td><strong>例3c</strong></td>
+                <td>↓ call subroutine-1 from a function（function から subroutine-1 を呼び出す）</td>
+                <td>「例3c: 実行」→「call subroutine-1」（function）→「例3c: 結果」。function のコードが、<code>node.linkcall('subroutine-1', msg, { timeout: 1000 })</code> で link in を呼び出し、返ってきた msg を次へ送る</td>
+                <td>「例3c: 結果」に <code>Hello, from subroutine-1</code></td>
+            </tr>
+        </table>
+
+        <p>例3a〜3c は、呼び出し方が違うだけで、呼び出す相手は同じです。相手は、タブ「link」のいちばん下にある、グループ「subroutine-1」です。</p>
+        <table>
+            <tr>
+                <th>呼び出される側</th>
+                <th>ノードの並びと設定</th>
+            </tr>
+            <tr>
+                <td><strong>グループ「subroutine-1」</strong></td>
+                <td>「subroutine-1」（link in）→ change → link out。change が、<code>msg.payload</code> を文字列の <code>Hello, from subroutine-1</code> に書き換える。link out は「モード」が「link callノードへ返却」で、呼び出した側へ msg を返す。この link out には、接続先を選んでいない（呼び出した相手へ返すため）。comment の「↑ link node "sunbroutine-1"」は、公式サンプルのつづりのままで、subroutine-1 のことである</td>
+            </tr>
+        </table>
+
+        <ul>
+            <li><strong>link out と link in の線:</strong> link ノードどうしのつながりは、ふだんは表示されません。link out か link in を1回クリックして選ぶと、相手との間に破線が表示されます。別のタブにある相手は、タブの名前が付いた小さな箱で示されます。</li>
+            <li><strong>例2の結果が見えないとき:</strong> デバッグサイドバーの絞り込みが「現在のフロー」になっていると、開いているタブの debug ノードの出力しか表示されません。「全てのフロー」にするか、「TAB: 2nd」のタブを開いてください。</li>
+            <li><strong>例1・例2と、例3の違い:</strong> 例1・例2の link out は、送ったら終わりです。例3の link call は、呼び出した先から msg が返ってくるまで待ち、返ってきた msg を自分の出力から送ります。返ってこないまま「タイムアウト」（例3a・3b は 30 秒、例3c のコードでは 1000 ミリ秒）を過ぎると、エラーになります。</li>
+        </ul>
+
+        <h3>応用（サイト独自）: 値を返す共通処理と、複数の送信先</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。基本のつなぎ方、値を2倍にして返す共通処理の呼び出し、1つの link out から2つの link in へ送る部分があり、下のパターン1〜3の実例になっています。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "link_sample_tab",
+        "type": "tab",
+        "label": "Link サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "link_comment1",
+        "type": "comment",
+        "z": "link_sample_tab",
+        "name": "━━━ 基本: Link Out → Link In ━━━",
+        "info": "",
+        "x": 180,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "inject_basic",
+        "type": "inject",
+        "z": "link_sample_tab",
+        "name": "送信",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Hello via Link!",
+        "payloadType": "str",
+        "x": 130,
+        "y": 100,
+        "wires": [["link_out_basic"]]
+    },
+    {
+        "id": "link_out_basic",
+        "type": "link out",
+        "z": "link_sample_tab",
+        "name": "送信口",
+        "mode": "link",
+        "links": ["link_in_basic"],
+        "x": 295,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "link_in_basic",
+        "type": "link in",
+        "z": "link_sample_tab",
+        "name": "受信口",
+        "links": ["link_out_basic"],
+        "x": 435,
+        "y": 100,
+        "wires": [["debug_basic"]]
+    },
+    {
+        "id": "debug_basic",
+        "type": "debug",
+        "z": "link_sample_tab",
+        "name": "受信確認",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 590,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "link_comment2",
+        "type": "comment",
+        "z": "link_sample_tab",
+        "name": "━━━ Link Call（サブルーチン呼び出し）━━━",
+        "info": "",
+        "x": 210,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "inject_call",
+        "type": "inject",
+        "z": "link_sample_tab",
+        "name": "数値入力",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "5",
+        "payloadType": "num",
+        "x": 140,
+        "y": 240,
+        "wires": [["link_call_double"]]
+    },
+    {
+        "id": "link_call_double",
+        "type": "link call",
+        "z": "link_sample_tab",
+        "name": "2倍処理を呼び出し",
+        "links": ["link_in_double"],
+        "linkType": "static",
+        "timeout": "30",
+        "x": 350,
+        "y": 240,
+        "wires": [["debug_call_result"]]
+    },
+    {
+        "id": "debug_call_result",
+        "type": "debug",
+        "z": "link_sample_tab",
+        "name": "結果: 10",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 560,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "link_comment3",
+        "type": "comment",
+        "z": "link_sample_tab",
+        "name": "【共通処理】2倍にする",
+        "info": "",
+        "x": 160,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "link_in_double",
+        "type": "link in",
+        "z": "link_sample_tab",
+        "name": "2倍処理入口",
+        "links": [],
+        "x": 155,
+        "y": 360,
+        "wires": [["func_double"]]
+    },
+    {
+        "id": "func_double",
+        "type": "function",
+        "z": "link_sample_tab",
+        "name": "×2",
+        "func": "msg.payload = msg.payload * 2;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 310,
+        "y": 360,
+        "wires": [["link_out_return"]]
+    },
+    {
+        "id": "link_out_return",
+        "type": "link out",
+        "z": "link_sample_tab",
+        "name": "結果を返す",
+        "mode": "return",
+        "links": [],
+        "x": 455,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "link_comment4",
+        "type": "comment",
+        "z": "link_sample_tab",
+        "name": "━━━ 複数の送信先 ━━━",
+        "info": "",
+        "x": 160,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "inject_multi",
+        "type": "inject",
+        "z": "link_sample_tab",
+        "name": "イベント発生",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"event\": \"button_click\", \"time\": \"2024-01-15\"}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 500,
+        "wires": [["link_out_multi"]]
+    },
+    {
+        "id": "link_out_multi",
+        "type": "link out",
+        "z": "link_sample_tab",
+        "name": "複数送信",
+        "mode": "link",
+        "links": ["link_in_log", "link_in_notify"],
+        "x": 315,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "link_in_log",
+        "type": "link in",
+        "z": "link_sample_tab",
+        "name": "ログ処理",
+        "links": ["link_out_multi"],
+        "x": 445,
+        "y": 480,
+        "wires": [["debug_log"]]
+    },
+    {
+        "id": "debug_log",
+        "type": "debug",
+        "z": "link_sample_tab",
+        "name": "📝 ログ記録",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 590,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "link_in_notify",
+        "type": "link in",
+        "z": "link_sample_tab",
+        "name": "通知処理",
+        "links": ["link_out_multi"],
+        "x": 445,
+        "y": 520,
+        "wires": [["debug_notify"]]
+    },
+    {
+        "id": "debug_notify",
+        "type": "debug",
+        "z": "link_sample_tab",
+        "name": "🔔 通知送信",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 590,
+        "y": 520,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>応用フローは、3つの部分に分かれています。各部分の先頭にある comment ノードの名前が、下の表の「部分」に当たります。</p>
+
+        <table>
+            <tr>
+                <th>部分</th>
+                <th>ノードの並び</th>
+                <th>設定と、ボタンを押すと出るもの</th>
+                <th>パターン</th>
+            </tr>
+            <tr>
+                <td><strong>基本: Link Out → Link In</strong></td>
+                <td>「送信」（inject）→「送信口」（link out）、「受信口」（link in）→「受信確認」（debug）</td>
+                <td>「送信口」の接続先は「受信口」。「送信」を押すと、「受信確認」に <code>Hello via Link!</code> が出る。公式サンプルの例1と同じ作りで、ノードに名前を付けてある</td>
+                <td>パターン1</td>
+            </tr>
+            <tr>
+                <td><strong>Link Call（サブルーチン呼び出し）</strong>と、その下の<strong>【共通処理】2倍にする</strong></td>
+                <td>呼び出す側:「数値入力」（inject）→「2倍処理を呼び出し」（link call）→「結果: 10」（debug）。呼び出される側:「2倍処理入口」（link in）→「×2」（function）→「結果を返す」（link out）</td>
+                <td>link call の呼び出し先は「2倍処理入口」。「×2」が <code>msg.payload</code> を2倍にし、「結果を返す」（「モード」は「link callノードへ返却」）が呼び出した側へ返す。「数値入力」（5 を送る）を押すと、「結果: 10」に <code>10</code> が出る。公式サンプルの例3a と違い、渡した値を使って計算した結果が返る</td>
+                <td>パターン2</td>
+            </tr>
+            <tr>
+                <td><strong>複数の送信先</strong></td>
+                <td>「イベント発生」（inject）→「複数送信」（link out）、「ログ処理」（link in）→「📝 ログ記録」（debug）、「通知処理」（link in）→「🔔 通知送信」（debug）</td>
+                <td>「複数送信」の接続先に、「ログ処理」と「通知処理」の2つを選んである。「イベント発生」を押すと、「📝 ログ記録」と「🔔 通知送信」の両方に、同じ <code>{"event":"button_click","time":"2024-01-15"}</code> が出る</td>
+                <td>パターン3</td>
+            </tr>
+        </table>
+
+        <p>パターン4（共通検証処理の再利用）のフローは、公式サンプルにも応用フローにも含まれていません。同じ共通処理を2か所から呼び出す形は、演習4で作ります。</p>
+
+        
+        <h3>パターン1: 基本的な Link Out → Link In</h3>
+        <p>応用フローの「基本: Link Out → Link In」を参照してください。</p>
+        <p><strong>用途:</strong> ワイヤーを交差させず離れた場所へメッセージを送信</p>
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-link-out">Link Out</span>
+            <span class="arrow-dashed">- - -</span>
+            <span class="node node-link-in">Link In</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        <p><strong>ポイント:</strong> ワイヤーの交差を避けたり、離れた場所にメッセージを送る</p>
+        
+        <h3>パターン2: Link Call（サブルーチン呼び出し）</h3>
+        <p>応用フローの「Link Call（サブルーチン呼び出し）」を参照してください。</p>
+        <p><strong>用途:</strong> 共通処理を呼び出して結果を取得</p>
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-link-call">Link Call</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">結果</span>
+        </div>
+        <div class="node-example">
+            <span class="diagram-note">【呼び出し先】</span>
+            <span class="node node-link-in">2倍処理入口</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">×2</span>
+            <span class="arrow">→</span>
+            <span class="node node-link-return">結果を返す</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>Link Call は呼び出し先から結果が返るまで待機</li>
+            <li>Link Out のモードを「link callノードへ返却」に設定すると結果を返せる</li>
+        </ul>
+        
+        <h3>パターン3: 複数の送信先</h3>
+        <p>応用フローの「複数の送信先」を参照してください。</p>
+        <p><strong>用途:</strong> 1つの送信元から複数の受信先へ同時に送信</p>
+        <div class="node-example">
+            <span class="node node-link-out">Link Out</span>
+            <span class="branch dashed">
+                <span class="branch-row"><span class="arrow-dashed">- - -</span><span class="node node-link-in">受信A</span></span>
+                <span class="branch-row"><span class="arrow-dashed">- - -</span><span class="node node-link-in">受信B</span></span>
+            </span>
+        </div>
+        <p><strong>ポイント:</strong> 1つの Link Out から複数の Link In に送信可能</p>
+        
+        <h3>パターン4: 共通検証処理の再利用</h3>
+        <p>このパターンのフローは、サンプルフローには含まれていません。</p>
+        <p><strong>用途:</strong> 同じ検証処理を複数箇所から呼び出して再利用</p>
+        <div class="node-example">
+            <span class="node node-inject">テストA</span>
+            <span class="arrow">→</span>
+            <span class="node node-link-call">検証呼出</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">結果</span>
+        </div>
+        <div class="node-example">
+            <span class="node node-inject">テストB</span>
+            <span class="arrow">→</span>
+            <span class="node node-link-call">検証呼出</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">結果</span>
+        </div>
+        <p><strong>ポイント:</strong> 同じ検証ロジックを複数箇所から呼び出して再利用</p>
+        
+        <h2 id="section5">5. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 基本的なLink接続 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong>Link Out と Link In を使って、ワイヤーを引かずにメッセージを送信するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> ワイヤーの交差を避けて離れた場所へメッセージを送りたい場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Inject と Link Out の間、Link In と Debug の間のみワイヤーで接続されており、Link Out と Link In の間にワイヤーが引かれていない</li>
+                <li>Injectボタンをクリックすると、デバッグサイドバーにメッセージが表示される（Linkを経由してメッセージが届いている）</li>
+                <li>Link Out の設定を開くと、接続先の Link In ノードが選択されている</li>
+                <li>Debugノードのステータス欄にも受信したメッセージが表示される</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>1. Link Out ノードの設定で、接続先の Link In を選択します</p>
+                <p>2. 名前を分かりやすくつけると管理しやすくなります</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "送信", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "Link経由のメッセージ", "payloadType": "str", "x": 130, "y": 100, "wires": [["ex1_link_out"]]},
+    {"id": "ex1_link_out", "type": "link out", "z": "ex1_tab", "name": "送信口", "mode": "link", "links": ["ex1_link_in"], "x": 275, "y": 100, "wires": []},
+    {"id": "ex1_link_in", "type": "link in", "z": "ex1_tab", "name": "受信口", "links": ["ex1_link_out"], "x": 435, "y": 100, "wires": [["ex1_debug"]]},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "確認", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "auto", "x": 570, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: 複数の受信先 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong>1つの Link Out から2つの Link In にメッセージを送信するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 1つのメッセージを複数の処理へ同時に振り分けたい場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Injectボタンを1回クリックすると、デバッグサイドバーに2件の出力が追加される（1つの送信が2つの受信先に届いている）</li>
+                <li>「処理A実行」と「処理B実行」の両方のDebugノードにそれぞれメッセージが表示される</li>
+                <li>Link Out の設定を開くと、2つの Link In ノードが接続先として選択されている</li>
+                <li>フロー上の物理的なワイヤーは最小限（Link Out と Link In の間にワイヤーなし）になっている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Link Out ノードの設定で、複数の Link In を選択できます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "イベント", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "共通データ", "payloadType": "str", "x": 140, "y": 140, "wires": [["ex2_link_out"]]},
+    {"id": "ex2_link_out", "type": "link out", "z": "ex2_tab", "name": "分岐送信", "mode": "link", "links": ["ex2_link_in1", "ex2_link_in2"], "x": 295, "y": 140, "wires": []},
+    {"id": "ex2_link_in1", "type": "link in", "z": "ex2_tab", "name": "処理A", "links": ["ex2_link_out"], "x": 435, "y": 100, "wires": [["ex2_debug1"]]},
+    {"id": "ex2_debug1", "type": "debug", "z": "ex2_tab", "name": "処理A実行", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 590, "y": 100, "wires": []},
+    {"id": "ex2_link_in2", "type": "link in", "z": "ex2_tab", "name": "処理B", "links": ["ex2_link_out"], "x": 435, "y": 180, "wires": [["ex2_debug2"]]},
+    {"id": "ex2_debug2", "type": "debug", "z": "ex2_tab", "name": "処理B実行", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 590, "y": 180, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: Link Call の基本 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong>Link Call を使って「入力値を3倍にする」共通処理を作成し、呼び出すフローを作ってください。</p>
+            <p><strong>💼 使いどころ:</strong> 共通の計算処理を呼び出して、その場で結果を受け取りたい場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>「7を入力」ボタンをクリックすると、デバッグサイドバーに <code>21</code>（7×3）が表示される</li>
+                <li>Debugノードのステータス欄に <code>21</code> が表示される</li>
+                <li>Link Callノードへの出力（7）とDebugへの出力（21）が別のノードを経由しており、共通処理（3倍）が分離されている構成になっている</li>
+                <li>共通処理の Link Out のモードが「link callノードへ返却」になっており、Link Call に結果が戻ってくる</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>1. 共通処理: Link In → Change（×3。「値の代入」で <code>msg.payload</code> に「JSONata式」型の <code>payload * 3</code>） → Link Out（返却モード）</p>
+                <p>2. 呼び出し側: Inject → Link Call → Debug</p>
+                <p>3. Link Out のモードを「link callノードへ返却」に設定することが重要です</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_comment", "type": "comment", "z": "ex3_tab", "name": "━━━ 呼び出し側 ━━━", "info": "", "x": 140, "y": 40, "wires": []},
+    {"id": "ex3_inject", "type": "inject", "z": "ex3_tab", "name": "7を入力", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "7", "payloadType": "num", "x": 140, "y": 100, "wires": [["ex3_call"]]},
+    {"id": "ex3_call", "type": "link call", "z": "ex3_tab", "name": "3倍処理呼び出し", "links": ["ex3_link_in"], "linkType": "static", "timeout": "30", "x": 340, "y": 100, "wires": [["ex3_debug"]]},
+    {"id": "ex3_debug", "type": "debug", "z": "ex3_tab", "name": "結果: 21", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "auto", "x": 530, "y": 100, "wires": []},
+    {"id": "ex3_comment2", "type": "comment", "z": "ex3_tab", "name": "━━━ 共通処理（3倍） ━━━", "info": "", "x": 160, "y": 180, "wires": []},
+    {"id": "ex3_link_in", "type": "link in", "z": "ex3_tab", "name": "3倍処理", "links": [], "x": 135, "y": 240, "wires": [["ex3_change"]]},
+    {"id": "ex3_change", "type": "change", "z": "ex3_tab", "name": "×3", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload * 3", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 290, "y": 240, "wires": [["ex3_return"]]},
+    {"id": "ex3_return", "type": "link out", "z": "ex3_tab", "name": "結果を返す", "mode": "return", "links": [], "x": 435, "y": 240, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 再利用可能な検証処理 <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>課題:</strong>「入力値が正の数かどうかを検証する」共通処理を Link Call で作成し、複数箇所から呼び出せるようにしてください。</p>
+            <p><strong>💼 使いどころ:</strong> 複数箇所から同じ検証処理を呼び出し、ロジックを1箇所にまとめたい場面で使います。</p>
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>正の数: msg.valid = true, msg.payload = 元の値</li>
+                <li>負の数または0: msg.valid = false, msg.error = "正の数を入力してください"</li>
+            </ul>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>「正の数: 10」ボタンをクリックすると、デバッグサイドバーに <code>msg.valid = true</code>、<code>msg.payload = 10</code> を含む結果が表示される</li>
+                <li>「負の数: -5」ボタンをクリックすると、<code>msg.valid = false</code>、<code>msg.error = "正の数を入力してください"</code> を含む結果が表示される</li>
+                <li>両方のInjectボタンが同じLink Call（同じ検証共通処理）を呼び出しており、検証ロジックが1箇所に集約されている</li>
+                <li>Debugノードのステータス欄に <code>msg.valid</code> の値（true / false）が表示される</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Switch ノードで条件分岐を行い、出力ごとに Change ノードで結果を msg に設定して返します。</p>
+                <ul>
+                    <li>Switch: プロパティ <code>msg.payload</code>、ルール1「&gt;」（数値 <code>0</code>）、ルール2「その他」</li>
+                    <li>1つ目の出力の Change: 「値の代入」で <code>msg.valid</code> に「真偽」の <code>true</code></li>
+                    <li>2つ目の出力の Change: 「値の代入」で <code>msg.valid</code> に「真偽」の <code>false</code>、<code>msg.error</code> に文字列「正の数を入力してください」</li>
+                    <li>2つの Change は、どちらも同じ Link Out（「link callノードへ返却」）につなぐ</li>
+                </ul>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_comment1", "type": "comment", "z": "ex4_tab", "name": "━━━ テスト呼び出し ━━━", "info": "", "x": 150, "y": 40, "wires": []},
+    {"id": "ex4_inject1", "type": "inject", "z": "ex4_tab", "name": "正の数: 10", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "10", "payloadType": "num", "x": 150, "y": 100, "wires": [["ex4_call"]]},
+    {"id": "ex4_inject2", "type": "inject", "z": "ex4_tab", "name": "負の数: -5", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "-5", "payloadType": "num", "x": 150, "y": 140, "wires": [["ex4_call"]]},
+    {"id": "ex4_call", "type": "link call", "z": "ex4_tab", "name": "正の数チェック", "links": ["ex4_validate_in"], "linkType": "static", "timeout": "30", "x": 360, "y": 120, "wires": [["ex4_debug"]]},
+    {"id": "ex4_debug", "type": "debug", "z": "ex4_tab", "name": "検証結果", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "true", "targetType": "full", "statusVal": "valid", "statusType": "msg", "x": 550, "y": 120, "wires": []},
+    {"id": "ex4_comment2", "type": "comment", "z": "ex4_tab", "name": "━━━ 検証処理（共通） ━━━", "info": "", "x": 160, "y": 220, "wires": []},
+    {"id": "ex4_validate_in", "type": "link in", "z": "ex4_tab", "name": "正の数検証", "links": [], "x": 145, "y": 280, "wires": [["ex4_switch"]]},
+    {"id": "ex4_switch", "type": "switch", "z": "ex4_tab", "name": "正の数？", "property": "payload", "propertyType": "msg", "rules": [{"t": "gt", "v": "0", "vt": "num"}, {"t": "else"}], "checkall": "true", "repair": false, "outputs": 2, "x": 310, "y": 280, "wires": [["ex4_valid"], ["ex4_invalid"]]},
+    {"id": "ex4_valid", "type": "change", "z": "ex4_tab", "name": "valid = true", "rules": [{"t": "set", "p": "valid", "pt": "msg", "to": "true", "tot": "bool"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 490, "y": 250, "wires": [["ex4_return"]]},
+    {"id": "ex4_invalid", "type": "change", "z": "ex4_tab", "name": "valid = false＋エラー", "rules": [{"t": "set", "p": "valid", "pt": "msg", "to": "false", "tot": "bool"}, {"t": "set", "p": "error", "pt": "msg", "to": "正の数を入力してください", "tot": "str"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 510, "y": 310, "wires": [["ex4_return"]]},
+    {"id": "ex4_return", "type": "link out", "z": "ex4_tab", "name": "結果を返す", "mode": "return", "links": [], "x": 730, "y": 280, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section6">6. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>重要ポイント:</strong></p>
+            <ul>
+                <li><strong>Link Out → Link In</strong>: ワイヤーなしでメッセージを送信（一方向）</li>
+                <li><strong>Link Call</strong>: サブルーチン呼び出しのように結果を受け取れる</li>
+                <li>異なるタブ間でもメッセージを送受信可能</li>
+                <li>複雑なフローを整理してメンテナンス性を向上</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>Link Call を使う場合、呼び出し先に Link Out（返却モード）が必要</li>
+                <li>循環参照（A→B→A）を作らないよう注意</li>
+                <li>タイムアウト設定を適切に行う（デフォルト30秒）</li>
+                <li>名前を分かりやすくつけて管理しやすくする</li>
+            </ul>
+        </div>
+        
+        <h2 id="section7">7. 実務活用例</h2>
+        
+        <h3>ケース1: ログ記録の共通化</h3>
+        <p>各処理からログ記録用の Link In にメッセージを送信し、ログ処理を一元管理。</p>
+        
+        <h3>ケース2: エラーハンドリング</h3>
+        <p>エラー発生時に共通のエラー処理フローへ Link で転送。</p>
+        
+        <h3>ケース3: 機能別のタブ分割</h3>
+        <p>入力処理、ビジネスロジック、出力処理をタブで分けて Link で連携。</p>
+        
+        <h3>ケース4: 共通バリデーション</h3>
+        <p>Link Call で入力検証を呼び出し、結果に応じて処理を分岐。</p>
+        
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/" target="_blank">📚 Node-RED 公式ドキュメント</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

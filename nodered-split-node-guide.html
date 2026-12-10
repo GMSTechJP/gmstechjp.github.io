@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Splitノード ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #8f0000;
+            border-bottom: 3px solid #8f0000;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #c00000;
+            margin-top: 30px;
+            border-left: 5px solid #c00000;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .arrow {
+            color: #999;
+            font-size: 20px;
+            margin: 0 10px;
+        }
+        
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+        
+        .js-code {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            position: relative;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+        
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        
+        .exercise {
+            background-color: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .exercise h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #e2d96e;
+            color: #333;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        details {
+            margin: 15px 0;
+        }
+        
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        summary:hover {
+            background-color: #5a6268;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #b8a830;
+            margin-top: 0;
+        }
+        
+        .mode-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .badge-string {
+            background-color: #e2d96e;
+            color: #333;
+        }
+        
+        .badge-array {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .badge-object {
+            background-color: #6f42c1;
+            color: white;
+        }
+        
+        .badge-buffer {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .data-flow {
+            background-color: #f0f0f0;
+            border: 2px dashed #999;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .data-flow .before {
+            background-color: #ffcccc;
+            padding: 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .data-flow .after {
+            background-color: #ccffcc;
+            padding: 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .data-flow .arrow-down {
+            display: block;
+            font-size: 24px;
+            color: #666;
+            margin: 10px 0;
+        }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Splitノード ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <p>Node-REDの<strong>Splitノード</strong>について、設定項目から実用パターンまで解説します。</p>
+
+        <h2>1. Splitノードとは</h2>
+
+        <h3>「Split」の役割</h3>
+        <p>
+            Splitノードは、1つのメッセージを複数のメッセージに分割するノードです。
+            ピザを切り分けるように、まとまったデータを要素ごとに切り出して後続ノードに送ります。
+        </p>
+
+        <div class="important">
+            <p><strong>動作のイメージ:</strong></p>
+            <ul>
+                <li>🍕 ホールピザを受け取る = 1つのメッセージ（配列やテキスト）</li>
+                <li>🔪 ピザカッターで切る = Splitノードで分割</li>
+                <li>🍽️ 1切れずつ配る = 個別のメッセージとして送信</li>
+                <li>📝 何切れ目かメモ = msg.partsに分割情報を記録</li>
+            </ul>
+        </div>
+        
+        <h3>基本的な動作</h3>
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split</span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <p>
+            Splitノードは、配列、文字列、オブジェクトなどを受け取り、それぞれの要素を個別のメッセージとして順次送信します。
+            Joinノードと組み合わせると、分割したメッセージを後から再結合できます。
+        </p>
+        
+        <div class="data-flow">
+            <div class="before">
+                <strong>入力(1メッセージ)</strong><br>
+                ["Apple", "Orange", "Banana"]
+            </div>
+            <span class="arrow-down">↓ Split ↓</span>
+            <div class="after">
+                <strong>出力(3メッセージ)</strong><br>
+                "Apple" → "Orange" → "Banana"
+            </div>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>split ノードは、1 つの msg を複数の msg に分けます。分けた msg には、元の何番目かと全部で何個かを表す <code>msg.parts</code> が付きます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin split-basic -->
+            <svg class="comic" viewBox="0 0 560 200" role="img" aria-label="split ノードは、配列の payload [10, 20, 30] を 3 つの msg に分け、それぞれに何番目か（parts.index）と全部で何個か（parts.count）を付けて送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="msplk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="msplr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="msplg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="msplb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="msplo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="8" y="70" width="158.6" height="39" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><rect x="8" y="70" width="158.6" height="18" rx="5" fill="#90a4ae"/><rect x="8" y="82" width="158.6" height="6" fill="#90a4ae"/><text x="16" y="83" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">入ってくる msg</text><text x="16" y="103" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: [10, 20, 30]</text><path d="M166.6 89.5 C181.8 89.5 181.8 95 197.0 95" fill="none" stroke="#999" stroke-width="2"/><rect x="202.0" y="75.0" width="96" height="40" rx="6" fill="#E2D96E" stroke="#999" stroke-width="1.5"/><rect x="202.0" y="75.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M210.0 91 q2.5 -3.5 5 0 M219.0 91 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M212.0 97 Q217.0 103 222.0 97" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="265.0" y="99.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">split</text><rect x="197.0" y="90" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="293.0" y="90" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M303.0 95 C331.5 95 331.5 46.0 360 46.0" fill="none" stroke="#999" stroke-width="2"/><rect x="360" y="18" width="178.4" height="56" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="360" y="18" width="178.4" height="18" rx="5" fill="#7cb342"/><rect x="360" y="30" width="178.4" height="6" fill="#7cb342"/><text x="368" y="31" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">msg 1</text><rect x="364" y="39" width="170.4" height="16" rx="3" fill="#fff59d"/><text x="368" y="51" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: 10</text><text x="368" y="68" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">parts.index: 0  count: 3</text><path d="M303.0 95 C331.5 95 331.5 104.0 360 104.0" fill="none" stroke="#999" stroke-width="2"/><rect x="360" y="76" width="178.4" height="56" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="360" y="76" width="178.4" height="18" rx="5" fill="#7cb342"/><rect x="360" y="88" width="178.4" height="6" fill="#7cb342"/><text x="368" y="89" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">msg 2</text><rect x="364" y="97" width="170.4" height="16" rx="3" fill="#fff59d"/><text x="368" y="109" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: 20</text><text x="368" y="126" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">parts.index: 1  count: 3</text><path d="M303.0 95 C331.5 95 331.5 162.0 360 162.0" fill="none" stroke="#999" stroke-width="2"/><rect x="360" y="134" width="178.4" height="56" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="360" y="134" width="178.4" height="18" rx="5" fill="#7cb342"/><rect x="360" y="146" width="178.4" height="6" fill="#7cb342"/><text x="368" y="147" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">msg 3</text><rect x="364" y="155" width="170.4" height="16" rx="3" fill="#fff59d"/><text x="368" y="167" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: 30</text><text x="368" y="184" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">parts.index: 2  count: 3</text></svg>
+            <!-- comic:end -->
+            <figcaption>配列の payload が、要素ごとの msg に分かれて出ていく</figcaption>
+        </figure>
+
+        <h2>2. Splitノードの設定</h2>
+
+        <h3>入力データ別の動作</h3>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-string">文字列</span> String</h4>
+                <p>指定した区切り文字で分割</p>
+                <div class="code-block">"Apple,Orange,Banana"
+↓ カンマで分割
+"Apple" → "Orange" → "Banana"</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-array">配列</span> Array</h4>
+                <p>各要素を個別メッセージに</p>
+                <div class="code-block">["A", "B", "C"]
+↓ 分割
+"A" → "B" → "C"</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-object">オブジェクト</span> Object</h4>
+                <p>各プロパティをキー/値ペアに</p>
+                <div class="code-block">{a: 1, b: 2}
+↓ 分割
+{payload: 1, topic: "a"}
+{payload: 2, topic: "b"}</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-buffer">バッファ</span> Buffer</h4>
+                <p>固定長または区切りバイトで分割</p>
+                <div class="code-block">Buffer(12バイト)
+↓ 4バイトごと
+Buffer(4) → Buffer(4) → Buffer(4)</div>
+            </div>
+        </div>
+        
+        <h3>設定項目</h3>
+
+        <p>Split ノードは、指定したプロパティの値の型を見て分割方法を切り替える。エディターには文字列・バッファ、配列、オブジェクトのそれぞれに専用の設定欄が並び、入力の型に対応する欄だけが働く。</p>
+
+        <h4>基本</h4>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上の表示名。動作には影響しない。</td><td>（空）</td></tr>
+            <tr><td><strong>プロパティ</strong></td><td>分割の対象にする <code>msg</code> のプロパティ。この値の型（文字列・バッファ／配列／オブジェクト）に応じて、下のいずれかの欄が使われる。エディターでは「に基づく」と表示される欄。</td><td><code>msg.payload</code></td></tr>
+        </table>
+
+        <h4>文字列・バッファの分割</h4>
+        <p>プロパティの値が文字列またはバッファのときに使う。区切り文字で区切るか、決まった長さで区切るかを選ぶ。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>分割</strong></td><td>区切り文字でメッセージを分割する。改行（<code>\n</code>）やカンマなど、ここに指定した文字で区切る。欄の型を「固定長」に切り替えると、次の行の方式に変わる。</td><td><code>\n</code>（改行）</td></tr>
+            <tr><td><strong>固定長</strong></td><td>「分割」欄の型を切り替えると選べる方式。決まった文字数（バッファならバイト数）ごとに区切る。</td><td>—</td></tr>
+            <tr><td><strong>メッセージのストリームとして処理</strong></td><td>分割対象が複数のメッセージに分かれて届く場合に、メッセージの区切りをまたいで分割を続ける。大きなデータを少しずつ受け取るときに使う。</td><td>オフ</td></tr>
+        </table>
+
+        <h4>配列の分割</h4>
+        <p>プロパティの値が配列のときに使う。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>分割</strong></td><td>配列を何要素ずつのまとまりに分けるかを指定する。<code>1</code> なら要素ごとに 1 メッセージ、<code>2</code> なら 2 要素ずつまとめて送る。</td><td><code>1</code></td></tr>
+        </table>
+
+        <h4>オブジェクトの分割</h4>
+        <p>プロパティの値がオブジェクトのときに使う。各 key/value ペアを 1 メッセージずつ送信する。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>keyのコピー先</strong></td><td>分割で取り出した key 名を、各メッセージのどのプロパティに入れるかを指定する。チェックを入れて格納先（例 <code>msg.topic</code>）を指定すると、value だけでなく元の key も後段で参照できる。</td><td>オフ</td></tr>
+        </table>
+        
+        <h3>msg.partsオブジェクト</h3>
+
+        <p>Splitノードは分割情報を<code>msg.parts</code>に自動的に付与します。Joinノードで再結合する際に使用します。</p>
+        
+        <div class="code-block">msg.parts = {
+    id: "abc123",      // 分割グループの識別子
+    index: 0,          // このメッセージの順番(0から)
+    count: 3,          // 総分割数
+    type: "array",     // 元のデータ型
+    key: "Apple"       // オブジェクト分割時のキー名
+}</div>
+        
+        <h2>3. 実用的な使用パターン</h2>
+
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のサンプルフローJSONをコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+            <p>このサンプルフローには、以下で説明する全パターンの実例が含まれています。</p>
+        </div>
+        
+        <details>
+            <summary>サンプルフロー（クリックで展開）</summary>
+            <p style="margin: 10px 0; color: #666;"><small>参照元：NodeREDエディター内サンプルフロー</small></p>
+            <div class="flow-json">
+[
+    {
+        "id": "0276807ceed12df2",
+        "type": "tab",
+        "label": "split",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "f94ffc33.76f83",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "Example: Split Message Payload",
+        "info": "Split node can be used to split message payload into multiple messages.",
+        "x": 330,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "657bb57c.a3f98c",
+        "type": "split",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 650,
+        "y": 220,
+        "wires": [
+            [
+                "14228ff.ae24f7"
+            ]
+        ]
+    },
+    {
+        "id": "2afece55.b87de2",
+        "type": "inject",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 360,
+        "y": 220,
+        "wires": [
+            [
+                "cfca3863.d961d8"
+            ]
+        ]
+    },
+    {
+        "id": "cfca3863.d961d8",
+        "type": "template",
+        "z": "0276807ceed12df2",
+        "name": "data",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "plain",
+        "template": "Apple\nOrange\nBanana",
+        "output": "str",
+        "x": 510,
+        "y": 220,
+        "wires": [
+            [
+                "657bb57c.a3f98c"
+            ]
+        ]
+    },
+    {
+        "id": "14228ff.ae24f7",
+        "type": "debug",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 800,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "9a3c9494.b5d178",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "Split input text by specified string",
+        "info": "",
+        "x": 370,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "38c873c.5ae718c",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "→ split by newline (\\n)",
+        "info": "",
+        "x": 700,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "bdfa12b9.3fbbc",
+        "type": "split",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "splt": "4",
+        "spltType": "len",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 650,
+        "y": 340,
+        "wires": [
+            [
+                "debf23bb.c0245"
+            ]
+        ]
+    },
+    {
+        "id": "7c0948db.e35d38",
+        "type": "inject",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 360,
+        "y": 340,
+        "wires": [
+            [
+                "7f791b7d.94cad4"
+            ]
+        ]
+    },
+    {
+        "id": "7f791b7d.94cad4",
+        "type": "template",
+        "z": "0276807ceed12df2",
+        "name": "data",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "plain",
+        "template": "Apple\nOrange\nBanana",
+        "output": "str",
+        "x": 510,
+        "y": 340,
+        "wires": [
+            [
+                "bdfa12b9.3fbbc"
+            ]
+        ]
+    },
+    {
+        "id": "debf23bb.c0245",
+        "type": "debug",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 800,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "f05e98a3.4182c8",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "Split input text by specified number of characters",
+        "info": "",
+        "x": 420,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "86b52b51.2258d8",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "→ split by four characters",
+        "info": "",
+        "x": 710,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "71d7c0e0.c0316",
+        "type": "split",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 650,
+        "y": 480,
+        "wires": [
+            [
+                "bee5b6a2.a955a8"
+            ]
+        ]
+    },
+    {
+        "id": "1cdc2df9.bebdd2",
+        "type": "inject",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 360,
+        "y": 480,
+        "wires": [
+            [
+                "f30df13c.19475"
+            ]
+        ]
+    },
+    {
+        "id": "f30df13c.19475",
+        "type": "template",
+        "z": "0276807ceed12df2",
+        "name": "data",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "json",
+        "syntax": "plain",
+        "template": "[ \n    \"Apple\",\n    \"Orange\",\n    \"Banana\"\n]",
+        "output": "json",
+        "x": 510,
+        "y": 480,
+        "wires": [
+            [
+                "71d7c0e0.c0316"
+            ]
+        ]
+    },
+    {
+        "id": "bee5b6a2.a955a8",
+        "type": "debug",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 800,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "b2c731fe.abda4",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "Split input array",
+        "info": "",
+        "x": 320,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "1f557227.d0910e",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "→ split array",
+        "info": "",
+        "x": 670,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "c0d43ff4.291d8",
+        "type": "split",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "topic",
+        "property": "payload",
+        "x": 650,
+        "y": 600,
+        "wires": [
+            [
+                "fc9fe458.50fd18"
+            ]
+        ]
+    },
+    {
+        "id": "6d52ce8a.0c715",
+        "type": "inject",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 360,
+        "y": 600,
+        "wires": [
+            [
+                "bdeb8c21.1c6b7"
+            ]
+        ]
+    },
+    {
+        "id": "bdeb8c21.1c6b7",
+        "type": "template",
+        "z": "0276807ceed12df2",
+        "name": "data",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "json",
+        "syntax": "plain",
+        "template": "{ \n    \"Apple\": 80,\n    \"Orange\": 100,\n    \"Banana\": 50\n}",
+        "output": "json",
+        "x": 510,
+        "y": 600,
+        "wires": [
+            [
+                "c0d43ff4.291d8"
+            ]
+        ]
+    },
+    {
+        "id": "fc9fe458.50fd18",
+        "type": "debug",
+        "z": "0276807ceed12df2",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "x": 780,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "48956e14.79b86",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "Split object to key/value pairs",
+        "info": "",
+        "x": 360,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "d528c2c2.6efc7",
+        "type": "comment",
+        "z": "0276807ceed12df2",
+        "name": "→ split object",
+        "info": "",
+        "x": 670,
+        "y": 640,
+        "wires": []
+    }
+]
+            </div>
+        </details>
+        
+        <h3>パターン1: 文字列を区切り文字で分割</h3>
+        <p><strong>用途:</strong> テキストデータを行ごとやカンマ区切りで分割</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(テキスト生成)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split<br><small>(\n)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>動作の流れ:</strong></p>
+            <ol>
+                <li>"Apple\nOrange\nBanana" を受信</li>
+                <li>改行文字(\n)で分割</li>
+                <li>"Apple" → "Orange" → "Banana" を順次送信</li>
+            </ol>
+        </div>
+
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">分割: 文字列 "\n"
+
+入力: "Apple\nOrange\nBanana"
+出力: 3つのメッセージ
+  1. msg.payload = "Apple"
+  2. msg.payload = "Orange"
+  3. msg.payload = "Banana"</div>
+        
+        <h3>パターン2: 文字列を固定長で分割</h3>
+        <p><strong>用途:</strong> 固定長レコードのデータを処理</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template</span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split<br><small>(4文字)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>動作の流れ:</strong></p>
+            <ol>
+                <li>"Apple\nOrange\nBanana"（19文字）を受信</li>
+                <li>4文字ずつ分割</li>
+                <li>"Appl" → "e\nOr" → "ange" → "\nBan" → "ana" を順次送信</li>
+            </ol>
+        </div>
+
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">分割: 固定長 4文字
+
+入力: "AAAABBBBCCCC"
+出力: 3つのメッセージ
+  1. msg.payload = "AAAA"
+  2. msg.payload = "BBBB"
+  3. msg.payload = "CCCC"</div>
+        
+        <h3>パターン3: 配列を要素ごとに分割</h3>
+        <p><strong>用途:</strong> 配列の各要素を個別に処理</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(JSON配列)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split</span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>動作の流れ:</strong></p>
+            <ol>
+                <li>["Apple", "Orange", "Banana"] を受信</li>
+                <li>配列を自動認識して分割</li>
+                <li>"Apple" → "Orange" → "Banana" を順次送信</li>
+            </ol>
+        </div>
+
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">分割: 配列（自動認識）
+
+入力: ["Apple", "Orange", "Banana"]
+出力: 3つのメッセージ
+  1. msg.payload = "Apple",   msg.parts.index = 0
+  2. msg.payload = "Orange",  msg.parts.index = 1
+  3. msg.payload = "Banana",  msg.parts.index = 2</div>
+        
+        <h3>パターン4: オブジェクトをキー/値ペアに分割</h3>
+        <p><strong>用途:</strong> オブジェクトの各プロパティを個別に処理</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(JSONオブジェクト)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split<br><small>(topic=key)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>動作の流れ:</strong></p>
+            <ol>
+                <li>{Apple: 80, Orange: 100, Banana: 50} を受信</li>
+                <li>オブジェクトを自動認識して分割</li>
+                <li>各プロパティを個別メッセージとして送信</li>
+                <li>キー名は msg.topic に格納</li>
+            </ol>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">分割: オブジェクト
+キー追加先: msg.topic
+
+入力: {"Apple": 80, "Orange": 100, "Banana": 50}
+出力: 3つのメッセージ
+  1. msg.payload = 80,  msg.topic = "Apple"
+  2. msg.payload = 100, msg.topic = "Orange"
+  3. msg.payload = 50,  msg.topic = "Banana"</div>
+        
+        <h3>パターン5: Split + Joinの組み合わせ</h3>
+        <p><strong>用途:</strong> 配列の各要素を加工して再結合</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">Function<br><small>(加工)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-join">Join</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>動作の流れ:</strong></p>
+            <ol>
+                <li>[1, 2, 3] を受信してSplitで分割</li>
+                <li>Functionで各値を2倍に加工</li>
+                <li>Joinで再結合して [2, 4, 6] を出力</li>
+            </ol>
+            <p><em>msg.partsが保持されているため、Joinノードで自動的に再結合できます。</em></p>
+        </div>
+        
+        <h2>4. 実践演習</h2>
+
+        <div class="exercise">
+            <h3>演習1: CSVデータの分割<span class="difficulty difficulty-easy">初級</span></h3>
+
+            <p><strong>課題:</strong></p>
+            <p>カンマ区切りのテキストを個別のメッセージに分割してください。</p>
+
+            <p><strong>💼 使いどころ:</strong> カンマ区切りの一覧データを1件ずつ個別に処理する場面で使います。</p>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Split、Debugノードを使用</li>
+                <li>入力: "東京,大阪,名古屋,福岡"</li>
+                <li>カンマで分割して4つのメッセージを出力</li>
+            </ul>
+
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>Injectボタンをクリックすると、Debugに4つのメッセージが表示される</li>
+                <li>"東京" → "大阪" → "名古屋" → "福岡"</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに4つのメッセージが個別に表示される</li>
+                <li>各メッセージのpayloadが "東京"、"大阪"、"名古屋"、"福岡" の順に出力される</li>
+                <li>各メッセージにmsg.parts情報（index、count=4）が含まれている</li>
+            </ul>
+
+            <details>
+                <summary>ヒント</summary>
+                <p><strong>Splitノードの設定:</strong></p>
+                <ul>
+                    <li>分割方法: 文字列</li>
+                    <li>区切り文字: <code>,</code>（カンマ）</li>
+                </ul>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>payload: 文字列型で "東京,大阪,名古屋,福岡"</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "split_node_guide_tab_1",
+        "type": "tab",
+        "label": "split_node_guide 例2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex1_inject",
+        "type": "inject",
+        "z": "split_node_guide_tab_1",
+        "name": "CSV入力",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "東京,大阪,名古屋,福岡",
+        "payloadType": "str",
+        "x": 120,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_split",
+        "type": "split",
+        "z": "split_node_guide_tab_1",
+        "name": "カンマ分割",
+        "splt": ",",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 290,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_debug",
+        "type": "debug",
+        "z": "split_node_guide_tab_1",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 450,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: 配列の分割と加工<span class="difficulty difficulty-medium">中級</span></h3>
+
+            <p><strong>課題:</strong></p>
+            <p>数値の配列を分割し、各値を2倍にして出力してください。</p>
+
+            <p><strong>💼 使いどころ:</strong> 配列の要素を1つずつ取り出し、それぞれに計算処理を行う場面で使います。</p>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Split、Change、Debugノードを使用</li>
+                <li>入力: [10, 20, 30, 40, 50]</li>
+                <li>各値を2倍にして出力</li>
+            </ul>
+
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>Injectボタンをクリックすると、Debugに5つのメッセージが表示される</li>
+                <li>20 → 40 → 60 → 80 → 100</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに5つのメッセージが個別に表示される</li>
+                <li>各メッセージのpayloadが数値型で 20、40、60、80、100 の順に出力される</li>
+                <li>元の配列の各要素がちょうど2倍になっている</li>
+            </ul>
+
+            <details>
+                <summary>ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>payload: JSON型で [10, 20, 30, 40, 50]</li>
+                </ul>
+                <p><strong>Splitノード:</strong></p>
+                <ul>
+                    <li>配列は自動認識されるため、デフォルト設定のままで動作する</li>
+                </ul>
+                <p><strong>Changeノード:</strong></p>
+                <ul>
+                    <li>「値の代入」で <code>msg.payload</code> に「JSONata式」型の <code>payload * 2</code> を設定する</li>
+                    <li>JSONata式の中では、<code>msg.</code> を付けずに <code>payload</code> と書く</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "split_node_guide_tab_2",
+        "type": "tab",
+        "label": "split_node_guide 例3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex2_inject",
+        "type": "inject",
+        "z": "split_node_guide_tab_2",
+        "name": "数値配列",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[10,20,30,40,50]",
+        "payloadType": "json",
+        "x": 120,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_split",
+        "type": "split",
+        "z": "split_node_guide_tab_2",
+        "name": "分割",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 270,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_change"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_change",
+        "type": "change",
+        "z": "split_node_guide_tab_2",
+        "name": "2倍にする",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload * 2",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_debug",
+        "type": "debug",
+        "z": "split_node_guide_tab_2",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 570,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: オブジェクトの分割と集計<span class="difficulty difficulty-medium">中級</span></h3>
+
+            <p><strong>課題:</strong></p>
+            <p>商品と価格のオブジェクトを分割し、各商品の情報を整形して出力してください。</p>
+
+            <p><strong>💼 使いどころ:</strong> 商品名と価格が入ったデータを1件ずつ取り出し、表示用に整形する場面で使います。</p>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Split、Change、Debugノードを使用</li>
+                <li>入力: {"りんご": 150, "みかん": 80, "バナナ": 120}</li>
+                <li>出力: "[商品名]: [価格]円" の形式</li>
+            </ul>
+
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>"りんご: 150円" → "みかん: 80円" → "バナナ: 120円"</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに3つのメッセージが個別に表示される</li>
+                <li>各メッセージのpayloadが "りんご: 150円"、"みかん: 80円"、"バナナ: 120円" の形式になっている</li>
+                <li>msg.topicに商品名（りんご、みかん、バナナ）が格納されている</li>
+            </ul>
+
+            <details>
+                <summary>ヒント</summary>
+                <p><strong>Splitノードの設定:</strong></p>
+                <ul>
+                    <li>キー追加先: msg.topic</li>
+                </ul>
+                <p><strong>Changeノード（JSONata式）:</strong></p>
+                <ul>
+                    <li>msg.topicにキー名（商品名）が入る</li>
+                    <li>msg.payloadに値（価格）が入る</li>
+                    <li>JSONata式でこれらを組み合わせて文字列を作成する</li>
+                    <li><code>topic & ": " & $string(payload) & "円"</code></li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "split_node_guide_tab_3",
+        "type": "tab",
+        "label": "split_node_guide 例4",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex3_inject",
+        "type": "inject",
+        "z": "split_node_guide_tab_3",
+        "name": "商品データ",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"りんご\":150,\"みかん\":80,\"バナナ\":120}",
+        "payloadType": "json",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_split",
+        "type": "split",
+        "z": "split_node_guide_tab_3",
+        "name": "分割",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "topic",
+        "property": "payload",
+        "x": 290,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_change"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_change",
+        "type": "change",
+        "z": "split_node_guide_tab_3",
+        "name": "整形",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "topic &amp; \": \" &amp; $string(payload) &amp; \"円\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 430,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_debug",
+        "type": "debug",
+        "z": "split_node_guide_tab_3",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 570,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: Split + Joinで配列を加工<span class="difficulty difficulty-hard">上級</span></h3>
+
+            <p><strong>課題:</strong></p>
+            <p>文字列の配列を分割し、各文字列を大文字に変換して、再度配列に結合してください。</p>
+
+            <p><strong>💼 使いどころ:</strong> 配列の要素を1つずつ加工してから、元と同じ形の配列に戻す場面で使います。</p>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Split、Change、Join、Debugノードを使用</li>
+                <li>入力: ["apple", "orange", "banana"]</li>
+                <li>各要素を大文字に変換する</li>
+                <li>Joinノードで再結合して配列に戻す</li>
+            </ul>
+
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>入力: ["apple", "orange", "banana"]</li>
+                <li>出力: ["APPLE", "ORANGE", "BANANA"]</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに1つのメッセージとして配列が出力される</li>
+                <li>出力配列が ["APPLE", "ORANGE", "BANANA"] になっている</li>
+                <li>配列の要素数が3個で、すべて大文字に変換されている</li>
+                <li>Joinによって元の配列形式に正しく再結合されている</li>
+            </ul>
+
+            <details>
+                <summary>ヒント</summary>
+                <p><strong>Changeノード（JSONata式）:</strong></p>
+                <ul>
+                    <li>msg.payloadに <code>$uppercase(payload)</code> をセット</li>
+                </ul>
+                <p><strong>Joinノード:</strong></p>
+                <ul>
+                    <li>モード: 自動（msg.partsを使用）</li>
+                    <li>Splitが付与したmsg.partsを使って自動結合する</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "split_node_guide_tab_4",
+        "type": "tab",
+        "label": "split_node_guide 例5",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex4_inject",
+        "type": "inject",
+        "z": "split_node_guide_tab_4",
+        "name": "文字列配列",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[\"apple\",\"orange\",\"banana\"]",
+        "payloadType": "json",
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_split",
+        "type": "split",
+        "z": "split_node_guide_tab_4",
+        "name": "分割",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 270,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_change"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_change",
+        "type": "change",
+        "z": "split_node_guide_tab_4",
+        "name": "大文字変換",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$uppercase(payload)",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 410,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_join"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_join",
+        "type": "join",
+        "z": "split_node_guide_tab_4",
+        "name": "結合",
+        "mode": "auto",
+        "build": "array",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": "false",
+        "timeout": "",
+        "count": "",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 550,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_debug",
+        "type": "debug",
+        "z": "split_node_guide_tab_4",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 690,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <h2>5. まとめ</h2>
+
+        <div class="important">
+            <h3>Splitノードの要点</h3>
+            <ul>
+                <li><strong>文字列分割</strong>: 区切り文字または固定長で分割</li>
+                <li><strong>配列分割</strong>: 各要素を個別メッセージに</li>
+                <li><strong>オブジェクト分割</strong>: キー/値ペアに分割し、キーはmsg.topicへ格納</li>
+                <li><strong>msg.parts</strong>: 分割情報を自動付与し、Joinで再結合可能</li>
+                <li><strong>ストリームモード</strong>: 大きなデータを効率的に処理</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <h3>よくある間違い</h3>
+            <ul>
+                <li><strong>区切り文字の指定ミス</strong>: \nは「改行」、\\nは「バックスラッシュとn」</li>
+                <li><strong>配列と文字列の混同</strong>: JSONの配列は自動認識されるが、文字列の"[1,2,3]"は配列として扱われない</li>
+                <li><strong>Joinで結合できない</strong>: msg.partsを保持していないと再結合できない</li>
+                <li><strong>順序の保証</strong>: 非同期処理を挟むと順序が変わる場合がある</li>
+            </ul>
+        </div>
+
+        <div class="tip">
+            <h3>次のステップ</h3>
+            <p>Splitノードの次は、以下のノードも参照してください。</p>
+            <ul>
+                <li><strong>Joinノード</strong>: 分割したメッセージを再結合</li>
+                <li><strong>Sortノード</strong>: メッセージを並べ替え</li>
+                <li><strong>Batchノード</strong>: メッセージをグループ化</li>
+                <li><strong>CSVノード</strong>: CSVデータの解析と生成</li>
+            </ul>
+        </div>
+        
+        <h2>6. トラブルシューティング</h2>
+
+        <h3>よくある問題と解決方法</h3>
+        
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>分割されない</td>
+                <td>区切り文字が存在しない</td>
+                <td>入力データと区切り文字を確認</td>
+            </tr>
+            <tr>
+                <td>1文字ずつ分割される</td>
+                <td>配列ではなく文字列として処理</td>
+                <td>JSONノードで配列に変換してから分割</td>
+            </tr>
+            <tr>
+                <td>Joinで結合できない</td>
+                <td>msg.partsが削除されている</td>
+                <td>途中の処理でmsg.partsを保持</td>
+            </tr>
+            <tr>
+                <td>順序がバラバラ</td>
+                <td>非同期処理による順序変更</td>
+                <td>msg.parts.indexで並べ替え</td>
+            </tr>
+            <tr>
+                <td>メモリ不足</td>
+                <td>巨大な配列を一度に分割</td>
+                <td>ストリームモードを使用</td>
+            </tr>
+        </table>
+        
+        <h2>7. 実務での活用例</h2>
+
+        <h3>ケース1: ログファイルの行ごと処理</h3>
+        <div class="code-block">ログファイル読み込み
+↓
+Split（改行で分割）
+↓
+各行を解析してフィルタリング
+↓
+アラート送信またはDB保存</div>
+        
+        <h3>ケース2: センサーデータのバッチ処理</h3>
+        <div class="code-block">複数センサーからのデータ配列
+↓
+Split（配列を分割）
+↓
+各センサーデータを個別処理
+↓
+閾値チェックとアラート発報</div>
+        
+        <h3>ケース3: APIレスポンスの個別処理</h3>
+        <div class="code-block">API: ユーザー一覧取得
+↓
+Split（配列を分割）
+↓
+各ユーザーにメール送信
+↓
+Join（結果を集約）</div>
+
+        <h3>ケース4: 設定ファイルの解析</h3>
+        <div class="code-block">JSON設定ファイル（オブジェクト）
+↓
+Split（キー/値に分割）
+↓
+各設定を個別に検証
+↓
+エラーがあれば通知</div>
+        
+        <h2>8. 追加リソース</h2>
+        
+        <ul>
+            <li><a href="https://nodered.org/docs/user-guide/messages#splitting-messages" target="_blank">Node-RED公式ドキュメント: メッセージの分割</a></li>
+            <li><a href="https://nodered.org/docs/user-guide/nodes#split" target="_blank">Node-RED公式ドキュメント: Splitノード</a></li>
+            <li><a href="https://cookbook.nodered.org/" target="_blank">Node-RED Cookbook</a></li>
+        </ul>
+        
+        <hr>
+        
+        <p style="text-align: center; color: #999; margin-top: 40px;">
+            <small>参照元：NodeREDエディター内サンプルフロー</small>
+        </p>
+    </div>
+    
+    <script>
+        // ページ読み込み時にコピーボタンを追加
+        document.addEventListener('DOMContentLoaded', function() {
+            // .flow-jsonと.js-code[data-copy="true"]にコピーボタンを追加
+            var codeBlocks = document.querySelectorAll('.flow-json, .js-code[data-copy="true"]');
+            
+            codeBlocks.forEach(function(block) {
+                // コピーボタンを作成
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                
+                // クリックイベントを追加
+                button.addEventListener('click', function() {
+                    // コードブロックのテキストを取得（ボタンテキストを除外）
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    
+                    // 改行を適切に処理（Node-REDにペースト時に見やすくする）
+                    if (block.classList.contains('js-code')) {
+                        // JavaScriptコードの場合、行ごとに改行を維持
+                        code = block.innerText.replace(/コピー(しました!)?$/, '').trim();
+                    }
+                    
+                    // クリップボードにコピー
+                    navigator.clipboard.writeText(code).then(function() {
+                        // 成功時の視覚的フィードバック
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        
+                        // 2秒後に元に戻す
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(function(err) {
+                        console.error('コピーに失敗しました:', err);
+                        button.textContent = 'エラー';
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                        }, 2000);
+                    });
+                });
+                
+                // ボタンをコードブロックに追加
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

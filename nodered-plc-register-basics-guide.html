@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED PLCレジスタ入門ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <link rel="stylesheet" href="css/register-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #37474f; border-bottom: 3px solid #37474f; padding-bottom: 10px; }
+        h2 { color: #455a64; margin-top: 40px; border-left: 5px solid #455a64; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        h4 { color: #666; margin-top: 20px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #eceff1; border-left: 4px solid #37474f; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; vertical-align: top; }
+        th { background-color: #455a64; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #455a64; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #37474f; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #455a64; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #37474f; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .diagram-box { background: #2d3133; color: white; padding: 20px; border-radius: 8px; font-family: monospace; margin: 15px 0; white-space: pre-wrap; }
+        code { background: #eceff1; padding: 2px 6px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 0.95em; }
+        .route { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+        .route li { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; background: #fff; border: 1px solid #b0bec5; border-radius: 6px; padding: 8px 12px; }
+        .route li.here { border: 2px solid #37474f; background: #fffde7; font-weight: bold; }
+        .route .step { font-size: 0.8em; font-weight: bold; color: #455a64; }
+        .route .what { font-size: 0.85em; font-weight: normal; color: #455a64; }
+        .plc-fig { margin: 20px 0; padding: 16px; background: #fafafa; border: 1px solid #cfd8dc; border-radius: 8px; color: #212121; line-height: 1.5; }
+        .plc-fig figcaption { margin-top: 12px; font-size: 13px; color: #546e7a; }
+        .plc-row { display: flex; align-items: stretch; justify-content: center; gap: 8px; }
+        .plc-box { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: #fff; border: 2px solid #90a4ae; border-radius: 6px; text-align: center; }
+        .plc-box span { font-size: 13px; color: #455a64; }
+        .plc-box.plc-cpu { background: #e3f2fd; border-color: #1976d2; }
+        .plc-box.plc-nr { flex: 0 1 420px; background: #ffebee; border-color: #8f0000; }
+        .plc-arrow { align-self: center; color: #546e7a; font-weight: bold; }
+        .plc-arrow::before { content: "→"; }
+        .plc-link { margin: 6px 0; text-align: center; font-size: 13px; color: #455a64; }
+        .plc-mem { padding: 10px 12px; background: #eceff1; border: 2px solid #546e7a; border-radius: 6px; }
+        .plc-mem-title { display: block; margin-bottom: 8px; font-size: 13px; font-weight: bold; color: #37474f; text-align: center; }
+        .plc-cells { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        .plc-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .plc-cell b { min-width: 4.2em; padding: 6px 8px; text-align: center; background: #fff; border: 1px solid #546e7a; border-radius: 4px; font-family: 'Courier New', Consolas, monospace; font-size: 15px; }
+        .plc-no, .plc-name { font-size: 12px; color: #455a64; }
+        .table-title { margin: 20px 0 0; font-size: 0.9em; font-weight: bold; color: #455a64; }
+        .table-title + table { margin-top: 6px; }
+        @media (max-width: 600px) {
+            .plc-row { flex-direction: column; }
+            .plc-arrow::before { content: "↓"; }
+            .plc-box.plc-nr { flex-basis: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED PLCレジスタ入門ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <div class="important">
+            <h3 style="margin-top:0;">このガイドの位置づけ</h3>
+            <p>PLC や計測器の値を Node-RED で読むには、先に「レジスタ」を知っておく必要があります。このガイドは、レジスタが何のためにあるのか、どの番号に何が入っているのかをどう調べるのか、調べた内容を Node-RED の設定へどう写すのかを説明します。実機も追加パッケージも要りません。サンプルフローは標準ノードだけで動きます。</p>
+            <p>MODBUS ノードガイドの冒頭から来た場合も、ここから始める場合も、次の順に進めます。</p>
+            <ol class="route">
+                <li class="here"><span class="step">1　いまここ</span>PLCレジスタ入門<span class="what">レジスタと、通信仕様の表の読み方</span></li>
+                <li><span class="step">2　次に読む</span><a href="nodered-modbus-node-guide.html">MODBUS ノードガイド</a><span class="what">MODBUS の仕組み、ノードの設定、シミュレータでの演習</span></li>
+                <li><span class="step">3　困ったとき</span><a href="nodered-plc-register-guide.html">PLCレジスタの値が合わないとき</a><span class="what">読めた値がおかしいときの切り分け</span></li>
+            </ol>
+        </div>
+
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#s1">1. PLC とレジスタ</a></li>
+                <li><a href="#s2">2. 値は誰が入れるのか</a></li>
+                <li><a href="#s3">3. 箱の種類と番号</a></li>
+                <li><a href="#s4">4. 箱を外から読む手段：通信プロトコル</a></li>
+                <li><a href="#s5">5. 2進数と16進数（読むのに要る分だけ）</a></li>
+                <li><a href="#s6">6. 通信仕様の表を読む</a></li>
+                <li><a href="#s7">7. 読む前の確認リスト</a></li>
+                <li><a href="#s8">8. サンプルフロー</a></li>
+                <li><a href="#s9">9. 演習問題</a></li>
+                <li><a href="#s10">10. まとめ</a></li>
+                <li><a href="#s11">11. トラブルシューティング</a></li>
+            </ul>
+        </div>
+
+        <h2 id="s1">1. PLC とレジスタ</h2>
+
+        <p><strong>PLC</strong>（Programmable Logic Controller）は、工場の機械を動かすための制御用コンピュータです。日本では「シーケンサ」とも呼ばれます。PLC は、次の3つを短い周期で休まず繰り返しています。</p>
+
+        <ol>
+            <li>入力を読む（押しボタンやセンサーの状態）</li>
+            <li>プログラムに従って判断する（「温度が設定より低ければヒーターを入れる」など）</li>
+            <li>出力を動かす（モーター、ランプ、バルブ）</li>
+        </ol>
+
+        <p>プログラムは、判断の途中で値を覚えておく場所を必要とします。いまの温度、目標の温度、今日作った個数、運転中かどうか、といった値です。PLC はこれらを、番号のついた箱が並んだメモリに置いています。このうち、数値を入れる箱を<strong>レジスタ</strong>と呼びます。</p>
+
+        <figure class="plc-fig">
+            <div class="plc-row">
+                <div class="plc-box"><strong>入力</strong><span>押しボタン、センサー</span></div>
+                <span class="plc-arrow" aria-hidden="true"></span>
+                <div class="plc-box plc-cpu"><strong>PLC のプログラム</strong><span>入力を見て判断し、出力を決める</span></div>
+                <span class="plc-arrow" aria-hidden="true"></span>
+                <div class="plc-box"><strong>出力</strong><span>モーター、ランプ、バルブ</span></div>
+            </div>
+            <div class="plc-link">↕ プログラムが値を書き、読み返す</div>
+            <div class="plc-mem">
+                <span class="plc-mem-title">PLC のメモリ（番号つきの箱）</span>
+                <div class="plc-cells">
+                    <span class="plc-cell"><span class="plc-no">100 番</span><b>253</b><span class="plc-name">いまの温度</span></span>
+                    <span class="plc-cell"><span class="plc-no">101 番</span><b>300</b><span class="plc-name">目標の温度</span></span>
+                    <span class="plc-cell"><span class="plc-no">102 番</span><b>1520</b><span class="plc-name">今日の個数</span></span>
+                    <span class="plc-cell"><span class="plc-no">103 番</span><b>0</b><span class="plc-name">（未使用）</span></span>
+                </div>
+            </div>
+            <div class="plc-link">↑ 番号を指定して読む</div>
+            <div class="plc-row">
+                <div class="plc-box plc-nr"><strong>Node-RED</strong><span>「100 番の箱の値は？」と聞いて、253 を受け取る</span></div>
+            </div>
+            <figcaption>箱の中にあるのは数だけで、「いまの温度」のような名前は入っていない。名前は、箱の割り当てを書いた表を見て初めて分かる。</figcaption>
+        </figure>
+
+        <div class="tip">
+            <p><strong>記録板にたとえると：</strong>工場の壁に、番号を振った記録板が並んでいるとします。機械の担当者（PLC のプログラム）は、100 番の板にいまの温度を、101 番の板に目標の温度を書き、値が変わるたびに書き直します。見回りに来た人（Node-RED）は、100 番の板を見て数字を書き留めます。板に書いてあるのは数字だけです。100 番が温度の板だということは、板の割り当て表を見ないと分かりません。</p>
+        </div>
+
+        <p>このたとえと実物は、次のように対応します。</p>
+
+        <table>
+            <tr>
+                <th>たとえ</th>
+                <th>実物</th>
+                <th>このガイドで説明する場所</th>
+            </tr>
+            <tr>
+                <td>記録板</td>
+                <td>レジスタ（数値を入れる箱）</td>
+                <td><a href="#s3">3. 箱の種類と番号</a>、<a href="#s5">5. 2進数と16進数</a></td>
+            </tr>
+            <tr>
+                <td>板の番号</td>
+                <td>アドレス</td>
+                <td><a href="#s3">3. 箱の種類と番号</a></td>
+            </tr>
+            <tr>
+                <td>板を書き直す担当者</td>
+                <td>PLC のプログラム、機器自身</td>
+                <td><a href="#s2">2. 値は誰が入れるのか</a></td>
+            </tr>
+            <tr>
+                <td>見回りに来る人</td>
+                <td>Node-RED</td>
+                <td><a href="#s4">4. 箱を外から読む手段</a></td>
+            </tr>
+            <tr>
+                <td>板の割り当て表</td>
+                <td>通信仕様の表（レジスタマップ）</td>
+                <td><a href="#s6">6. 通信仕様の表を読む</a></td>
+            </tr>
+        </table>
+
+        <p>レジスタを持つのは PLC だけではありません。温度調節計（温調計）、電力計、インバータといった機器も、同じように番号のついた箱を持ち、外から読めるようにしています。このガイドの説明は、これらの機器にもそのまま当てはまります。</p>
+
+        <h2 id="s2">2. 値は誰が入れるのか</h2>
+
+        <p>箱に値を書くのは、PLC のプログラムや機器自身です。温調計なら、機器がセンサーの温度を測るたびに、決まった箱へ書き込みます。Node-RED は、その箱を外から読みに行きます。</p>
+
+        <table>
+            <tr>
+                <th>誰が</th>
+                <th>何をするか</th>
+            </tr>
+            <tr>
+                <td>PLC のプログラム、機器自身</td>
+                <td>箱に最新の値を書く</td>
+            </tr>
+            <tr>
+                <td>Node-RED（読むとき）</td>
+                <td>番号を指定して、箱の値を読む。読んでも箱の値は変わらない</td>
+            </tr>
+            <tr>
+                <td>Node-RED（書くとき）</td>
+                <td>書き込みが許された箱に値を書く（設定温度の変更など）</td>
+            </tr>
+        </table>
+
+        <p>この関係から、読む側が知っておくことが3つ出てきます。</p>
+
+        <h3>読めるのは、読んだ瞬間の値</h3>
+
+        <p>Node-RED は、決めた間隔で箱を読みに行きます。間隔が 5 秒なら、その間に一瞬だけ変わって元に戻った値は見えません。機器のほうから「値が変わりました」と知らせてくることは、MODBUS ではありません。</p>
+
+        <h3>書き込める箱もある</h3>
+
+        <p>設定温度や運転の指令のように、外から書き込める箱もあります。書き込むと、PLC のプログラムや機器はその値を使って動きます。</p>
+
+        <div class="warning">
+            <p><strong>書き込みは機械を動かします。</strong>稼働中の設備の箱に書く前に、その箱が何に使われているかを設備の担当者に確かめてください。学習の間は読むだけにするか、<a href="nodered-modbus-node-guide.html#section7">MODBUS ノードガイドのシミュレータ</a>を使います。</p>
+        </div>
+
+        <h3>どの箱に何があるかは、外からは分からない</h3>
+
+        <p>箱の割り当てを決めたのは、機器を作ったメーカーか、PLC のプログラムを書いた人です。読む側は、その人が書いた表を手に入れる必要があります。表のある場所は、相手が単体の機器か PLC かで違います。</p>
+
+        <table>
+            <tr>
+                <th>読む相手</th>
+                <th>割り当てを決めた人</th>
+                <th>表のある場所</th>
+            </tr>
+            <tr>
+                <td>温調計、電力計、インバータなどの機器</td>
+                <td>機器のメーカー</td>
+                <td>取扱説明書の通信の章。「通信仕様書」「レジスタマップ」「通信データ一覧」などの名前で載っている</td>
+            </tr>
+            <tr>
+                <td>PLC</td>
+                <td>その設備のプログラムを書いた人（設備のメーカーや、社内の保全の担当者）</td>
+                <td>設備の資料。「デバイス割付表」などの名前で作られている。PLC のメーカーのマニュアルには載っていない</td>
+            </tr>
+        </table>
+
+        <p>PLC の箱は、買った時点では空です。どの箱を何に使うかは、設備ごとのプログラムで決まります。PLC の値を読みたいときは、まずその設備の割り付けの資料を探すところから始めます。</p>
+
+        <h2 id="s3">3. 箱の種類と番号</h2>
+
+        <h3>ビットの箱とワードの箱</h3>
+
+        <p>箱には、大きく分けて2種類あります。</p>
+
+        <table>
+            <tr>
+                <th>箱の種類</th>
+                <th>入るもの</th>
+                <th>使われ方</th>
+            </tr>
+            <tr>
+                <td>ビットの箱</td>
+                <td>ON か OFF か（1 ビット）</td>
+                <td>運転中、扉が開いている、警報が出ている</td>
+            </tr>
+            <tr>
+                <td>ワードの箱（レジスタ）</td>
+                <td>0 〜 65535 の整数（16 ビット）</td>
+                <td>温度、個数、設定値</td>
+            </tr>
+        </table>
+
+        <p>「ビット」は 0 か 1 かを表す最小の単位で、それを 16 個まとめたものを「ワード」と呼びます。レジスタ 1 個はワード 1 つ分です。ビットとワードの中身は<a href="#s5">セクション 5</a> で図にします。</p>
+
+        <h3>番号の付け方</h3>
+
+        <p>PLC のメーカーは、箱の種類を英字の記号で区別し、その後ろに番号を付けて呼びます。たとえば三菱電機の PLC で「D100」と書けば、データレジスタ（数値の箱）の 100 番を指します。記号はメーカーごとに違います。</p>
+
+        <table>
+            <tr>
+                <th>メーカー（シリーズ）</th>
+                <th>ビットの箱の例</th>
+                <th>ワードの箱の例</th>
+            </tr>
+            <tr>
+                <td>三菱電機（MELSEC）</td>
+                <td>X（入力）、Y（出力）、M（内部リレー）</td>
+                <td>D（データレジスタ）</td>
+            </tr>
+            <tr>
+                <td>オムロン（CJ、CP シリーズなど）</td>
+                <td>CIO（チャネル I/O）、W（内部補助リレー）、H（保持リレー）の中のビット</td>
+                <td>D（データメモリ）</td>
+            </tr>
+            <tr>
+                <td>キーエンス（KV シリーズ）</td>
+                <td>R（入力リレー、出力リレー、内部補助リレー）、MR（内部補助リレー）</td>
+                <td>DM（データメモリ）</td>
+            </tr>
+        </table>
+
+        <p>三菱電機とキーエンスの資料は、これらの箱を「デバイス」と呼びます。オムロンの CIO、W、H は、16 ビットのまとまり（チャネル）が並んだ領域で、「W0.00」のようにチャネルの番号とビットの番号を並べて 1 ビットを指します。どのメーカーでも、数値の箱 1 個が 16 ビットである点は同じです。</p>
+
+        <h3>MODBUS での呼び名</h3>
+
+        <p>MODBUS は、メーカーごとに違う箱を、ビットかワードか、読み取り専用か読み書きできるか、で4種類にまとめて扱います。</p>
+
+        <table>
+            <tr>
+                <th></th>
+                <th>読み取り専用</th>
+                <th>読み書きできる</th>
+            </tr>
+            <tr>
+                <td><strong>ビットの箱</strong></td>
+                <td>Discrete Input（離散入力）、別名 Input Status</td>
+                <td>Coil（コイル）</td>
+            </tr>
+            <tr>
+                <td><strong>ワードの箱（レジスタ）</strong></td>
+                <td>Input Register（入力レジスタ）</td>
+                <td>Holding Register（保持レジスタ）</td>
+            </tr>
+        </table>
+
+        <p>「読み取り専用」は、外から読む側から見た区別です。読み取り専用の箱には外から書き込めず、値は機器の側が変えます（入力の接点の状態など）。Discrete Input は、機器のマニュアルやツールでは Input Status と書かれることもあります。どちらも同じ箱です。</p>
+
+        <p>4種類のそれぞれが、0 番から始まる番号（アドレス）を持ちます。Coil の 0 番と Holding Register の 0 番は別の箱です。MODBUS で読むときは、「どの種類の、何番から、いくつ」を指定します。4種類の使い分けと、種類を選ぶファンクションコードは、<a href="nodered-modbus-node-guide.html#section3">MODBUS ノードガイドの「MODBUS の基礎知識」</a>で説明しています。</p>
+
+        <div class="tip">
+            <p><strong>PLC の箱と MODBUS の番号の対応：</strong>PLC の D100 が MODBUS の何番に当たるかは、PLC の機種と設定で決まります。同じ番号になるとは限りません。PLC のマニュアルの MODBUS の章か、設備の資料で確かめます。</p>
+        </div>
+
+        <h2 id="s4">4. 箱を外から読む手段：通信プロトコル</h2>
+
+        <p>箱を外から読むには、読む側と機器が同じ「聞き方」と「答え方」を使う必要があります。この取り決めを通信プロトコルと呼びます。PLC や計測器でよく使われるものを並べます。</p>
+
+        <table>
+            <tr>
+                <th>プロトコル</th>
+                <th>決めたところ</th>
+                <th>主に使える機器</th>
+                <th>Node-RED のノードの例</th>
+            </tr>
+            <tr>
+                <td>MODBUS</td>
+                <td>Modbus Organization（仕様を公開している団体）</td>
+                <td>メーカーを問わず、温調計、電力計、インバータ、PLC</td>
+                <td><code>node-red-contrib-modbus</code>（<a href="nodered-modbus-node-guide.html">MODBUS ノードガイド</a>）</td>
+            </tr>
+            <tr>
+                <td>MC プロトコル、SLMP</td>
+                <td>三菱電機</td>
+                <td>三菱電機の PLC</td>
+                <td><code>node-red-contrib-mcprotocol</code></td>
+            </tr>
+            <tr>
+                <td>FINS</td>
+                <td>オムロン</td>
+                <td>オムロンの PLC</td>
+                <td><code>node-red-contrib-omron-fins</code></td>
+            </tr>
+            <tr>
+                <td>上位リンク通信</td>
+                <td>キーエンス</td>
+                <td>キーエンスの PLC（KV シリーズ）</td>
+                <td><code>@fa_yoshinobu/node-red-contrib-plc-comm-kvhostlink</code></td>
+            </tr>
+            <tr>
+                <td>S7 communication（S7 通信）</td>
+                <td>シーメンス</td>
+                <td>シーメンスの PLC（SIMATIC S7）</td>
+                <td><code>node-red-contrib-s7</code></td>
+            </tr>
+            <tr>
+                <td>EtherNet/IP</td>
+                <td>ODVA（規格を管理している団体）</td>
+                <td>ロックウェル・オートメーション、オムロン、キーエンスなどの PLC</td>
+                <td><code>node-red-contrib-cip-ethernet-ip</code>（ロックウェルの PLC 向け）</td>
+            </tr>
+            <tr>
+                <td>OPC UA</td>
+                <td>OPC Foundation（規格を管理している団体）</td>
+                <td>OPC UA サーバーの機能を持つ PLC やソフト</td>
+                <td><code>node-red-contrib-opcua</code></td>
+            </tr>
+        </table>
+
+        <p>MC プロトコルから S7 communication までの 4 行は、メーカーが自社の PLC のために決めたものです。MODBUS、EtherNet/IP、OPC UA は、メーカーをまたいで使えます。SLMP は Ethernet 用のプロトコルで、電文の形（3E フレーム、4E フレーム）は MC プロトコルと同じです。</p>
+
+        <div class="warning">
+            <p><strong>MODBUS 以外のノードについて：</strong>ノードの名前は、2026-12-09 に npm で実在を確かめたものです。このサイトでは動作を確かめていません。最後の更新が 2021 年のもの（<code>node-red-contrib-mcprotocol</code>、<code>node-red-contrib-omron-fins</code>、<code>node-red-contrib-cip-ethernet-ip</code>）もあるので、使う前に、各パッケージのページで更新の状況と対応する機種を確かめてください。</p>
+        </div>
+
+        <h3>このサイトが MODBUS で学ぶ理由</h3>
+
+        <ul>
+            <li><strong>仕様が公開されている</strong>：だれでも仕様書を読めて、メーカーをまたいで同じ聞き方が使えます</li>
+            <li><strong>対応する機器が多い</strong>：温調計、電力計、インバータなどの単体の機器の多くが対応しています</li>
+            <li><strong>実機が無くても試せる</strong>：パソコンの中に MODBUS の機器の代わり（シミュレータ）を立てて、読み書きを練習できます</li>
+        </ul>
+
+        <h3>どのプロトコルでも変わらないこと</h3>
+
+        <p>プロトコルが違っても、箱を読むときに指定するのは「どの種類の箱の、何番から、いくつ」です。箱に入っているのが 0 と 1 の並びで、符号、倍率、ビットの意味が機器の表で決まることも変わりません。表の読み方（このガイドのセクション 5〜7）は、メーカー独自のプロトコルを使うときにも役に立ちます。</p>
+
+        <p>変わるのは、ノードが返す値の形です。MODBUS のノードは、16 ビットの値の配列をそのまま返します。ノードによっては、読む場所と一緒に型（整数、小数、真偽値など）を指定し、その型に直した値を返すものがあります。直してある値に、符号の換算や 2 箱の結合をもう一度行うと、値が壊れます。MODBUS 以外のノードを使うときは、返る値の形をそのノードの説明で確かめます。</p>
+
+        <p>OPC UA だけは少し違います。箱の番号ではなく、機器の側で付けた名前で値を読み、数値の型（整数か小数かなど）も一緒に届きます。</p>
+
+        <h3>自分の機器がどれに対応しているか</h3>
+
+        <p>対応するプロトコルは、機器の取扱説明書の仕様の一覧か、通信の章に書いてあります。PLC は、本体だけで対応している機種と、通信用のユニットを足すと対応する機種があります。たとえば三菱電機の MELSEC iQ-F（FX5）は本体の Ethernet ポートで MODBUS/TCP に対応し、MELSEC-Q は専用のユニット（QJ71MT91）を足すと、外から MODBUS/TCP で読めるようになります。</p>
+
+        <p>確かめるときは、通信の向きも見ます。Node-RED から読むには、PLC が「外からの問い合わせに答える側」として対応している必要があります。オムロンの PLC は、機種によって次のように違います（<a href="https://faq.fa.omron.co.jp/tech/s/article/faq000123712">オムロンの FAQ「Modbus-TCPに対応しているPLCの機種を教えてください。」</a>、2026-12-01 更新）。</p>
+
+        <ul>
+            <li><strong>CP2E-N</strong>：ファンクションブロックを使うと、外からの MODBUS/TCP の問い合わせに答えます</li>
+            <li><strong>NX102、NX502</strong>：対応しているのは、PLC の側から問い合わせる向きだけです。Node-RED から読みに行く向きには対応していません</li>
+            <li><strong>CS/CJ シリーズなど、上の 2 つ以外</strong>：MODBUS/TCP に対応したユニットがありません</li>
+        </ul>
+
+        <p>読みたい PLC が MODBUS に対応していないときは、そのメーカーのプロトコルのノードを使うか、MODBUS に変換する機器（ゲートウェイ）を間に置きます。CS/CJ シリーズなら、上の表の FINS が候補になります。</p>
+
+        <h2 id="s5">5. 2進数と16進数（読むのに要る分だけ）</h2>
+
+        <p>通信仕様の表は、箱の番号や値を 16 進数で書くことがあります。また、ビットの割り当てを読むには 2 進数の見方が要ります。計算が速くなる必要はありません。表記を見分けられて、電卓で変換できれば足ります。</p>
+
+        <h3>レジスタ 1 個の中身</h3>
+
+        <p>レジスタ 1 個は、0 か 1 が入るマス（ビット）を 16 個並べたものです。箱に 253 が入っているとき、中身は次のようになっています。</p>
+
+        <figure class="rd-figure">
+            <span class="rd-title">レジスタ 1 個の中身（値が 253 のとき）</span>
+            <div class="rd-bits">
+                <div class="rd-bits-byte">
+                    <div class="rd-bits-row">
+                        <span class="rd-bit"><span class="rd-bit-no">15</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">14</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">13</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">12</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">11</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">10</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">9</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">8</span><span class="rd-bit-val">0</span></span>
+                    </div>
+                    <span class="rd-bits-name">上位バイト 00</span>
+                </div>
+                <div class="rd-bits-byte">
+                    <div class="rd-bits-row">
+                        <span class="rd-bit rd-on"><span class="rd-bit-no">7</span><span class="rd-bit-val">1</span></span>
+                        <span class="rd-bit rd-on"><span class="rd-bit-no">6</span><span class="rd-bit-val">1</span></span>
+                        <span class="rd-bit rd-on"><span class="rd-bit-no">5</span><span class="rd-bit-val">1</span></span>
+                        <span class="rd-bit rd-on"><span class="rd-bit-no">4</span><span class="rd-bit-val">1</span></span>
+                        <span class="rd-bit rd-on"><span class="rd-bit-no">3</span><span class="rd-bit-val">1</span></span>
+                        <span class="rd-bit rd-on"><span class="rd-bit-no">2</span><span class="rd-bit-val">1</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">1</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit rd-on"><span class="rd-bit-no">0</span><span class="rd-bit-val">1</span></span>
+                    </div>
+                    <span class="rd-bits-name">下位バイト FD</span>
+                </div>
+            </div>
+            <figcaption>1 つのマスが 1 ビットで、マスの上の数字がビット番号。右端が bit0、左端が bit15 になる。8 ビットずつのまとまりを 1 バイトと呼び、左の 8 ビットが上位バイト、右の 8 ビットが下位バイト。</figcaption>
+        </figure>
+
+        <p>0 と 1 の並びで数を表すのが 2 進数です。右のマスから順に 1、2、4、8、16、32、64、128 の重みがあり、1 の入ったマスの重みを足すと値になります。上の図では 128 + 64 + 32 + 16 + 8 + 4 + 1 = 253 です。</p>
+
+        <p>16 個のマスで作れる並びは 65536 通りなので、レジスタ 1 個に入るのは 0 から 65535 までの整数です。</p>
+
+        <h3>16 進数は、ビットを 4 つずつまとめた書き方</h3>
+
+        <p>16 個の 0 と 1 をそのまま書くと長く、読み違えやすくなります。そこで、ビットを 4 つずつ区切り、区切り 1 つを 1 文字で書きます。これが 16 進数です。4 ビットで表せるのは 0 〜 15 なので、10 〜 15 には A 〜 F の文字を当てます。</p>
+
+        <figure class="rd-figure">
+            <span class="rd-title">253 を 4 ビットずつ区切る</span>
+            <div class="rd-nibbles">
+                <span class="rd-nibble"><span class="rd-nibble-bits">0000</span><span class="rd-nibble-digit">0</span></span>
+                <span class="rd-nibble"><span class="rd-nibble-bits">0000</span><span class="rd-nibble-digit">0</span></span>
+                <span class="rd-nibble"><span class="rd-nibble-bits">1111</span><span class="rd-nibble-digit">F</span></span>
+                <span class="rd-nibble"><span class="rd-nibble-bits">1101</span><span class="rd-nibble-digit">D</span></span>
+            </div>
+            <figcaption>上の段が 2 進数、下の段が 16 進数の 1 桁。10 進数の 253 は、16 進数では 00FD と書く。</figcaption>
+        </figure>
+
+        <table>
+            <tr>
+                <th>10 進数</th>
+                <th>2 進数（4 ビット）</th>
+                <th>16 進数</th>
+            </tr>
+            <tr><td>0 〜 9</td><td>0000 〜 1001</td><td>0 〜 9（10 進数と同じ）</td></tr>
+            <tr><td>10</td><td>1010</td><td>A</td></tr>
+            <tr><td>11</td><td>1011</td><td>B</td></tr>
+            <tr><td>12</td><td>1100</td><td>C</td></tr>
+            <tr><td>13</td><td>1101</td><td>D</td></tr>
+            <tr><td>14</td><td>1110</td><td>E</td></tr>
+            <tr><td>15</td><td>1111</td><td>F</td></tr>
+        </table>
+
+        <h3>16 進数の書き方を見分ける</h3>
+
+        <p>16 進数の「10」は 10 進数の 16 です。数字だけを見ても区別できないので、資料は 16 進数に印を付けます。印の付け方は資料によって違います。</p>
+
+        <table>
+            <tr>
+                <th>書き方</th>
+                <th>例（どれも 10 進数の 253）</th>
+                <th>よく見る場所</th>
+            </tr>
+            <tr>
+                <td>前に <code>0x</code> を付ける</td>
+                <td><code>0x00FD</code></td>
+                <td>プログラム、Node-RED の Function ノード</td>
+            </tr>
+            <tr>
+                <td>前か後ろに <code>H</code> を付ける</td>
+                <td><code>H00FD</code>、<code>00FDH</code></td>
+                <td>機器の取扱説明書</td>
+            </tr>
+            <tr>
+                <td>前に <code>16#</code> を付ける</td>
+                <td><code>16#00FD</code></td>
+                <td>PLC のプログラム</td>
+            </tr>
+            <tr>
+                <td>印を付けず、表の見出しで断る</td>
+                <td><code>00FD</code>（見出しに「HEX」「16 進」）</td>
+                <td>通信仕様の表のアドレスの列</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <p><strong>電卓で変換する：</strong>Windows の「電卓」は、左上のメニューから「プログラマー」に切り替えると、1 つの値を 16 進数（HEX）、10 進数（DEC）、2 進数（BIN）で同時に表示します。Mac の「計算機」も、表示メニューから「プログラマ」を選ぶと同じことができます。</p>
+        </div>
+
+        <h3>箱にそのまま入らない値</h3>
+
+        <p>レジスタ 1 個に入るのは、0 〜 65535 の整数だけです。ところが、現場の値には次のようなものがあります。</p>
+
+        <ul>
+            <li>マイナスの値（氷点下の温度）</li>
+            <li>小数のある値（25.3℃）</li>
+            <li>65535 を超える値（積算の運転時間、生産数の累計）</li>
+            <li>いくつもの ON/OFF をまとめたもの（運転中、警報、扉の開閉）</li>
+        </ul>
+
+        <p>機器のメーカーは、これらを工夫して 16 ビットの箱に入れます。どう工夫したかは、通信仕様の表に書いてあります。次のセクションで、その表を読みます。</p>
+
+        <h2 id="s6">6. 通信仕様の表を読む</h2>
+
+        <p>架空の温調計を例に、通信仕様の表を1行ずつ読みます。この温調計の取扱説明書には、次の表が載っているとします。</p>
+
+        <p class="table-title">温調計の通信仕様（架空の例）。保持レジスタ、読み出しはファンクションコード 03</p>
+        <table>
+            <tr>
+                <th>レジスタ番号</th>
+                <th>名称</th>
+                <th>データ型</th>
+                <th>単位</th>
+                <th>R/W</th>
+            </tr>
+            <tr>
+                <td>40001</td>
+                <td>現在温度</td>
+                <td>符号あり 16 ビット</td>
+                <td>0.1 ℃</td>
+                <td>R</td>
+            </tr>
+            <tr>
+                <td>40002</td>
+                <td>設定温度</td>
+                <td>符号あり 16 ビット</td>
+                <td>0.1 ℃</td>
+                <td>R/W</td>
+            </tr>
+            <tr>
+                <td>40003</td>
+                <td>状態</td>
+                <td>ビット割り当て<br>bit0：運転中<br>bit1：警報<br>bit2：ヒーター出力</td>
+                <td>なし</td>
+                <td>R</td>
+            </tr>
+            <tr>
+                <td>40004 〜 40005</td>
+                <td>積算運転時間</td>
+                <td>符号なし 32 ビット（上位ワードが先）</td>
+                <td>秒</td>
+                <td>R</td>
+            </tr>
+        </table>
+
+        <h3>列の意味</h3>
+
+        <table>
+            <tr>
+                <th>列</th>
+                <th>書いてあること</th>
+                <th>Node-RED で使う場所</th>
+            </tr>
+            <tr>
+                <td>レジスタ番号（アドレス）</td>
+                <td>箱の番号</td>
+                <td>読み始めの番号と、読む個数</td>
+            </tr>
+            <tr>
+                <td>名称</td>
+                <td>箱の中身が何か</td>
+                <td>ノードの名前や、後の処理での呼び名</td>
+            </tr>
+            <tr>
+                <td>データ型</td>
+                <td>マイナスがあるか、箱をいくつ使うか、ビットをどう使うか</td>
+                <td>届いた値の変換</td>
+            </tr>
+            <tr>
+                <td>単位</td>
+                <td>届いた値の 1 が、実際のいくつに当たるか</td>
+                <td>届いた値の変換</td>
+            </tr>
+            <tr>
+                <td>R/W</td>
+                <td>R は読み取り専用、R/W は読み書きできる</td>
+                <td>書き込みのノードを使えるかどうか</td>
+            </tr>
+        </table>
+
+        <h3>表から読み取りの設定を決める</h3>
+
+        <p>表の 5 個の箱（40001 〜 40005）をまとめて読むことにします。MODBUS ノードの読み取り（Modbus-Read）には、次の3つを設定します。</p>
+
+        <table>
+            <tr>
+                <th>設定欄</th>
+                <th>入れる値</th>
+                <th>表のどこから決まるか</th>
+            </tr>
+            <tr>
+                <td><strong>FC</strong>（ファンクションコード）</td>
+                <td>FC 3: Read Holding Registers</td>
+                <td>表の見出しの「保持レジスタ」「ファンクションコード 03」</td>
+            </tr>
+            <tr>
+                <td><strong>Address</strong>（アドレス）</td>
+                <td>0</td>
+                <td>先頭のレジスタ番号 40001 から 40001 を引く（<a href="#tip-address">コツ 1</a>）</td>
+            </tr>
+            <tr>
+                <td><strong>Quantity</strong>（点数）</td>
+                <td>5</td>
+                <td>40001 〜 40005 の 5 個</td>
+            </tr>
+        </table>
+
+        <p>接続先などのほかの設定欄は、<a href="nodered-modbus-node-guide.html#section5">MODBUS ノードガイドの「設定項目一覧」</a>で説明しています。</p>
+
+        <h3>Node-RED に届く値</h3>
+
+        <p>この設定で読むと、<code>msg.payload</code> に 5 個の数の配列が届きます。配列の並びは、箱の番号の順です。</p>
+
+        <figure class="rd-figure">
+            <span class="rd-title">温調計のレジスタ（アドレス 0 から 5 個読んだとき）</span>
+            <div class="rd-regs">
+                <div class="rd-reg">
+                    <span class="rd-reg-name">40001（アドレス 0）</span>
+                    <span class="rd-reg-box"><span class="rd-byte">00</span><span class="rd-byte">FD</span></span>
+                    <span class="rd-reg-val">253</span>
+                    <span class="rd-reg-note">payload[0]<br>現在温度</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">40002（アドレス 1）</span>
+                    <span class="rd-reg-box"><span class="rd-byte">01</span><span class="rd-byte">2C</span></span>
+                    <span class="rd-reg-val">300</span>
+                    <span class="rd-reg-note">payload[1]<br>設定温度</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">40003（アドレス 2）</span>
+                    <span class="rd-reg-box"><span class="rd-byte">00</span><span class="rd-byte">05</span></span>
+                    <span class="rd-reg-val">5</span>
+                    <span class="rd-reg-note">payload[2]<br>状態</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">40004（アドレス 3）</span>
+                    <span class="rd-reg-box"><span class="rd-byte">00</span><span class="rd-byte">01</span></span>
+                    <span class="rd-reg-val">1</span>
+                    <span class="rd-reg-note">payload[3]<br>積算運転時間（上位）</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">40005（アドレス 4）</span>
+                    <span class="rd-reg-box"><span class="rd-byte">86</span><span class="rd-byte">A0</span></span>
+                    <span class="rd-reg-val">34464</span>
+                    <span class="rd-reg-note">payload[4]<br>積算運転時間（下位）</span>
+                </div>
+            </div>
+            <figcaption>箱 1 つがレジスタ 1 個。箱の中は 16 進数で書いた上位バイトと下位バイト、箱の下が Node-RED に届く値（10 進数）。<code>msg.payload</code> は <code>[253, 300, 5, 1, 34464]</code> になる。</figcaption>
+        </figure>
+
+        <p>届く値は、どれも 0 〜 65535 の整数です。マイナスの値も小数も、この時点では現れません。配列の何番目がどの箱かは、「箱のアドレス − 読み始めのアドレス」で決まります。ここから先は、表の行ごとに、届いた値を実際の値に直します。</p>
+
+        <h3>1行ずつ読む</h3>
+
+        <table>
+            <tr>
+                <th>行</th>
+                <th>届いた値</th>
+                <th>表の指定</th>
+                <th>直し方</th>
+                <th>実際の値</th>
+            </tr>
+            <tr>
+                <td>現在温度</td>
+                <td>253</td>
+                <td>符号あり、0.1 ℃</td>
+                <td>253 × 0.1</td>
+                <td>25.3 ℃</td>
+            </tr>
+            <tr>
+                <td>設定温度</td>
+                <td>300</td>
+                <td>符号あり、0.1 ℃</td>
+                <td>300 × 0.1</td>
+                <td>30.0 ℃</td>
+            </tr>
+            <tr>
+                <td>状態</td>
+                <td>5</td>
+                <td>ビット割り当て</td>
+                <td>ビットごとに見る（下の図）</td>
+                <td>運転中、ヒーター出力あり、警報なし</td>
+            </tr>
+            <tr>
+                <td>積算運転時間</td>
+                <td>1 と 34464</td>
+                <td>符号なし 32 ビット、上位ワードが先</td>
+                <td>1 × 65536 + 34464</td>
+                <td>100000 秒</td>
+            </tr>
+        </table>
+
+        <figure class="rd-figure">
+            <span class="rd-title">状態のレジスタ（値が 5 のとき）</span>
+            <div class="rd-bits">
+                <div class="rd-bits-byte">
+                    <div class="rd-bits-row">
+                        <span class="rd-bit"><span class="rd-bit-no">15</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">14</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">13</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">12</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">11</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">10</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">9</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">8</span><span class="rd-bit-val">0</span></span>
+                    </div>
+                    <span class="rd-bits-name">上位バイト 00</span>
+                </div>
+                <div class="rd-bits-byte">
+                    <div class="rd-bits-row">
+                        <span class="rd-bit"><span class="rd-bit-no">7</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">6</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">5</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">4</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit"><span class="rd-bit-no">3</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit rd-on rd-mark"><span class="rd-bit-no">2</span><span class="rd-bit-val">1</span></span>
+                        <span class="rd-bit rd-mark"><span class="rd-bit-no">1</span><span class="rd-bit-val">0</span></span>
+                        <span class="rd-bit rd-on rd-mark"><span class="rd-bit-no">0</span><span class="rd-bit-val">1</span></span>
+                    </div>
+                    <span class="rd-bits-name">下位バイト 05</span>
+                </div>
+            </div>
+            <ul class="rd-legend">
+                <li><code>bit0 = 1</code> 運転中</li>
+                <li><code>bit1 = 0</code> 警報は出ていない</li>
+                <li><code>bit2 = 1</code> ヒーター出力あり</li>
+            </ul>
+            <figcaption>黄色のマスが 1 のビット。5 という数に意味はなく、マス 1 つ 1 つが別々の ON/OFF を表す。</figcaption>
+        </figure>
+
+        <h3>読み違えを防ぐ5つのコツ</h3>
+
+        <p>値がおかしくなる原因の多くは、表のどこかを読み飛ばしたことにあります。読み取りの設定を作る前に、次の5つを表で確かめます。それぞれの仕組みと、合わないときの調べ方は、<a href="nodered-plc-register-guide.html">PLCレジスタの値が合わないとき</a>で詳しく説明しています。</p>
+
+        <h4 id="tip-address">コツ 1：アドレスの数え方を確かめる</h4>
+
+        <p>箱の番号の書き方は、資料によって違います。MODBUS ノードの Address 欄に入れるのは、0 から数えた番号です。</p>
+
+        <table>
+            <tr>
+                <th>表の書き方</th>
+                <th>見分け方</th>
+                <th>Address 欄に入れる値</th>
+            </tr>
+            <tr>
+                <td>40001、30001 のような 5 桁の番号</td>
+                <td>先頭の行が 40001 や 30001 で始まる。先頭の 1 桁は箱の種類（4 は保持レジスタ、3 は入力レジスタ）</td>
+                <td>下 4 桁から 1 を引く（40001 → 0、40011 → 10）</td>
+            </tr>
+            <tr>
+                <td>0 から始まる番号</td>
+                <td>先頭の行が 0 で始まる。見出しが「アドレス」「オフセット」</td>
+                <td>そのまま入れる</td>
+            </tr>
+            <tr>
+                <td>16 進数の番号</td>
+                <td><code>0064H</code> や <code>0x0064</code> と書いてある。見出しに「HEX」とある</td>
+                <td>10 進数に直して入れる（0064H → 100）</td>
+            </tr>
+        </table>
+
+        <p>どの書き方か決められないときは、表示器などで値の分かっている箱を 1 つ読み、同じ値が届くかで確かめます。1 つ隣の箱の値が届いたら、数え方が 1 ずれています。番号の考え方は、<a href="nodered-modbus-node-guide.html#section3">MODBUS ノードガイドの「アドレスの 0 始まり問題」</a>にもあります。</p>
+
+        <h4>コツ 2：マイナスになる値かどうかを確かめる</h4>
+
+        <p>データ型の列に「符号あり」「signed」「INT16」とあれば、その箱はマイナスの値を表せます。このとき、届いた値が 32768 以上なら、65536 を引いた数が実際の値です。</p>
+
+        <table>
+            <tr>
+                <th>届いた値</th>
+                <th>符号ありとして読む</th>
+                <th>0.1 ℃ の単位を掛ける</th>
+            </tr>
+            <tr>
+                <td>253</td>
+                <td>253（32767 以下なのでそのまま）</td>
+                <td>25.3 ℃</td>
+            </tr>
+            <tr>
+                <td>65523</td>
+                <td>65523 − 65536 = −13</td>
+                <td>−1.3 ℃</td>
+            </tr>
+        </table>
+
+        <p>この確認を飛ばすと、ふだんは正しく読めて、氷点下になったときだけ 6552.3 ℃ のような値が出ます。プラスの値しか見ていない間は気づけません。詳しくは「<a href="nodered-plc-register-guide.html#s4">符号ありと符号なし</a>」にあります。</p>
+
+        <h4>コツ 3：単位の列で倍率を確かめる</h4>
+
+        <p>レジスタには整数しか入らないので、小数のある値は 10 倍や 100 倍にして入れてあります。単位の列に「0.1 ℃」とあれば、届いた値に 0.1 を掛けます。「×10」「小数点以下 1 桁」「分解能 0.1」と書く資料もあり、意味は同じです。フローで計算するときは、0.1 を掛ける代わりに 10 で割ります。答えは同じで、端数が付きません（理由は<a href="#s8">セクション 8</a>）。</p>
+
+        <p>倍率は行ごとに違うことがあります。温度は 0.1、電流は 0.01、のように、1 行ずつ確かめます。詳しくは「<a href="nodered-plc-register-guide.html#s6">生値と実際の値（スケーリング）</a>」にあります。</p>
+
+        <h4>コツ 4：箱を 2 つ使う値は、並びを確かめる</h4>
+
+        <p>データ型の列に「32 ビット」「2 ワード」「倍長」「DINT」「FLOAT」「REAL」とあれば、その値は箱を 2 つ使います。確かめることは2つあります。</p>
+
+        <ul>
+            <li><strong>2 個とも読む</strong>：Quantity に 2 個分を含めます。片方だけ読むと、65535 を超えた分が見えません</li>
+            <li><strong>どちらの箱が上位か</strong>：番号の小さい箱が上位ワードの機器と、下位ワードの機器があります。MODBUS の仕様書が決めているのは 16 ビットのレジスタ 1 個の送り方までで、2 つの箱にまたがる値の並びは書いていません。機器ごとに表で確かめます</li>
+        </ul>
+
+        <table>
+            <tr>
+                <th>表の書き方</th>
+                <th>届いた配列が [1, 34464] のとき</th>
+            </tr>
+            <tr>
+                <td>上位ワードが先（番号の小さい箱が上位）</td>
+                <td>1 × 65536 + 34464 = 100000</td>
+            </tr>
+            <tr>
+                <td>下位ワードが先（番号の小さい箱が下位）</td>
+                <td>34464 × 65536 + 1 = 2258632705</td>
+            </tr>
+        </table>
+
+        <p>並びを取り違えると、まったく違う値になります。PLC では、三菱電機の MELSEC-Q、オムロンの CJ2、キーエンスの KV-8000 のように、番号の小さい箱に下位 16 ビットを置く機種があります。一方で、上位ワードを先に置く計測器もあります。表に並びが書いていないときは、値の分かっている状態で両方を試します。試し方と、小数（FLOAT）の読み方は「<a href="nodered-plc-register-guide.html#s5">32bit の値は2つのレジスタに跨る</a>」にあります。</p>
+
+        <h4>コツ 5：ビットを割り当てた箱は、数として使わない</h4>
+
+        <p>データ型の列に「bit0：運転中」のような割り当てが書いてあれば、その箱は 16 個の ON/OFF の集まりです。届いた 5 や 13 という数をそのまま表示したり、大小を比べたりしても意味がありません。ビットを 1 つずつ取り出して使います。ビット番号は右端が 0 です。資料によっては 1 から数えるものもあるので、実機で 1 つの状態を切り替えて、どのビットが変わるかを確かめると確実です。詳しくは「<a href="nodered-plc-register-guide.html#s7">1つのレジスタに複数の情報</a>」にあります。</p>
+
+        <h2 id="s7">7. 読む前の確認リスト</h2>
+
+        <p>読み取りの設定を作る前に、通信仕様の表で次を確かめます。上から順に埋めると、設定と変換の内容が決まります。</p>
+
+        <table>
+            <tr>
+                <th>確かめること</th>
+                <th>表のどこを見るか</th>
+                <th>決まるもの</th>
+            </tr>
+            <tr>
+                <td>箱の種類</td>
+                <td>表の見出し、ファンクションコード、番号の先頭の桁</td>
+                <td>FC</td>
+            </tr>
+            <tr>
+                <td>アドレスの数え方</td>
+                <td>先頭の行の番号、見出しの「HEX」</td>
+                <td>Address</td>
+            </tr>
+            <tr>
+                <td>読む個数</td>
+                <td>読みたい行の範囲。箱を 2 つ使う行は 2 個と数える</td>
+                <td>Quantity</td>
+            </tr>
+            <tr>
+                <td>マイナスになるか</td>
+                <td>データ型の「符号あり」「signed」</td>
+                <td>届いた値の変換</td>
+            </tr>
+            <tr>
+                <td>倍率</td>
+                <td>単位の「0.1」「×10」</td>
+                <td>届いた値の変換</td>
+            </tr>
+            <tr>
+                <td>箱を 2 つ使う値の並び</td>
+                <td>データ型の「上位ワードが先」「下位ワードが先」</td>
+                <td>届いた値の変換</td>
+            </tr>
+            <tr>
+                <td>ビットの割り当て</td>
+                <td>データ型の「bit0：…」</td>
+                <td>届いた値の変換</td>
+            </tr>
+            <tr>
+                <td>照合に使う箱</td>
+                <td>表示器や設定画面で、いまの値が分かる行</td>
+                <td>最初に読んで確かめる箱</td>
+            </tr>
+        </table>
+
+        <p>最後の行が、読み違えを早く見つける決め手です。初めてつなぐ機器では、値の分かっている箱を最初に読み、表示器と同じ値になることを確かめてから、ほかの箱へ広げます。</p>
+
+        <h2 id="s8">8. サンプルフロー</h2>
+
+        <p>セクション 6 の温調計の表を、そのままフローにします。機器から届く配列は inject ノードで模擬するので、実機は要りません。</p>
+
+        <div class="tip">
+            <p><strong>公式サンプルについて：</strong>このガイドは特定のノードの解説ではないため、Node-RED に同梱の公式サンプルに当たるものがありません。以下のフローと演習の解答例は、サイト独自のものです。</p>
+        </div>
+
+        <div class="node-example">
+            <span class="node node-inject">inject<br><small>(届く配列を模擬)</small></span>
+            <span class="branch">
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-debug">debug<br><small>(届いた配列)</small></span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-change">change<br><small>(現在温度)</small></span><span class="arrow">→</span><span class="node node-debug">debug</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-change">change<br><small>(設定温度)</small></span><span class="arrow">→</span><span class="node node-debug">debug</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-change">change<br><small>(状態)</small></span><span class="arrow">→</span><span class="node node-debug">debug</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-change">change<br><small>(積算運転時間)</small></span><span class="arrow">→</span><span class="node node-debug">debug</span></span>
+            </span>
+        </div>
+
+        <p>図では inject を 1 つにまとめて描いています。実際のフローには inject が 2 つ（室温のとき、氷点下のとき）あり、どちらを押しても、同じ 5 本の配線に msg が流れます。</p>
+
+        <details>
+            <summary>📋 サンプルフロー（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "plcb_sample_tab",
+        "type": "tab",
+        "label": "PLCレジスタ入門: 表のとおりに読む",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "plcb_s_cmt_in",
+        "type": "comment",
+        "z": "plcb_sample_tab",
+        "name": "機器から届く値（inject で模擬）",
+        "info": "実機では、ここが Modbus-Read ノードになる。\nFC 3、Address 0、Quantity 5 で読むと、同じ形の配列が届く。",
+        "x": 200,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "plcb_s_inj_room",
+        "type": "inject",
+        "z": "plcb_sample_tab",
+        "name": "室温のとき [253, 300, 5, 1, 34464]",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[253, 300, 5, 1, 34464]",
+        "payloadType": "json",
+        "x": 220,
+        "y": 140,
+        "wires": [
+            [
+                "plcb_s_junc"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_s_inj_cold",
+        "type": "inject",
+        "z": "plcb_sample_tab",
+        "name": "氷点下のとき [65523, 65436, 1, 0, 3600]",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[65523, 65436, 1, 0, 3600]",
+        "payloadType": "json",
+        "x": 240,
+        "y": 220,
+        "wires": [
+            [
+                "plcb_s_junc"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_s_junc",
+        "type": "junction",
+        "z": "plcb_sample_tab",
+        "x": 480,
+        "y": 180,
+        "wires": [
+            [
+                "plcb_s_dbg_raw",
+                "plcb_s_chg_pv",
+                "plcb_s_chg_sv",
+                "plcb_s_chg_st",
+                "plcb_s_chg_rt"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_s_dbg_raw",
+        "type": "debug",
+        "z": "plcb_sample_tab",
+        "name": "届いた配列（生の値）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 680,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "plcb_s_cmt_rows",
+        "type": "comment",
+        "z": "plcb_sample_tab",
+        "name": "通信仕様の表の 1 行が、change ノード 1 個",
+        "info": "配列の何番目を読むかは、表のアドレスから決まる。\n読み方（符号、倍率、ビット、2 つの箱の並び）は、表のデータ型と単位の列から決まる。",
+        "x": 720,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "plcb_s_chg_pv",
+        "type": "change",
+        "z": "plcb_sample_tab",
+        "name": "現在温度（アドレス 0）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "(payload[0] &gt; 32767 ? payload[0] - 65536 : payload[0]) / 10",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 660,
+        "y": 200,
+        "wires": [
+            [
+                "plcb_s_dbg_pv"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_s_dbg_pv",
+        "type": "debug",
+        "z": "plcb_sample_tab",
+        "name": "現在温度（℃）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 940,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "plcb_s_chg_sv",
+        "type": "change",
+        "z": "plcb_sample_tab",
+        "name": "設定温度（アドレス 1）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "(payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1]) / 10",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 660,
+        "y": 260,
+        "wires": [
+            [
+                "plcb_s_dbg_sv"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_s_dbg_sv",
+        "type": "debug",
+        "z": "plcb_sample_tab",
+        "name": "設定温度（℃）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 940,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "plcb_s_chg_st",
+        "type": "change",
+        "z": "plcb_sample_tab",
+        "name": "状態（アドレス 2）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"運転中\": payload[2] % 2 = 1, \"警報\": $floor(payload[2] / 2) % 2 = 1, \"ヒーター出力\": $floor(payload[2] / 4) % 2 = 1}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 650,
+        "y": 320,
+        "wires": [
+            [
+                "plcb_s_dbg_st"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_s_dbg_st",
+        "type": "debug",
+        "z": "plcb_sample_tab",
+        "name": "状態",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 910,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "plcb_s_chg_rt",
+        "type": "change",
+        "z": "plcb_sample_tab",
+        "name": "積算運転時間（アドレス 3〜4）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload[3] * 65536 + payload[4]",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 690,
+        "y": 380,
+        "wires": [
+            [
+                "plcb_s_dbg_rt"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_s_dbg_rt",
+        "type": "debug",
+        "z": "plcb_sample_tab",
+        "name": "積算運転時間（秒）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 960,
+        "y": 380,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+
+        <p>フローは、左の「機器から届く値（inject で模擬）」と、右の「通信仕様の表の 1 行が、change ノード 1 個」の2つの部分に分かれています。どちらも、フローの中のコメントノードの名前です。</p>
+
+        <h4>機器から届く値（inject で模擬）</h4>
+
+        <p>inject ノードが2つあります。どちらも、Modbus-Read ノードが FC 3、Address 0、Quantity 5 で読んだときに届く配列を、そのまま <code>msg.payload</code> に入れて送ります。</p>
+
+        <table>
+            <tr>
+                <th>inject ノード</th>
+                <th>送る配列</th>
+                <th>想定している場面</th>
+            </tr>
+            <tr>
+                <td>室温のとき [253, 300, 5, 1, 34464]</td>
+                <td><code>[253, 300, 5, 1, 34464]</code></td>
+                <td>セクション 6 と同じ値。温度はプラス</td>
+            </tr>
+            <tr>
+                <td>氷点下のとき [65523, 65436, 1, 0, 3600]</td>
+                <td><code>[65523, 65436, 1, 0, 3600]</code></td>
+                <td>冷やしている装置。温度がマイナスなので、届く値が 65000 台になる</td>
+            </tr>
+        </table>
+
+        <p>2つの inject の右にある小さな四角は、配線をまとめる分岐点（ジャンクション）です。処理はせず、届いた msg をそのまま 5 本の配線へ送ります。一番上の debug ノード「届いた配列（生の値）」は、変換する前の配列を表示します。</p>
+
+        <p>実機につなぐときは、2つの inject を Modbus-Read ノード 1 つに置き換えます。右側の change ノードは、そのまま使えます。</p>
+
+        <h4>通信仕様の表の 1 行が、change ノード 1 個</h4>
+
+        <p>表の 4 行に対応して、change ノードが 4 つあります。どれも「値の代入」で、<code>msg.payload</code> を JSONata 式の計算結果に置き換えます。式の中の <code>payload[0]</code> は、届いた配列の先頭（アドレス 0 の箱）です。</p>
+
+        <table>
+            <tr>
+                <th>change ノード</th>
+                <th>表の行</th>
+                <th>JSONata 式</th>
+                <th>式がしていること</th>
+            </tr>
+            <tr>
+                <td>現在温度（アドレス 0）</td>
+                <td>40001　符号あり、0.1 ℃</td>
+                <td><code>(payload[0] &gt; 32767 ? payload[0] - 65536 : payload[0]) / 10</code></td>
+                <td>32767 を超えていたら 65536 を引き（コツ 2）、10 で割る（コツ 3）</td>
+            </tr>
+            <tr>
+                <td>設定温度（アドレス 1）</td>
+                <td>40002　符号あり、0.1 ℃</td>
+                <td><code>(payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1]) / 10</code></td>
+                <td>同じ読み方を、配列の 2 番目に当てる</td>
+            </tr>
+            <tr>
+                <td>状態（アドレス 2）</td>
+                <td>40003　ビット割り当て</td>
+                <td><code>{"運転中": payload[2] % 2 = 1, "警報": $floor(payload[2] / 2) % 2 = 1, "ヒーター出力": $floor(payload[2] / 4) % 2 = 1}</code></td>
+                <td>bit0、bit1、bit2 を 1 つずつ取り出し、名前を付けたオブジェクトにする（コツ 5）</td>
+            </tr>
+            <tr>
+                <td>積算運転時間（アドレス 3〜4）</td>
+                <td>40004 〜 40005　符号なし 32 ビット、上位ワードが先</td>
+                <td><code>payload[3] * 65536 + payload[4]</code></td>
+                <td>上位の箱に 65536 を掛け、下位の箱を足す（コツ 4）</td>
+            </tr>
+        </table>
+
+        <p>0.1 を掛ける代わりに 10 で割っているのは、コンピュータの小数の計算では、0.1 を掛けると端数が付くことがあるためです。たとえば 257 × 0.1 は 25.700000000000003 になります。257 ÷ 10 なら 25.7 です。</p>
+
+        <p>ビットを取り出す式は、次の考え方でできています。ある数を 2 で割った余りは、その数の bit0 です。bit1 を見たいときは、先に 2 で割って小数を切り捨て（<code>$floor</code>）、全体を右へ 1 ビットずらしてから、同じように余りを見ます。</p>
+
+        <table>
+            <tr>
+                <th>見たいビット</th>
+                <th>式</th>
+                <th>値が 5 のとき</th>
+            </tr>
+            <tr>
+                <td>bit0</td>
+                <td><code>payload[2] % 2 = 1</code></td>
+                <td>5 ÷ 2 の余りは 1 → true</td>
+            </tr>
+            <tr>
+                <td>bit1</td>
+                <td><code>$floor(payload[2] / 2) % 2 = 1</code></td>
+                <td>5 ÷ 2 = 2（切り捨て）、2 ÷ 2 の余りは 0 → false</td>
+            </tr>
+            <tr>
+                <td>bit2</td>
+                <td><code>$floor(payload[2] / 4) % 2 = 1</code></td>
+                <td>5 ÷ 4 = 1（切り捨て）、1 ÷ 2 の余りは 1 → true</td>
+            </tr>
+        </table>
+
+        <p>割る数は、bit0 から順に 1、2、4、8、16 と 2 倍ずつ大きくなります。bit15 なら 32768 で割ります。</p>
+
+        <h4>動かして確かめる</h4>
+
+        <p>フローを読み込んでデプロイし、inject ノードのボタンを上から順に押します。デバッグのサイドバーに、次の値が出ます。</p>
+
+        <table>
+            <tr>
+                <th>debug ノード</th>
+                <th>「室温のとき」を押す</th>
+                <th>「氷点下のとき」を押す</th>
+            </tr>
+            <tr>
+                <td>届いた配列（生の値）</td>
+                <td><code>[253, 300, 5, 1, 34464]</code></td>
+                <td><code>[65523, 65436, 1, 0, 3600]</code></td>
+            </tr>
+            <tr>
+                <td>現在温度（℃）</td>
+                <td>25.3</td>
+                <td>−1.3</td>
+            </tr>
+            <tr>
+                <td>設定温度（℃）</td>
+                <td>30</td>
+                <td>−10</td>
+            </tr>
+            <tr>
+                <td>状態</td>
+                <td>運転中 true、警報 false、ヒーター出力 true</td>
+                <td>運転中 true、警報 false、ヒーター出力 false</td>
+            </tr>
+            <tr>
+                <td>積算運転時間（秒）</td>
+                <td>100000</td>
+                <td>3600</td>
+            </tr>
+        </table>
+
+        <p>「氷点下のとき」では、届いた 65523 が −1.3 に直っています。change ノード「現在温度（アドレス 0）」の式を <code>payload[0] / 10</code> に書き換えてデプロイし、もう一度押すと、6552.3 が出ます。コツ 2 の確認を飛ばしたときに起きることを、ここで確かめられます。確かめたら、式を元に戻します。</p>
+
+        <h2 id="s9">9. 演習問題</h2>
+
+        <p>どの演習も、機器から届く配列を inject ノードで模擬します。inject ノードの <code>msg.payload</code> の型を「JSON」にして、問題文の配列を入れてください。</p>
+
+        <div class="exercise">
+            <h3>演習1：電力計の表を読む<span class="difficulty difficulty-easy">初級</span></h3>
+            <p>電力計の取扱説明書に、次の表があります。</p>
+            <p class="table-title">電力計の通信仕様（架空の例）。入力レジスタ、読み出しはファンクションコード 04</p>
+            <table>
+                <tr>
+                    <th>レジスタ番号</th>
+                    <th>名称</th>
+                    <th>データ型</th>
+                    <th>単位</th>
+                    <th>R/W</th>
+                </tr>
+                <tr>
+                    <td>30001</td>
+                    <td>電圧</td>
+                    <td>符号なし 16 ビット</td>
+                    <td>0.1 V</td>
+                    <td>R</td>
+                </tr>
+                <tr>
+                    <td>30002</td>
+                    <td>電流</td>
+                    <td>符号なし 16 ビット</td>
+                    <td>0.01 A</td>
+                    <td>R</td>
+                </tr>
+            </table>
+            <ol>
+                <li>この 2 個の箱を Modbus-Read ノードで読むとき、FC、Address、Quantity に入れる値を答えなさい。</li>
+                <li>機器から <code>[1015, 523]</code> が届きました。電圧と電流を実際の値に直して、別々の debug ノードに表示するフローを作りなさい。</li>
+            </ol>
+            <p><strong>成功の条件：</strong>inject ノードのボタンを押すと、デバッグのサイドバーに 101.5 と 5.23 が出る。</p>
+            <p><strong>💼 使いどころ:</strong> 取扱説明書の表から、読み取りの設定と値の変換を自分で決める場面で使います。</p>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>番号が 3 で始まるのは入力レジスタです。Address は、番号の下 4 桁から 1 を引きます。</p>
+                <p>倍率は行ごとに違います。change ノードを 2 つ置き、「値の代入」で <code>msg.payload</code> に JSONata 式を設定します。0.1 を掛ける代わりに 10 で割ると、端数が付きません。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例</summary>
+                <p>設問 1 の答えは、FC が「FC 4: Read Input Registers」、Address が 0、Quantity が 2 です。</p>
+                <div class="flow-json">[
+    {
+        "id": "plcb_ex1_tab",
+        "type": "tab",
+        "label": "演習1 電力計の電圧と電流",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "plcb_e1_inj",
+        "type": "inject",
+        "z": "plcb_ex1_tab",
+        "name": "電力計から届いた値 [1015, 523]",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[1015, 523]",
+        "payloadType": "json",
+        "x": 210,
+        "y": 120,
+        "wires": [
+            [
+                "plcb_e1_chg_v",
+                "plcb_e1_chg_a"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e1_chg_v",
+        "type": "change",
+        "z": "plcb_ex1_tab",
+        "name": "電圧（アドレス 0）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload[0] / 10",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 480,
+        "y": 80,
+        "wires": [
+            [
+                "plcb_e1_dbg_v"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e1_dbg_v",
+        "type": "debug",
+        "z": "plcb_ex1_tab",
+        "name": "電圧（V）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "plcb_e1_chg_a",
+        "type": "change",
+        "z": "plcb_ex1_tab",
+        "name": "電流（アドレス 1）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload[1] / 100",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 480,
+        "y": 160,
+        "wires": [
+            [
+                "plcb_e1_dbg_a"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e1_dbg_a",
+        "type": "debug",
+        "z": "plcb_ex1_tab",
+        "name": "電流（A）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 160,
+        "wires": []
+    }
+]</div>
+                <p>change ノード「電圧（アドレス 0）」の式は <code>payload[0] / 10</code>、「電流（アドレス 1）」の式は <code>payload[1] / 100</code> です。どちらも符号なしなので、65536 を引く処理は要りません。</p>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習2：箱を 2 つ使う値を読む<span class="difficulty difficulty-medium">中級</span></h3>
+            <p>生産数のカウンタの資料に、次の行があります。</p>
+            <p class="table-title">カウンタの通信仕様（架空の例）。保持レジスタ、読み出しはファンクションコード 03</p>
+            <table>
+                <tr>
+                    <th>レジスタ番号</th>
+                    <th>名称</th>
+                    <th>データ型</th>
+                    <th>単位</th>
+                    <th>R/W</th>
+                </tr>
+                <tr>
+                    <td>40011 〜 40012</td>
+                    <td>生産数の累計</td>
+                    <td>符号なし 32 ビット（下位ワードが先）</td>
+                    <td>個</td>
+                    <td>R</td>
+                </tr>
+            </table>
+            <ol>
+                <li>この値を Modbus-Read ノードで読むとき、FC、Address、Quantity に入れる値を答えなさい。</li>
+                <li>機器から <code>[34464, 1]</code> が届きました。生産数の累計を debug ノードに表示するフローを作りなさい。</li>
+                <li>並びを「上位ワードが先」と取り違えると、いくつになるかを確かめなさい。</li>
+            </ol>
+            <p><strong>成功の条件：</strong>inject ノードのボタンを押すと、デバッグのサイドバーに 100000 が出る。取り違えた場合の値として 2258632705 が出る。</p>
+            <p><strong>💼 使いどころ:</strong> 65535 を超える積算値（生産数、電力量、運転時間）を読む場面で使います。</p>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>「下位ワードが先」は、番号の小さい箱（配列の先頭）が下位、という意味です。上位の箱に 65536 を掛けて、下位の箱を足します。</p>
+                <p>取り違えた場合は、掛ける相手を入れ替えた式を、もう 1 つの change ノードに書きます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例</summary>
+                <p>設問 1 の答えは、FC が「FC 3: Read Holding Registers」、Address が 10、Quantity が 2 です。</p>
+                <div class="flow-json">[
+    {
+        "id": "plcb_ex2_tab",
+        "type": "tab",
+        "label": "演習2 2つの箱にまたがる生産数",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "plcb_e2_inj",
+        "type": "inject",
+        "z": "plcb_ex2_tab",
+        "name": "カウンタから届いた値 [34464, 1]",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[34464, 1]",
+        "payloadType": "json",
+        "x": 210,
+        "y": 120,
+        "wires": [
+            [
+                "plcb_e2_chg_ok",
+                "plcb_e2_chg_ng"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e2_chg_ok",
+        "type": "change",
+        "z": "plcb_ex2_tab",
+        "name": "生産数（下位ワードが先）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload[1] * 65536 + payload[0]",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 500,
+        "y": 80,
+        "wires": [
+            [
+                "plcb_e2_dbg_ok"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e2_dbg_ok",
+        "type": "debug",
+        "z": "plcb_ex2_tab",
+        "name": "生産数（個）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 750,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "plcb_e2_chg_ng",
+        "type": "change",
+        "z": "plcb_ex2_tab",
+        "name": "並びを取り違えた場合",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload[0] * 65536 + payload[1]",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 490,
+        "y": 160,
+        "wires": [
+            [
+                "plcb_e2_dbg_ng"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e2_dbg_ng",
+        "type": "debug",
+        "z": "plcb_ex2_tab",
+        "name": "取り違えた値",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 750,
+        "y": 160,
+        "wires": []
+    }
+]</div>
+                <p>正しい式は <code>payload[1] * 65536 + payload[0]</code> で、100000 になります。取り違えた式 <code>payload[0] * 65536 + payload[1]</code> は 2258632705 になります。取り違えても、エラーにはならず、数として読めてしまいます。この例では、生産数として桁が大きすぎることから誤りに気づけます。生産数が 100 個のとき（届く配列は <code>[100, 0]</code>）も、取り違えた式は 6553600 になります。現場の表示器など、正しい値が分かるものと見比べるか、表で並びを確かめておくのが確実です。</p>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習3：マイナスの温度とビットを読む<span class="difficulty difficulty-hard">上級</span></h3>
+            <p>冷凍庫のコントローラの資料に、次の表があります。アドレスは 16 進数で書いてあります。</p>
+            <p class="table-title">冷凍庫コントローラの通信仕様（架空の例）。保持レジスタ、読み出しはファンクションコード 03。アドレスは 0 始まり</p>
+            <table>
+                <tr>
+                    <th>アドレス（HEX）</th>
+                    <th>名称</th>
+                    <th>データ型</th>
+                    <th>単位</th>
+                    <th>R/W</th>
+                </tr>
+                <tr>
+                    <td>0020</td>
+                    <td>庫内温度</td>
+                    <td>符号あり 16 ビット</td>
+                    <td>0.1 ℃</td>
+                    <td>R</td>
+                </tr>
+                <tr>
+                    <td>0021</td>
+                    <td>状態</td>
+                    <td>ビット割り当て<br>bit0：運転中<br>bit3：扉が開いている<br>bit15：異常</td>
+                    <td>なし</td>
+                    <td>R</td>
+                </tr>
+            </table>
+            <ol>
+                <li>この 2 個の箱を Modbus-Read ノードで読むとき、FC、Address、Quantity に入れる値を答えなさい。</li>
+                <li>機器から <code>[65356, 32769]</code> が届きました。庫内温度を実際の値に直し、状態を「運転中」「扉が開いている」「異常」の3つの true / false に直して、debug ノードに表示するフローを作りなさい。</li>
+            </ol>
+            <p><strong>成功の条件：</strong>inject ノードのボタンを押すと、デバッグのサイドバーに −18 と、運転中が true、扉が開いているが false、異常が true のオブジェクトが出る。</p>
+            <p><strong>💼 使いどころ:</strong> 氷点下になる温度と、複数の状態をまとめたレジスタを、1 台の機器から読む場面で使います。</p>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>16 進数の 0020 は、10 進数の 32 です。アドレスは 0 始まりと書いてあるので、1 は引きません。</p>
+                <p>温度は符号ありです。届いた値が 32767 を超えていたら 65536 を引き、そのあと 10 で割ります。</p>
+                <p>ビットは、bit3 なら 8 で、bit15 なら 32768 で割って切り捨て、2 で割った余りを見ます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例</summary>
+                <p>設問 1 の答えは、FC が「FC 3: Read Holding Registers」、Address が 32、Quantity が 2 です。</p>
+                <div class="flow-json">[
+    {
+        "id": "plcb_ex3_tab",
+        "type": "tab",
+        "label": "演習3 冷凍庫の温度と状態",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "plcb_e3_inj",
+        "type": "inject",
+        "z": "plcb_ex3_tab",
+        "name": "冷凍庫から届いた値 [65356, 32769]",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[65356, 32769]",
+        "payloadType": "json",
+        "x": 220,
+        "y": 120,
+        "wires": [
+            [
+                "plcb_e3_chg_t",
+                "plcb_e3_chg_s"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e3_chg_t",
+        "type": "change",
+        "z": "plcb_ex3_tab",
+        "name": "庫内温度（アドレス 32）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "(payload[0] &gt; 32767 ? payload[0] - 65536 : payload[0]) / 10",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 500,
+        "y": 80,
+        "wires": [
+            [
+                "plcb_e3_dbg_t"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e3_dbg_t",
+        "type": "debug",
+        "z": "plcb_ex3_tab",
+        "name": "庫内温度（℃）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 750,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "plcb_e3_chg_s",
+        "type": "change",
+        "z": "plcb_ex3_tab",
+        "name": "状態（アドレス 33）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"運転中\": payload[1] % 2 = 1, \"扉が開いている\": $floor(payload[1] / 8) % 2 = 1, \"異常\": $floor(payload[1] / 32768) % 2 = 1}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 490,
+        "y": 160,
+        "wires": [
+            [
+                "plcb_e3_dbg_s"
+            ]
+        ]
+    },
+    {
+        "id": "plcb_e3_dbg_s",
+        "type": "debug",
+        "z": "plcb_ex3_tab",
+        "name": "状態",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 720,
+        "y": 160,
+        "wires": []
+    }
+]</div>
+                <p>温度は 65356 − 65536 = −180 で、10 で割って −18 ℃ です。状態の 32769 は 16 進数で 8001 なので、1 になっているのは bit15 と bit0 です。bit3 は 0 なので、扉は閉まっています。</p>
+            </details>
+        </div>
+
+        <h2 id="s10">10. まとめ</h2>
+
+        <table>
+            <tr>
+                <th>論点</th>
+                <th>要点</th>
+            </tr>
+            <tr>
+                <td>レジスタ</td>
+                <td>PLC や機器が値を置く、番号のついた 16 ビットの箱。入るのは 0 〜 65535 の整数</td>
+            </tr>
+            <tr>
+                <td>値の出どころ</td>
+                <td>PLC のプログラムや機器自身が書く。Node-RED は番号を指定して読む</td>
+            </tr>
+            <tr>
+                <td>箱の割り当て</td>
+                <td>外からは分からない。機器は取扱説明書の通信の章、PLC は設備の割り付けの資料で調べる</td>
+            </tr>
+            <tr>
+                <td>箱の種類</td>
+                <td>ビットの箱とワードの箱。MODBUS では、読み取り専用かどうかと合わせて4種類</td>
+            </tr>
+            <tr>
+                <td>プロトコル</td>
+                <td>MODBUS のほかにメーカー独自のものがある。「どの箱の、何番から、いくつ」を指定する点は同じ</td>
+            </tr>
+            <tr>
+                <td>通信仕様の表</td>
+                <td>番号、データ型、単位、R/W の列から、読み取りの設定と値の変換が決まる</td>
+            </tr>
+            <tr>
+                <td>5つのコツ</td>
+                <td>アドレスの数え方、符号、倍率、箱を 2 つ使う値の並び、ビットの割り当てを、読む前に表で確かめる</td>
+            </tr>
+        </table>
+
+        <h3>次に読むガイド</h3>
+
+        <ul>
+            <li><a href="nodered-modbus-node-guide.html#section2">MODBUS ノードガイド</a>：ノードのインストールと設定、シミュレータを使った演習。ここで、実際にレジスタを読みます</li>
+            <li><a href="nodered-plc-register-guide.html">PLCレジスタの値が合わないとき</a>：読めた値がおかしいときに、原因を症状から絞り込む</li>
+            <li><a href="nodered-buffer-parser-node-guide.html">buffer-parser ノードガイド</a>：値の変換を、式を書かずに設定で済ませる</li>
+            <li><a href="nodered-change-node-guide.html">Change ノードガイド</a>、<a href="nodered-jsonata-guide.html">JSONata ガイド</a>：サンプルフローで使った「値の代入」と式の書き方</li>
+        </ul>
+
+        <h2 id="s11">11. トラブルシューティング</h2>
+
+        <table>
+            <tr>
+                <th>症状</th>
+                <th>原因</th>
+                <th>対処</th>
+            </tr>
+            <tr>
+                <td>サンプルフローの debug に何も出ない</td>
+                <td>デプロイしていない、またはデバッグのサイドバーを開いていない</td>
+                <td>右上の「デプロイ」を押し、サイドバーの虫のアイコンのタブを開いてから、inject のボタンを押す</td>
+            </tr>
+            <tr>
+                <td>演習で作った change ノードの結果に、式の文字がそのまま出る</td>
+                <td>「代入する値」の型が「文字列」のままになっている</td>
+                <td>「代入する値」の欄の左にある型の選択を「JSONata式」にする</td>
+            </tr>
+            <tr>
+                <td>inject ノードから配列ではなく文字列が届く</td>
+                <td><code>msg.payload</code> の型が「文字列」のままになっている</td>
+                <td>型を「JSON」にして、<code>[1015, 523]</code> のように入れる</td>
+            </tr>
+            <tr>
+                <td>通信仕様の表が見つからない</td>
+                <td>相手が PLC で、割り当てが設備ごとに決まっている</td>
+                <td>設備のメーカーか保全の担当者に、デバイスの割り付けの資料を頼む（<a href="#s2">セクション 2</a>）</td>
+            </tr>
+            <tr>
+                <td>実機で読んだ値が、表と合わない</td>
+                <td>アドレス、符号、倍率、並び、ビットのどれかの読み違い</td>
+                <td><a href="#s7">確認リスト</a>を上から見直す。直らないときは <a href="nodered-plc-register-guide.html">PLCレジスタの値が合わないとき</a>へ進む</td>
+            </tr>
+        </table>
+    </div>
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

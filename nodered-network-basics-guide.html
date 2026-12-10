@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED 通信の基礎：ネットワーク入門</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        h1 {
+            color: #8f0000;
+            border-bottom: 3px solid #8f0000;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #c00000;
+            margin-top: 30px;
+            border-left: 5px solid #c00000;
+            padding-left: 15px;
+        }
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        h4 {
+            color: #666;
+            margin-top: 20px;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .page-nav {
+            background: #eef5ff;
+            border: 2px solid #4a90e2;
+            border-radius: 8px;
+            padding: 18px 24px;
+            margin-bottom: 25px;
+        }
+        .page-nav p {
+            margin: 6px 0;
+        }
+        .page-nav .label {
+            display: block;
+            font-weight: bold;
+            color: #2c5282;
+        }
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .tip {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .warning {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .layer-diagram {
+            background: #fafafa;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        .where-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 5px solid #1976d2;
+            padding: 22px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        .where-box h3 {
+            margin-top: 0;
+            color: #0d47a1;
+        }
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .role-card {
+            background: white;
+            border: 2px solid #4a90e2;
+            border-radius: 8px;
+            padding: 16px 18px;
+        }
+        .role-card h4 {
+            margin: 0 0 8px 0;
+            color: #1976d2;
+        }
+        .role-card .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            background: #4a90e2;
+            color: white;
+            margin-left: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #e2d96e;
+            color: #333;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        ul, ol {
+            padding-left: 25px;
+        }
+        li {
+            margin: 8px 0;
+        }
+        .scenario-box {
+            background: #fff8e1;
+            border: 2px solid #ffb300;
+            border-radius: 10px;
+            padding: 20px 25px;
+            margin: 25px 0;
+        }
+        .scenario-box h3 {
+            margin-top: 0;
+            color: #e65100;
+        }
+        .scenario-flow {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 12px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        .next-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 5px solid #1976d2;
+            padding: 20px 25px;
+            margin: 30px 0 10px;
+            border-radius: 6px;
+        }
+        .next-box h3 {
+            margin-top: 0;
+            color: #0d47a1;
+        }
+        .next-box a {
+            color: #1565c0;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .next-box a:hover {
+            text-decoration: underline;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+        }
+        .highlight-word {
+            background: #fff59d;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        /* このガイド固有: 通信タイプのカード */
+        .proto-card {
+            background: #fafafa;
+            border: 2px solid #ddd;
+            border-left: 6px solid #888;
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin: 18px 0;
+        }
+        .proto-card h3 {
+            margin-top: 0;
+        }
+        .proto-card .analogy {
+            color: #6a1b9a;
+            font-weight: bold;
+        }
+        .proto-card.http   { border-left-color: #3f51b5; }
+        .proto-card.ws     { border-left-color: #00897b; }
+        .proto-card.mqtt   { border-left-color: #e65100; }
+        .proto-card.tcp    { border-left-color: #5d4037; }
+        .proto-card.udp    { border-left-color: #c2185b; }
+        .proto-card.modbus { border-left-color: #455a64; }
+        /* URL分解図 */
+        .url-parts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.05em;
+            margin: 15px 0 5px;
+        }
+        .url-parts span {
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .u-scheme { background: #e3f2fd; color: #0d47a1; }
+        .u-host   { background: #e8f5e9; color: #1b5e20; }
+        .u-port   { background: #fff3e0; color: #e65100; }
+        .u-path   { background: #f3e5f5; color: #4a148c; }
+        /* 漫画風の図 */
+        .comic { display: block; width: 100%; max-width: 560px; height: auto; margin: 12px auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+    </style>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <h1>通信の基礎：ネットワーク入門</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <div class="page-nav">
+            <p><span class="label">📖 このページの前提</span>第0章と基本ノード（Inject／Debug／Function など）を一通り触った方を想定しています。<a href="nodered-chapter0-iot-overview.html">第0章⑤ IoT全体像</a>で「通信層」という言葉が出てきましたが、その<strong>通信そのもののしくみ</strong>を、HTTP などの専門用語が登場する前に押さえるのがこのページの役目です。</p>
+            <p><span class="label">🎯 得られるもの</span>「サーバーとクライアント」「IPアドレス・ポート・URL」「プロトコルの型（5種類）」が分かり、<strong>どの通信をいつ使うか</strong>の早見表が手に入ります。HTTP／WebSocket／MQTT／TCP／UDP の各ガイドへ、迷わず進めるようになります。</p>
+            <p><span class="label">📖 別バージョン</span>HTTP や MQTT の下で動いている Ethernet、IP、TCP、DNS、TLS を、「困った」と「生まれた」の順にたどる<a href="nodered-network-origin-guide.html">成り立ちから見る通信の基礎</a>もあります。どちらから読んでも構いません。</p>
+            <p><span class="label">📘 用語を忘れたら</span>このページ末尾の<a href="#glossary">用語集</a>、または<a href="nodered-chapter0-what-is-program.html#glossary">第0章①の用語辞典</a>に戻れます。</p>
+            <p><span class="label">➡️ 次に読むページ</span><a href="nodered-http-node-guide.html">HTTP In / Response / Request ガイド</a></p>
+        </div>
+
+        <p>Network（ネットワーク）セクションの各ガイドは、いきなり「HTTP」「リクエスト」「ポート」といった言葉から始まります。でも、それらは通信という大きな地図の中の一地点にすぎません。地図を持たずに歩き出すと迷子になります。</p>
+        <p>このページでは、身近なたとえ話だけを頼りに通信の全体像をつかみます。専門用語は最後にまとめて回収するので、いま分からない単語があっても読み飛ばして大丈夫です。</p>
+
+        <h2>1. そもそも「通信」とは？</h2>
+        <p><strong>通信</strong>とは、ひとことで言えば「離れた相手とデータをやり取りすること」です。人間同士のやり取りに置き換えると、実は方法がいくつもあることに気づきます。</p>
+
+        <div class="role-grid">
+            <div class="role-card">
+                <h4>📮 手紙を送る</h4>
+                <p>宛先を書いて投函すると、後で相手に届く。送りっぱなしで、その場の返事は期待しない。</p>
+            </div>
+            <div class="role-card">
+                <h4>📞 電話で話す</h4>
+                <p>つながっている間、お互いがいつでも話せる。双方向で、リアルタイム。</p>
+            </div>
+            <div class="role-card">
+                <h4>🏪 お店で注文する</h4>
+                <p>こちらが「これください」と頼むと、店員が品物を返してくれる。要求して、応答が返る往復型。</p>
+            </div>
+            <div class="role-card">
+                <h4>📰 雑誌を定期購読する</h4>
+                <p>出版社が発行すると、購読を申し込んだ全員に届く。発行側と受け取り側が直接知り合う必要はない。</p>
+            </div>
+            <div class="role-card">
+                <h4>🔦 見回り点検する</h4>
+                <p>担当者が定期的に各機械を回り「いま何度？」と聞いて値を控える。こちらから定期的に問い合わせる方式。</p>
+            </div>
+        </div>
+
+        <p>コンピュータの通信も、まさにこの 5 つのやり方をそのまま電子化したものです。この後で出てくる HTTP・WebSocket・MQTT・TCP/UDP・MODBUS は、それぞれ上のどれかに対応しています。<strong>新しい概念はありません</strong>。日常にある「やり取りの形」を、機械同士でやっているだけです。</p>
+
+        <div class="tip">
+            <strong>ここだけ覚えれば OK</strong><br>
+            通信とは「誰が、どこへ、どんな形でデータを送るか」を決めること。この後で、「誰が（登場人物）」「どこへ（住所）」「どんな形で（プロトコル）」を順番に見ていきます。
+        </div>
+
+        <h2>2. 登場人物：クライアントとサーバー</h2>
+        <p>通信には必ず 2 つの役割が登場します。</p>
+
+        <div class="role-grid">
+            <div class="role-card">
+                <h4>🙋 クライアント <span class="badge">頼む側</span></h4>
+                <p>サービスをお願いする側。お店でいう「お客さん」。「このデータちょうだい」「これ処理して」と要求を出します。</p>
+            </div>
+            <div class="role-card">
+                <h4>🏪 サーバー <span class="badge">応える側</span></h4>
+                <p>要求に応える側。お店でいう「店員」。待ち構えていて、頼まれたら品物（データ）を返します。</p>
+            </div>
+        </div>
+
+        <svg class="comic" viewBox="0 0 440 170" role="img" aria-label="クライアントが「東京の天気ちょうだい」と頼み、サーバーが「晴れ 25℃ です」と応える" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="m1k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="m1r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m1g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="m1b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="m1o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="48" y="78" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="52" y="82" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="66" y="110" width="8" height="5" fill="#37474f"/><rect x="58" y="115" width="24" height="3" rx="1" fill="#37474f"/><circle cx="64" cy="90" r="2.2" fill="#37474f"/><circle cx="76" cy="90" r="2.2" fill="#37474f"/><line x1="65" y1="99" x2="75" y2="99" stroke="#37474f" stroke-width="2"/><text x="70" y="132" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">クライアント（頼む側）</text><rect x="352" y="66" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="358" y1="102" x2="382" y2="102" stroke="#37474f" stroke-width="1.5"/><line x1="358" y1="108" x2="382" y2="108" stroke="#37474f" stroke-width="1.5"/><path d="M362 79 q3 -4 6 0 M372 79 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M364 85 Q370 92 376 85" fill="none" stroke="#37474f" stroke-width="2"/><text x="370" y="130" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">サーバー（応える側）</text><rect x="159.0" y="52" width="122" height="20" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="220" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">東京の天気ちょうだい</text><rect x="173.3" y="118" width="93.4" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="220" y="132" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">晴れ 25℃ です</text><line x1="110" y1="80" x2="335" y2="80" stroke="#1976d2" stroke-width="2" marker-end="url(#m1b)"/><line x1="335" y1="110" x2="110" y2="110" stroke="#2e7d32" stroke-width="2" marker-end="url(#m1g)"/><text x="220" y="30" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">お店でいう「お客さん」と「店員」</text></svg>
+
+        <p>「サーバー」は「サーブ（serve＝給仕する）する人」、「クライアント」は「お得意さん（client）」が語源です。意味そのままです。お店（サーバー）はいつでも開いていて、お客さん（クライアント）が来たら応対する、という関係です。</p>
+
+        <p>ここで一つ、つまずきやすい点を補っておきます。「サーバー」「クライアント」と聞くと、ラックに並んだ機械や特定のパソコンといったハードウェアそのものを思い浮かべがちです。けれども通信の文脈で指しているのは、その機械の上で動いている通信ソフトウェア（アプリケーション）の役割です。だからこそ、同じ 1 台のパソコンが、ある通信では要求を出すソフト（クライアント）を動かし、別の通信では待ち受けるソフト（サーバー）を動かす、ということがふつうに起こります。<strong>役割を担うのは機械ではなくソフトウェアです。</strong></p>
+
+        <div class="where-box">
+            <h3>Node-RED は「両方」になれる</h3>
+            <p>ここが Node-RED の面白いところです。Node-RED はクライアントにもサーバーにもなれます。</p>
+            <svg class="comic" viewBox="0 0 440 170" role="img" aria-label="Node-RED は、ブラウザからの要求を待ち受けるときはサーバー、外部の天気 API に聞きに行くときはクライアントになる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="m2k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="m2r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m2g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="m2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="m2o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="33" y="78" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="37" y="82" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="51" y="110" width="8" height="5" fill="#37474f"/><rect x="43" y="115" width="24" height="3" rx="1" fill="#37474f"/><circle cx="49" cy="90" r="2.2" fill="#37474f"/><circle cx="61" cy="90" r="2.2" fill="#37474f"/><line x1="50" y1="99" x2="60" y2="99" stroke="#37474f" stroke-width="2"/><text x="55" y="132" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブラウザ</text><rect x="198" y="78" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="202" y="82" width="36" height="24" rx="2" fill="#fbe9e7"/><rect x="216" y="110" width="8" height="5" fill="#37474f"/><rect x="208" y="115" width="24" height="3" rx="1" fill="#37474f"/><path d="M212 90 q3 -4 6 0 M222 90 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M213 96 Q220 104 227 96" fill="none" stroke="#37474f" stroke-width="2"/><text x="220" y="132" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">Node-RED</text><rect x="367" y="66" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="373" y1="102" x2="397" y2="102" stroke="#37474f" stroke-width="1.5"/><line x1="373" y1="108" x2="397" y2="108" stroke="#37474f" stroke-width="1.5"/><circle cx="380" cy="79" r="2.2" fill="#37474f"/><circle cx="390" cy="79" r="2.2" fill="#37474f"/><line x1="380" y1="87" x2="390" y2="87" stroke="#37474f" stroke-width="2"/><text x="385" y="130" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">天気 API</text><rect x="78.0" y="28.0" width="118" height="24" rx="5" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/><text x="137" y="43.96" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">ここではサーバー</text><rect x="238.0" y="28.0" width="130" height="24" rx="5" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/><text x="303" y="43.96" font-size="11" fill="#1976d2" text-anchor="middle" font-weight="bold">ここではクライアント</text><text x="137" y="125" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">http in</text><text x="303" y="125" font-size="11" fill="#1976d2" text-anchor="middle" font-weight="bold">http request</text><line x1="82" y1="90" x2="190" y2="90" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2g)"/><line x1="250" y1="90" x2="360" y2="90" stroke="#1976d2" stroke-width="2" marker-end="url(#m2b)"/></svg>
+            <ul>
+                <li><strong>クライアントとして</strong>: 外部の天気APIに「東京の天気ちょうだい」と聞きに行く（<code>http request</code> ノード）</li>
+                <li><strong>サーバーとして</strong>: 自分が窓口を開いて、外部からのアクセスを待ち受ける（<code>http in</code> ノード）</li>
+            </ul>
+            <p>どちらの役をやらせるかで、使うノードが変わります。「いま自分はお客さん側？お店側？」を意識すると、ノード選びで迷わなくなります。</p>
+        </div>
+
+        <h2>3. 住所のしくみ：どうやって相手を見つける？</h2>
+        <p>手紙を出すには宛先が要ります。通信も同じで、相手を特定する「住所」が必要です。コンピュータの世界の住所は、建物にたとえると分かりやすいです。</p>
+
+        <table>
+            <tr>
+                <th>通信の用語</th>
+                <th>建物でたとえると</th>
+                <th>具体例</th>
+            </tr>
+            <tr>
+                <td><strong>IPアドレス</strong></td>
+                <td>建物の住所（番地）</td>
+                <td><code>192.168.1.10</code></td>
+            </tr>
+            <tr>
+                <td><strong>ポート番号</strong></td>
+                <td>建物内の部屋番号や窓口番号</td>
+                <td><code>80</code>（Web窓口）、<code>1883</code>（MQTT窓口）</td>
+            </tr>
+            <tr>
+                <td><strong>ホスト名 / ドメイン</strong></td>
+                <td>建物の看板の名前</td>
+                <td><code>example.com</code></td>
+            </tr>
+            <tr>
+                <td><strong>DNS</strong></td>
+                <td>電話帳（名前 → 住所の変換）</td>
+                <td><code>example.com</code> → <code>93.184.216.34</code></td>
+            </tr>
+        </table>
+
+        <h3>IPアドレス＝建物の住所</h3>
+        <p>ネットワーク上のすべての機器には、世界で（あるいは社内で）重複しない番号が割り当てられます。これが <strong>IPアドレス</strong>です。<code>192.168.1.10</code> のような4つの数字でできています。手紙の宛先住所にあたります。</p>
+
+        <h3>ポート番号＝部屋番号</h3>
+        <p>1つの建物（＝1台のコンピュータ）の中には、いくつもの窓口があります。「Web の問い合わせはこの窓口」「メールはあの窓口」と分かれていて、その窓口番号が<strong>ポート番号</strong>です。よく使う番号は世界共通で決まっています。</p>
+
+        <table>
+            <tr>
+                <th>ポート番号</th>
+                <th>用途（窓口）</th>
+                <th>関連プロトコル</th>
+            </tr>
+            <tr>
+                <td><code>80</code></td>
+                <td>Web（暗号化なし）</td>
+                <td>HTTP</td>
+            </tr>
+            <tr>
+                <td><code>443</code></td>
+                <td>Web（暗号化あり）</td>
+                <td>HTTPS</td>
+            </tr>
+            <tr>
+                <td><code>1883</code></td>
+                <td>IoTメッセージ</td>
+                <td>MQTT</td>
+            </tr>
+            <tr>
+                <td><code>502</code></td>
+                <td>産業機器の通信</td>
+                <td>Modbus TCP</td>
+            </tr>
+            <tr>
+                <td><code>1880</code></td>
+                <td>Node-RED エディタ自身</td>
+                <td>（Node-RED の管理画面）</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <strong><code>1880</code> はもうおなじみ</strong><br>
+            ブラウザで Node-RED を開くとき <code>http://localhost:1880</code> と打ちますね。この <code>1880</code> がまさにポート番号です。「自分のパソコン（localhost）の 1880 番窓口にいる Node-RED に、Web（http）でアクセスする」という意味だったのです。
+        </div>
+
+        <h3>DNS＝電話帳</h3>
+        <p>人間は <code>93.184.216.34</code> のような数字を覚えられないので、<code>example.com</code> という名前を使います。名前を実際のIPアドレスに変換してくれる仕組みが <strong>DNS</strong>（Domain Name System）です。電話帳で「名前」から「電話番号」を引くのと同じです。</p>
+
+        <h3>URL＝宛名を1行にまとめたもの</h3>
+        <p>ブラウザのアドレス欄でおなじみの <strong>URL</strong> は、ここまでの「住所、窓口、要求」を 1 行に詰め込んだ宛名です。分解すると意味が見えてきます。</p>
+
+        <div class="layer-diagram" style="background:#fff;">
+            <div class="url-parts">
+                <span class="u-scheme">https://</span><span class="u-host">api.example.com</span><span class="u-port">:443</span><span class="u-path">/weather/tokyo</span>
+            </div>
+            <table style="margin-top:10px;">
+                <tr><th>部分</th><th>呼び名</th><th>意味</th></tr>
+                <tr><td><code>https://</code></td><td>スキーム</td><td>どの方式（プロトコル）で話すか＝「Webの暗号化通信で」</td></tr>
+                <tr><td><code>api.example.com</code></td><td>ホスト名</td><td>どの建物（サーバー）か＝DNSでIPに変換される</td></tr>
+                <tr><td><code>:443</code></td><td>ポート</td><td>どの窓口か（省略時は方式ごとの既定値。httpsなら443）</td></tr>
+                <tr><td><code>/weather/tokyo</code></td><td>パス</td><td>その建物の中の、どの書類か・どの機能か</td></tr>
+            </table>
+        </div>
+
+        <div class="important">
+            <strong>「ポートが省略できる」理由</strong><br>
+            URL で <code>:443</code> をふだん書かないのは、「https なら 443 番」と世界で決まっているからです。プロトコル（方式）を指定した時点で、既定の窓口番号が自動的に決まります。だから省略できるのです。
+        </div>
+
+        <h2>4. プロトコル＝通信の「共通ルール」</h2>
+        <p><strong>プロトコル</strong>（protocol）とは、通信における「話し方の約束事」です。日本語では「通信規約」と訳されます。</p>
+        <p>たとえば電話では「もしもし」→「はい、○○です」という決まった流れがあります。先に名乗らず無言だと会話が成立しません。これと同じで、機械同士も「最初にこう送る、次にこう返す」という手順を事前に決めておく必要があります。その取り決めがプロトコルです。</p>
+
+        <div class="tip">
+            <strong>プロトコルは「方言」のようなもの</strong><br>
+            HTTP、MQTT、Modbus……これらはすべてプロトコル＝話し方の種類です。日本語と英語で話し方が違うように、相手に通じる方言（プロトコル）をそろえないと会話できません。<strong>送る側と受ける側が同じプロトコルを使う</strong>。これが通信成立の大前提です。
+        </div>
+
+        <p>そして、用途に応じて「どの話し方が向いているか」が変わります。この後で、代表的な 5 つの話し方を、冒頭のたとえ話に対応させて見ていきます。</p>
+
+        <h2>5. 通信の「型」5パターン</h2>
+        <p>Network セクションに並ぶプロトコルは、冒頭の身近なたとえと 1 対 1 で対応しています。「これは手紙型」「これは電話型」と分類できれば、もう半分理解したようなものです。</p>
+
+        <div class="proto-card http">
+            <h3>🏪 HTTP（リクエスト/レスポンス型）</h3>
+            <p class="analogy">たとえ：お店で注文する</p>
+            <svg class="comic" viewBox="0 0 440 170" role="img" aria-label="クライアントが要求を 1 回送ると、サーバーが応答を 1 回返して、やり取りが終わる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="m3k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="m3r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m3g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="m3b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="m3o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="38" y="78" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="42" y="82" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="56" y="110" width="8" height="5" fill="#37474f"/><rect x="48" y="115" width="24" height="3" rx="1" fill="#37474f"/><circle cx="54" cy="90" r="2.2" fill="#37474f"/><circle cx="66" cy="90" r="2.2" fill="#37474f"/><line x1="55" y1="99" x2="65" y2="99" stroke="#37474f" stroke-width="2"/><text x="60" y="132" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">クライアント</text><rect x="362" y="66" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="368" y1="102" x2="392" y2="102" stroke="#37474f" stroke-width="1.5"/><line x1="368" y1="108" x2="392" y2="108" stroke="#37474f" stroke-width="1.5"/><path d="M372 79 q3 -4 6 0 M382 79 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M374 85 Q380 92 386 85" fill="none" stroke="#37474f" stroke-width="2"/><text x="380" y="130" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">サーバー</text><rect x="121.60000000000001" y="52" width="196.79999999999998" height="20" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="220" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">① GET /weather（これください）</text><rect x="142.5" y="112" width="155.0" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="220" y="126" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">② 200 晴れ（はいどうぞ）</text><text x="220" y="158" font-size="11" fill="#666" text-anchor="middle" font-weight="normal">1 回の要求に 1 回の応答。終わったら接続を閉じてよい</text><line x1="95" y1="80" x2="345" y2="80" stroke="#1976d2" stroke-width="2" marker-end="url(#m3b)"/><line x1="345" y1="104" x2="95" y2="104" stroke="#2e7d32" stroke-width="2" marker-end="url(#m3g)"/></svg>
+            <p>クライアントが「これください（リクエスト）」と送ると、サーバーが「はいどうぞ（レスポンス）」と返す往復型です。1 回の要求に 1 回の応答がセットになります。Web の閲覧、外部 API 呼び出し、フォーム送信はすべてこれで、最も基本的でよく使う通信です。</p>
+            <p><strong>Node-RED のノード</strong>：<code>http request</code>（聞きに行く側）、<code>http in</code> + <code>http response</code>（窓口になって応える側）</p>
+        </div>
+
+        <div class="proto-card ws">
+            <h3>📞 WebSocket（双方向リアルタイム型）</h3>
+            <p class="analogy">たとえ：電話で話す</p>
+            <svg class="comic" viewBox="0 0 440 170" role="img" aria-label="一度つなぐと回線を保ったままで、サーバーからもクライアントからも、好きなときに送れる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="m4k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="m4r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m4g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="m4b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="m4o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="38" y="73" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="42" y="77" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="56" y="105" width="8" height="5" fill="#37474f"/><rect x="48" y="110" width="24" height="3" rx="1" fill="#37474f"/><path d="M52 85 q3 -4 6 0 M62 85 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M53 91 Q60 99 67 91" fill="none" stroke="#37474f" stroke-width="2"/><text x="60" y="127" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">クライアント</text><rect x="362" y="61" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="368" y1="97" x2="392" y2="97" stroke="#37474f" stroke-width="1.5"/><line x1="368" y1="103" x2="392" y2="103" stroke="#37474f" stroke-width="1.5"/><path d="M372 74 q3 -4 6 0 M382 74 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M374 80 Q380 87 386 80" fill="none" stroke="#37474f" stroke-width="2"/><text x="380" y="125" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">サーバー</text><rect x="92" y="80" width="256" height="22" rx="11" fill="#e0f2f1" stroke="#00897b" stroke-width="2"/><text x="220" y="95" font-size="11" fill="#00695c" text-anchor="middle" font-weight="bold">つなぎっぱなしの回線</text><polygon points="322.0,47.0 334.0,47.0 345,60" fill="#e0f2f1" stroke="#00897b" stroke-width="1.5" stroke-linejoin="round"/><rect x="262.0" y="23.0" width="76" height="24" rx="9" fill="#e0f2f1" stroke="#00897b" stroke-width="1.5"/><line x1="323.0" y1="47.0" x2="333.0" y2="47.0" stroke="#e0f2f1" stroke-width="3"/><text x="300" y="39.32" font-size="12" fill="#00695c" text-anchor="middle" font-weight="normal">新着あり！</text><polygon points="74.0,47.0 86.0,47.0 80,64" fill="#fff" stroke="#555" stroke-width="1.5" stroke-linejoin="round"/><rect x="70.0" y="23.0" width="100" height="24" rx="9" fill="#fff" stroke="#555" stroke-width="1.5"/><line x1="75.0" y1="47.0" x2="85.0" y2="47.0" stroke="#fff" stroke-width="3"/><text x="120" y="39.32" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">こっちも送るね</text><text x="220" y="150" font-size="11" fill="#666" text-anchor="middle" font-weight="normal">どちらからでも、好きなときに送れる</text></svg>
+            <p>一度つなぐと回線を保ったまま、どちらからでもいつでもデータを送り合えます。HTTP が「1 回ごとに電話をかけ直す」のに対し、WebSocket は「つなぎっぱなし」です。チャット、リアルタイムな画面更新、ゲームなど、即時性が要る場面で使います。</p>
+            <p><strong>Node-RED のノード</strong>：<code>websocket in</code> / <code>websocket out</code></p>
+        </div>
+
+        <div class="proto-card mqtt">
+            <h3>📰 MQTT（Pub/Sub 型）</h3>
+            <p class="analogy">たとえ：雑誌を定期購読する</p>
+            <svg class="comic" viewBox="0 0 440 170" role="img" aria-label="センサーがブローカーのトピックに 1 回発行すると、そのトピックを購読している 3 台すべてに届く" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="m5k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="m5r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m5g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="m5b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="m5o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="33" y="73" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="37" y="77" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="51" y="105" width="8" height="5" fill="#37474f"/><rect x="43" y="110" width="24" height="3" rx="1" fill="#37474f"/><circle cx="49" cy="85" r="2.2" fill="#37474f"/><circle cx="61" cy="85" r="2.2" fill="#37474f"/><line x1="50" y1="94" x2="60" y2="94" stroke="#37474f" stroke-width="2"/><text x="55" y="127" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">センサー（発行）</text><rect x="197" y="61" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="203" y1="97" x2="227" y2="97" stroke="#37474f" stroke-width="1.5"/><line x1="203" y1="103" x2="227" y2="103" stroke="#37474f" stroke-width="1.5"/><path d="M207 74 q3 -4 6 0 M217 74 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M209 80 Q215 87 221 80" fill="none" stroke="#37474f" stroke-width="2"/><text x="215" y="125" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブローカー</text><rect x="82.0" y="48" width="106.0" height="20" rx="3" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/><text x="135" y="62" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">sensor/temp 25℃</text><line x1="82" y1="80" x2="190" y2="80" stroke="#ef6c00" stroke-width="2" marker-end="url(#m5o)"/><rect x="303" y="18" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="307" y="22" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="321" y="50" width="8" height="5" fill="#37474f"/><rect x="313" y="55" width="24" height="3" rx="1" fill="#37474f"/><path d="M317 30 q3 -4 6 0 M327 30 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M318 36 Q325 44 332 36" fill="none" stroke="#37474f" stroke-width="2"/><text x="355" y="39" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">ダッシュボード</text><line x1="240" y1="85" x2="296" y2="35" stroke="#ef6c00" stroke-width="1.8" marker-end="url(#m5o)"/><rect x="303" y="73" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="307" y="77" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="321" y="105" width="8" height="5" fill="#37474f"/><rect x="313" y="110" width="24" height="3" rx="1" fill="#37474f"/><path d="M317 85 q3 -4 6 0 M327 85 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M318 91 Q325 99 332 91" fill="none" stroke="#37474f" stroke-width="2"/><text x="355" y="94" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">クラウド</text><line x1="240" y1="85" x2="296" y2="90" stroke="#ef6c00" stroke-width="1.8" marker-end="url(#m5o)"/><rect x="303" y="128" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="307" y="132" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="321" y="160" width="8" height="5" fill="#37474f"/><rect x="313" y="165" width="24" height="3" rx="1" fill="#37474f"/><path d="M317 140 q3 -4 6 0 M327 140 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M318 146 Q325 154 332 146" fill="none" stroke="#37474f" stroke-width="2"/><text x="355" y="149" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">警報装置</text><line x1="240" y1="85" x2="296" y2="145" stroke="#ef6c00" stroke-width="1.8" marker-end="url(#m5o)"/><text x="215" y="25" font-size="11" fill="#666" text-anchor="middle" font-weight="normal">購読している全員へ配る</text></svg>
+            <p>送信者は<strong>ブローカー</strong>（仲介サーバー）の「トピック」にデータを発行（Publish）し、そのトピックを購読（Subscribe）している人全員に配られます。送信者と受信者は<strong>互いを知らなくてよい</strong>のが特長です。1 つのセンサー値を複数の受け手に同時配信でき、IoT で多用されます。</p>
+            <p><strong>Node-RED のノード</strong>：<code>mqtt in</code> / <code>mqtt out</code>（第 0 章⑤でも登場した、IoT の主役プロトコル）</p>
+        </div>
+
+        <div class="proto-card tcp">
+            <h3>📦 TCP（低レベルソケット型）</h3>
+            <p class="analogy">たとえ：書留で手紙を送る</p>
+            <svg class="comic" viewBox="0 0 440 170" role="img" aria-label="番号を付けて送り、途中で 2 が消えると受け手が知らせ、送り手が 2 を送り直す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="m6k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="m6r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m6g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="m6b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="m6o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="33" y="73" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="37" y="77" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="51" y="105" width="8" height="5" fill="#37474f"/><rect x="43" y="110" width="24" height="3" rx="1" fill="#37474f"/><circle cx="49" cy="85" r="2.2" fill="#37474f"/><circle cx="61" cy="85" r="2.2" fill="#37474f"/><line x1="50" y1="94" x2="60" y2="94" stroke="#37474f" stroke-width="2"/><text x="55" y="127" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">送り手</text><rect x="363" y="73" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="367" y="77" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="381" y="105" width="8" height="5" fill="#37474f"/><rect x="373" y="110" width="24" height="3" rx="1" fill="#37474f"/><path d="M377 85 q3 -4 6 0 M387 85 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M378 91 Q385 99 392 91" fill="none" stroke="#37474f" stroke-width="2"/><text x="385" y="127" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">受け手</text><rect x="115.7" y="45" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="125" y="59" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">1</text><rect x="145.7" y="45" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="155" y="59" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">2</text><rect x="175.7" y="45" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="185" y="59" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">3</text><line x1="242" y1="47" x2="258" y2="63" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><line x1="242" y1="63" x2="258" y2="47" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><text x="250" y="38" font-size="10" fill="#c62828" text-anchor="middle" font-weight="bold">2 が消えた</text><rect x="163.0" y="90" width="114.0" height="20" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="220" y="104" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">2 がまだ届いていない</text><rect x="183.0" y="130" width="74.0" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="220" y="144" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">2 を送り直す</text><line x1="205" y1="55" x2="350" y2="55" stroke="#ef6c00" stroke-width="2" marker-end="url(#m6o)"/><line x1="350" y1="115" x2="90" y2="115" stroke="#1976d2" stroke-width="2" marker-end="url(#m6b)"/><line x1="90" y1="155" x2="350" y2="155" stroke="#2e7d32" stroke-width="2" marker-end="url(#m6g)"/></svg>
+            <p>HTTP や MQTT の<strong>土台になっている、より低い層</strong>の通信です。「確実に、順番どおりに、欠けずに届く」ことを保証します（届かなければ再送）。決まったプロトコルがない独自機器や、古い装置との通信で、生の TCP を直接使うことがあります。</p>
+            <p><strong>Node-RED のノード</strong>：<code>tcp in</code> / <code>tcp out</code> / <code>tcp request</code></p>
+        </div>
+
+        <div class="proto-card udp">
+            <h3>📨 UDP（低レベルデータグラム型）</h3>
+            <p class="analogy">たとえ：はがきを送る／街頭放送</p>
+            <svg class="comic" viewBox="0 0 440 170" role="img" aria-label="確認も再送もせずに次々と送る。3 通目が届かなくても、受け手はそのまま次を受け取る" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="m7k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="m7r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m7g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="m7b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="m7o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="33" y="73" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="37" y="77" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="51" y="105" width="8" height="5" fill="#37474f"/><rect x="43" y="110" width="24" height="3" rx="1" fill="#37474f"/><path d="M47 85 q3 -4 6 0 M57 85 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M48 91 Q55 99 62 91" fill="none" stroke="#37474f" stroke-width="2"/><text x="55" y="127" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">送り手</text><rect x="363" y="73" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="367" y="77" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="381" y="105" width="8" height="5" fill="#37474f"/><rect x="373" y="110" width="24" height="3" rx="1" fill="#37474f"/><path d="M377 85 q3 -4 6 0 M387 85 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M378 91 Q385 99 392 91" fill="none" stroke="#37474f" stroke-width="2"/><text x="385" y="127" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">受け手</text><rect x="117.4" y="71" width="25.2" height="20" rx="3" fill="#fce4ec" stroke="#c2185b" stroke-width="1.5"/><text x="130" y="85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">#1</text><rect x="172.4" y="71" width="25.2" height="20" rx="3" fill="#fce4ec" stroke="#c2185b" stroke-width="1.5"/><text x="185" y="85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">#2</text><rect x="220" y="70" width="40" height="22" rx="3" fill="none" stroke="#bbb" stroke-dasharray="4 3"/><text x="240" y="108" font-size="9" fill="#999" text-anchor="middle" font-weight="normal">届かない</text><rect x="282.4" y="71" width="25.2" height="20" rx="3" fill="#fce4ec" stroke="#c2185b" stroke-width="1.5"/><text x="295" y="85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">#4</text><line x1="90" y1="125" x2="350" y2="125" stroke="#ef6c00" stroke-width="2" marker-end="url(#m7o)"/><polygon points="379,47.0 391,47.0 385,62" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5" stroke-linejoin="round"/><rect x="347.0" y="23.0" width="76" height="24" rx="9" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><line x1="380" y1="47.0" x2="390" y2="47.0" stroke="#e8f5e9" stroke-width="3"/><text x="385" y="39.32" font-size="12" fill="#2e7d32" text-anchor="middle" font-weight="normal">気にしない</text><text x="220" y="150" font-size="11" fill="#666" text-anchor="middle" font-weight="normal">軽くて速い。そのかわり届いたかは確かめない</text></svg>
+            <p>TCP と対照的に、<strong>確認も再送もしない</strong>代わりに、軽くて速い通信です。1 枚届かなくても構わない用途に向きます。映像や音声のストリーミング、ログ送信、ネットワーク上の機器発見やブロードキャスト（一斉送信）が代表例です。</p>
+            <p><strong>Node-RED のノード</strong>：<code>udp in</code> / <code>udp out</code></p>
+        </div>
+
+        <div class="proto-card modbus">
+            <h3>🔦 MODBUS（ポーリング型）</h3>
+            <p class="analogy">たとえ：見回り点検</p>
+            <svg class="comic" viewBox="0 0 440 170" role="img" aria-label="親機が子機を順番に回り、「1 号機、値をちょうだい」と問い合わせて値を集める" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="m8k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="m8r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="m8g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="m8b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="m8o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="38" y="73" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="42" y="77" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="56" y="105" width="8" height="5" fill="#37474f"/><rect x="48" y="110" width="24" height="3" rx="1" fill="#37474f"/><circle cx="54" cy="85" r="2.2" fill="#37474f"/><circle cx="66" cy="85" r="2.2" fill="#37474f"/><line x1="55" y1="94" x2="65" y2="94" stroke="#37474f" stroke-width="2"/><text x="60" y="127" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">親機（マスター）</text><rect x="300.0" y="15.0" width="120" height="30" rx="5" fill="#eceff1" stroke="#455a64" stroke-width="2"/><text x="360" y="33.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">1号機 温調計</text><line x1="95" y1="75" x2="296" y2="33" stroke="#1976d2" stroke-width="2" marker-end="url(#m8b)"/><rect x="123.5" y="20.5" width="93" height="23" rx="9" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="170" y="35.96" font-size="11" fill="#1976d2" text-anchor="middle" font-weight="normal">値をちょうだい</text><rect x="215.0" y="52" width="70.0" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="250" y="66" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">85℃ を返す</text><rect x="300.0" y="65.0" width="120" height="30" rx="5" fill="#eceff1" stroke="#455a64" stroke-width="2"/><text x="360" y="83.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">2号機 インバータ</text><line x1="95" y1="92" x2="296" y2="80" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#m8k)"/><rect x="300.0" y="115.0" width="120" height="30" rx="5" fill="#eceff1" stroke="#455a64" stroke-width="2"/><text x="360" y="133.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">3号機 電力計</text><line x1="95" y1="106" x2="296" y2="130" stroke="#90a4ae" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#m8k)"/><text x="220" y="164" font-size="11" fill="#666" text-anchor="middle" font-weight="normal">次は 2 号機、その次は 3 号機…と定期的に繰り返す</text></svg>
+            <p>工場の PLC・インバータ・電力計・温調計などをつなぐ、<strong>産業界の定番プロトコル</strong>です。親機（マスター）が子機（スレーブ）に「○番のレジスタの値ちょうだい」と定期的に問い合わせて値を集めます。Node-RED 標準には含まれず、サードパーティノード（<code>node-red-contrib-modbus</code>）を追加して使います。</p>
+            <p><strong>Node-RED のノード</strong>：別途インストールが必要 → <a href="nodered-modbus-node-guide.html">MODBUS ノードガイド</a></p>
+        </div>
+
+        <h2>6. プロトコル早見表：どれをいつ使う？</h2>
+        <p>このページの中心になるのが、この比較表です。「やりたいこと」から逆引きできるようにまとめました。迷ったらここに戻ってきてください。</p>
+
+        <table>
+            <tr>
+                <th>プロトコル</th>
+                <th>通信の型</th>
+                <th>つなぎ方</th>
+                <th>信頼性</th>
+                <th>向いている用途</th>
+                <th>難易度</th>
+            </tr>
+            <tr>
+                <td><strong>HTTP / HTTPS</strong></td>
+                <td>リクエスト/レスポンス（往復）</td>
+                <td>都度つなぐ</td>
+                <td>高い</td>
+                <td>Web API、フォーム、Webhook、外部サービス連携</td>
+                <td>中級</td>
+            </tr>
+            <tr>
+                <td><strong>WebSocket</strong></td>
+                <td>双方向リアルタイム</td>
+                <td>つなぎっぱなし</td>
+                <td>高い</td>
+                <td>チャット、リアルタイム更新、即時通知</td>
+                <td>中級</td>
+            </tr>
+            <tr>
+                <td><strong>MQTT</strong></td>
+                <td>Pub/Sub（多対多）</td>
+                <td>つなぎっぱなし（ブローカー経由）</td>
+                <td>高い（QoS選択可）</td>
+                <td>IoTセンサー、多拠点集約、1対多配信</td>
+                <td>中級</td>
+            </tr>
+            <tr>
+                <td><strong>TCP</strong></td>
+                <td>低レベルソケット</td>
+                <td>つなぎっぱなし／都度</td>
+                <td>高い（順序保証と再送）</td>
+                <td>独自プロトコル機器、レガシー装置</td>
+                <td>上級</td>
+            </tr>
+            <tr>
+                <td><strong>UDP</strong></td>
+                <td>低レベルデータグラム</td>
+                <td>つながない（送りっぱなし）</td>
+                <td>低い（再送なし）</td>
+                <td>映像/音声、ログ、機器発見、ブロードキャスト</td>
+                <td>上級</td>
+            </tr>
+            <tr>
+                <td><strong>MODBUS</strong></td>
+                <td>ポーリング（問い合わせ）</td>
+                <td>つなぎっぱなし</td>
+                <td>高い</td>
+                <td>PLC・インバータ・電力計など産業機器</td>
+                <td>応用（要追加ノード）</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <strong>最初の 1 本に選ぶなら HTTP</strong><br>
+            5 つのうち、まず手をつけるなら <strong>HTTP</strong> がおすすめです。Web の仕組みそのもので、応用範囲が最も広く、他のプロトコルを学ぶ土台にもなります。IoT でセンサーをつなぎたい人は、その次に MQTT へ進むとスムーズです。
+        </div>
+
+        <h2>7. Node-RED での位置づけ</h2>
+        <p>これまで学んだ <code>msg</code>（メッセージ）の考え方は、通信でもそのまま活きます。Network ノードは、フロー内の <code>msg</code> を外の世界に送り出したり、外から受け取って <code>msg</code> に変えたりする「出入口」です。</p>
+
+        <div class="layer-diagram" style="background:#fff;">
+            <div class="scenario-flow">外の世界                Node-RED のフロー
+─────────              ─────────────────
+外部API・他の機器  ⇄  [ Network ノード ]  →  [ Function ] → [ Debug ]
+（HTTP/MQTT/…）        （通信の出入口）        （いつもの msg 処理）</div>
+        </div>
+
+        <p>つまり、通信ノードでデータを受け取ってしまえば、あとは今まで通りです。Change で整え、Switch で振り分け、Function で加工し、Dashboard で見せる。学んできたことが全部そのまま使えます。「通信」は新しい世界ではなく、<strong>これまでのフローに「外との出入口」を 1 つ足すだけ</strong>なのです。</p>
+
+        <div class="where-box">
+            <h3>役割で選ぶノード早見</h3>
+            <ul>
+                <li><strong>外に聞きに行きたい（クライアント）</strong> → <code>http request</code>、<code>tcp request</code></li>
+                <li><strong>窓口を開いて待ち受けたい（サーバー）</strong> → <code>http in</code> + <code>http response</code>、<code>websocket in</code></li>
+                <li><strong>IoT で値を配信／購読したい</strong> → <code>mqtt out</code> / <code>mqtt in</code></li>
+                <li><strong>産業機器から値を集めたい</strong> → <a href="nodered-modbus-node-guide.html"><code>node-red-contrib-modbus</code></a>（追加インストール）</li>
+            </ul>
+        </div>
+
+        <h2 id="glossary">8. 用語集</h2>
+        <p>ここまでに出てきた言葉を1行ずつまとめました。各プロトコルのガイドを読んでいて詰まったら、ここに戻ってきてください。</p>
+
+        <table>
+            <tr><th>用語</th><th>ひとことで言うと</th></tr>
+            <tr><td><strong>通信 / ネットワーク</strong></td><td>離れた機器どうしでデータをやり取りすること、その仕組み。</td></tr>
+            <tr><td><strong>クライアント</strong></td><td>サービスを要求する側（お客さん）。</td></tr>
+            <tr><td><strong>サーバー</strong></td><td>要求に応えてサービスを提供する側（お店）。</td></tr>
+            <tr><td><strong>プロトコル</strong></td><td>通信の話し方の約束事。HTTP・MQTT などの「方式」のこと。</td></tr>
+            <tr><td><strong>IPアドレス</strong></td><td>機器を識別する番号。建物の住所にあたる（例: <code>192.168.1.10</code>）。</td></tr>
+            <tr><td><strong>ポート番号</strong></td><td>1台の中の窓口番号。用途ごとに決まっている（例: HTTP=80）。</td></tr>
+            <tr><td><strong>ホスト名 / ドメイン</strong></td><td>IPアドレスにつけた人間用の名前（例: <code>example.com</code>）。</td></tr>
+            <tr><td><strong>DNS</strong></td><td>名前 → IPアドレスを変換する電話帳の仕組み。</td></tr>
+            <tr><td><strong>URL</strong></td><td>方式、住所、窓口、場所を 1 行にまとめた宛名（例: <code>https://example.com/path</code>）。</td></tr>
+            <tr><td><strong>API</strong></td><td>機械が機械に向けて用意した「窓口」。多くはHTTPで提供される。</td></tr>
+            <tr><td><strong>エンドポイント</strong></td><td>API の「窓口」となる個別の URL のこと（例: <code>https://api.example.com/users</code> がユーザー一覧のエンドポイント）。1 つの API サービスが複数のエンドポイントを公開していることが多い。</td></tr>
+            <tr><td><strong>REST API</strong></td><td>HTTP の標準的な使い方（GET=取得 / POST=作成 / PUT=更新 / DELETE=削除）に従って設計された API のスタイル。Web サービスの大多数がこの形式。</td></tr>
+            <tr><td><strong>HTTP メソッド</strong></td><td>クライアントが「何をしたいか」を伝える動詞。<code>GET</code>（取得）/ <code>POST</code>（送信、新規作成）/ <code>PUT</code>（更新）/ <code>DELETE</code>（削除）/ <code>HEAD</code>（ヘッダー情報のみ）など。</td></tr>
+            <tr><td><strong>ステータスコード</strong></td><td>サーバーから返ってくる結果コード（3 桁の数字）。<strong>2xx</strong>=成功 / <strong>3xx</strong>=リダイレクト / <strong>4xx</strong>=クライアント側の間違い / <strong>5xx</strong>=サーバー側のエラー。代表例: <code>200</code>（OK）/ <code>404</code>（見つからない）/ <code>500</code>（内部エラー）。</td></tr>
+            <tr><td><strong>Webhook</strong></td><td>「何かが起きたら、あちらから自動的に通知が飛んでくる」しくみ。ポーリング（こちらから定期的に問い合わせる）の逆。例: GitHub に Push されると、登録した URL に GitHub から自動で HTTP POST が送られてくる。受け取り側は <code>http in</code> ノードで窓口を用意するだけ。</td></tr>
+            <tr><td><strong>リクエスト / レスポンス</strong></td><td>要求 / それへの応答。HTTP通信の基本ペア。</td></tr>
+            <tr><td><strong>ペイロード</strong></td><td>実際に運ばれる中身のデータ。Node-REDの <code>msg.payload</code> と同じ発想。</td></tr>
+            <tr><td><strong>パケット</strong></td><td>データを小さく区切った1つの荷物。ネットワークはこの単位で運ぶ。</td></tr>
+            <tr><td><strong>データグラム</strong></td><td>UDP で送るデータの 1 単位（＝1 通の「はがき」）。TCP の「パケットの集まりを順番に組み直す」のと違い、データグラムは <strong>1 通単位で独立</strong> しており、再送も順序保証もない。</td></tr>
+            <tr><td><strong>ソケット</strong></td><td>通信の出入口の総称。「IPアドレス＋ポート」で1つの接続口を表す。</td></tr>
+            <tr><td><strong>ハンドシェイク（handshake）</strong></td><td>通信を始める前に行う「あいさつ」の手順。TCP では <strong>3 ウェイハンドシェイク</strong>（SYN → SYN+ACK → ACK の 3 往復）で接続を確立する。WebSocket も最初に HTTP で握手してから常時接続に切り替わる。</td></tr>
+            <tr><td><strong>ブローカー</strong></td><td>MQTTで送信者と受信者を仲介するサーバー。</td></tr>
+            <tr><td><strong>トピック</strong></td><td>MQTTでデータを仕分ける宛先ラベル（例: <code>sensor/temperature</code>）。</td></tr>
+            <tr><td><strong>Pub/Sub</strong></td><td>発行（Publish）と購読（Subscribe）で成り立つ配信方式。MQTTの方式。</td></tr>
+            <tr><td><strong>TLS / SSL / HTTPS</strong></td><td>通信を暗号化して盗み見を防ぐ仕組み。<strong>SSL は古い呼称</strong>で、現代は <strong>TLS</strong> が正式名（実装上はほぼ同じものを指す）。https の「s」はこれ。仕組みと証明書は<a href="nodered-tls-guide.html">TLSと証明書ガイド</a>で扱う。</td></tr>
+            <tr><td><strong>STARTTLS</strong></td><td>「最初は暗号化なしで接続して、途中から TLS に切り替える」方式。メール送信（SMTP の 587 番ポート）でよく使われる。最初から TLS で繋ぐ「暗黙的 TLS（implicit TLS）」と区別される。</td></tr>
+            <tr><td><strong>SMTP / IMAP / POP3</strong></td><td>メール用のプロトコル 3 種類。<strong>SMTP</strong>＝送信用（Simple Mail Transfer Protocol）、<strong>IMAP</strong>＝受信用でサーバー上にメールを残す方式、<strong>POP3</strong>＝受信用でローカルにダウンロードする方式。</td></tr>
+            <tr><td><strong>ポーリング</strong></td><td>こちらから定期的に「いまどう？」と問い合わせる方式。MODBUS が代表（マスター機器がスレーブ機器のレジスタを順に読みに行く）。<strong>「あちらから通知が来る」Webhook と対照的</strong>な仕組み。</td></tr>
+            <tr><td><strong>ブロードキャスト</strong></td><td>同じネットワーク内の全員へ一斉送信すること。UDPで使う。</td></tr>
+        </table>
+
+        <h2>9. このあとの学習ロードマップ</h2>
+        <p>地図が手に入ったので、あとは興味のある方向から歩き出すだけです。おすすめの順番をつけておきますが、必要なところから拾い読みして構いません。</p>
+
+        <table>
+            <tr>
+                <th>順</th>
+                <th>やりたいこと</th>
+                <th>進むガイド</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Webの仕組みを学ぶ・外部APIを呼ぶ（まずはここから）</td>
+                <td><a href="nodered-http-node-guide.html">HTTP In / Response / Request</a></td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>IoT センサーの値を配信／購読する</td>
+                <td><a href="nodered-mqtt-node-guide.html">MQTT</a></td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>リアルタイムに双方向通信する</td>
+                <td><a href="nodered-websocket-node-guide.html">WebSocket</a></td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>低レベルなソケット通信に踏み込む</td>
+                <td><a href="nodered-tcp-node-guide.html">TCP</a> ／ <a href="nodered-udp-node-guide.html">UDP</a></td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>工場の産業機器（PLC等）とつなぐ</td>
+                <td><a href="nodered-modbus-node-guide.html">MODBUS</a>（サードパーティ）</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <strong>たとえ話に戻れば思い出せる</strong><br>
+            各ガイドで用語に詰まったら、「これは手紙型？電話型？お店型？」と冒頭のたとえに戻ってみてください。通信の型さえ思い出せれば、細かい設定の意味もつかみやすくなります。
+        </div>
+
+        <h2>10. まとめ：通信の地図が手に入った</h2>
+        <ul>
+            <li>通信は<strong>「誰が・どこへ・どんな形で」</strong>データを送るか。難しい概念ではなく、日常のやり取りの電子版。</li>
+            <li>登場人物は<strong>クライアント（頼む側）とサーバー（応える側）</strong>。Node-RED は両方になれる。</li>
+            <li>住所は<strong>IPアドレス（建物）＋ポート（窓口）</strong>。名前で呼ぶための DNS、宛名をまとめた URL。</li>
+            <li>プロトコルは<strong>話し方の約束事</strong>。送る側と受ける側で同じものを使う。</li>
+            <li>通信の型は<strong>HTTP（注文）・WebSocket（電話）・MQTT（定期購読）・TCP/UDP（書留/はがき）・MODBUS（見回り）</strong>の5パターン。</li>
+            <li>通信ノードは<strong>フローに「外との出入口」を足すだけ</strong>。受け取った後はいつもの msg 処理。</li>
+        </ul>
+
+        <p>これで、各プロトコルガイドに出てくる「HTTP」「ポート」「リクエスト」といった言葉が、地図のどこにある話なのか分かるようになりました。安心して次のページへ進んでください。</p>
+
+        <div class="next-box">
+            <h3>➡️ 次のページへ</h3>
+            <p>最初の一歩は <strong>HTTP</strong> です。Webの仕組みそのものであり、最も応用が利く通信。サーバーを立てる（In/Response）のと、外部APIを呼ぶ（Request）の両方を、サンプルフロー付きで解説します。</p>
+            <p style="text-align:center;font-size:1.1em;margin-top:15px;">
+                ▶ <a href="nodered-http-node-guide.html">HTTP In / Response / Request ガイド</a>
+            </p>
+        </div>
+
+        <p style="margin-top:30px;">
+            <a href="index.html">← トップページへ戻る</a> |
+            <a href="nodered-chapter0-iot-overview.html">第0章⑤ IoT全体像</a> |
+            <a href="nodered-http-node-guide.html">HTTP</a> |
+            <a href="nodered-websocket-node-guide.html">WebSocket</a> |
+            <a href="nodered-mqtt-node-guide.html">MQTT</a> |
+            <a href="nodered-tcp-node-guide.html">TCP</a> |
+            <a href="nodered-udp-node-guide.html">UDP</a>
+        </p>
+    </div>
+
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

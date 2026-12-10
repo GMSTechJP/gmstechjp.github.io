@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED HTTP ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        h4 { color: #666; margin-top: 20px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        .sys-map { background-color: #2d3133; padding: 20px 15px; border-radius: 5px; margin: 12px 0; display: flex; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: 6px; overflow-x: auto; }
+        .sys-actor { flex: 0 0 auto; border: 2px solid #78909c; border-radius: 6px; padding: 12px 14px; text-align: center; background-color: #37474f; max-width: 215px; }
+        .sys-name { font-weight: bold; font-size: 14px; color: #eceff1; }
+        .sys-role { font-size: 11px; line-height: 1.7; margin-top: 5px; color: #b0bec5; }
+        .sys-build { border-color: #ffca28; border-width: 3px; background-color: #3f3722; }
+        .sys-badge { display: inline-block; background-color: #ffca28; color: #3e2723; font-size: 11px; font-weight: bold; padding: 2px 10px; border-radius: 10px; margin-bottom: 6px; }
+        .sys-link { flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px; padding: 0 4px; font-family: 'Courier New', Consolas, monospace; font-size: 11px; white-space: nowrap; text-align: center; }
+        .sys-req { color: #4fc3f7; }
+        .sys-res { color: #a6e22e; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .node-compare { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .node-card { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; flex: 1; min-width: 200px; }
+        .node-card h4 { margin-top: 0; color: #b92d5d; }
+        .diagram-box { background: #2d3133; color: white; padding: 20px; border-radius: 8px; font-family: monospace; margin: 15px 0; text-align: center; }
+        .endpoint-box { background: linear-gradient(135deg, #5468d4 0%, #764ba2 100%); color: white; padding: 15px 20px; border-radius: 8px; margin: 10px 0; font-family: 'Courier New', monospace; }
+        .api-card { background: linear-gradient(135deg, #5468d4 0%, #764ba2 100%); color: white; padding: 15px 20px; border-radius: 8px; margin: 10px 0; }
+        .api-card h4 { margin: 0 0 10px 0; color: white; }
+        .api-card code { background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 3px; }
+        .api-card a { color: white; text-decoration: underline; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+        /* 折り返せない長い文字列（URL や JSON）が、狭い画面でページを横に広げないようにする */
+        @media (max-width: 640px) {
+            .container { overflow-wrap: break-word; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED HTTP ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#ede7f6;color:#4527a0;border:1px solid #b39ddb;">🖥️ ローカル/ラズパイ</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <div class="tip">
+            <strong>通信が初めての方へ：</strong> サーバーとクライアント、ポート、プロトコルの全体像は <a href="nodered-network-basics-guide.html">通信の基礎（ネットワーク入門）</a> でまとめて解説しています。先に読むと本ガイドが理解しやすくなります。
+        </div>
+
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. HTTP In ノード</a></li>
+                <li><a href="#section3">3. HTTP Response ノード</a></li>
+                <li><a href="#section4">4. HTTP Request ノード</a></li>
+                <li><a href="#section5">5. 実用的な使用パターン</a></li>
+                <li><a href="#section6">6. 演習問題</a></li>
+                <li><a href="#section7">7. まとめ</a></li>
+                <li><a href="#section8">8. トラブルシューティング</a></li>
+                <li><a href="#section9">9. 実務活用例</a></li>
+            </ul>
+        </div>
+
+        <h2 id="section1">1. 概要</h2>
+
+        <p>Node-RED には HTTP通信に関連する3つのノードが用意されています。これらを組み合わせることで、WebサーバーやAPIクライアントの機能を実装できます。</p>
+
+        <div class="tip">
+            <p><strong>💡 そもそも「API」とは？</strong></p>
+            <p>API（Application Programming Interface）とは、プログラム同士がデータをやり取りするための「窓口」です。レストランに例えると分かりやすくなります。</p>
+            <ul>
+                <li>あなた（<strong>クライアント</strong>）が、お店（<strong>サーバー</strong>）の店員（<strong>API</strong>）に注文（<strong>リクエスト</strong>）を伝える</li>
+                <li>店員が注文を受け取り、厨房で処理して料理を用意する</li>
+                <li>できあがった料理（<strong>レスポンス</strong>）があなたのもとに届く</li>
+            </ul>
+            <p>このガイドで扱う<strong>HTTP</strong>は、この「注文のやり取り」に使われる共通のルール（プロトコル）です。「APIを呼び出す」とは、決まった形式でリクエストを送り、レスポンスを受け取ることを指します。</p>
+        </div>
+
+        <div class="node-compare">
+            <div class="node-card">
+                <h4>HTTP In</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-http-in">HTTP In</span>
+                </div>
+                <p><strong>役割:</strong> HTTPリクエストを受信（サーバー機能）</p>
+                <p>URLエンドポイントを定義し、外部からのリクエストを受け付けます</p>
+            </div>
+
+            <div class="node-card">
+                <h4>HTTP Response</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-http-response">HTTP Response</span>
+                </div>
+                <p><strong>役割:</strong> HTTPレスポンスを送信（サーバー機能）</p>
+                <p>リクエストに対してステータスコードとデータを返します</p>
+            </div>
+
+            <div class="node-card">
+                <h4>HTTP Request</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-http-request">HTTP Request</span>
+                </div>
+                <p><strong>役割:</strong> 外部APIにリクエストを送信（クライアント機能）</p>
+                <p>外部のWebサービスやAPIを呼び出します</p>
+            </div>
+        </div>
+
+        <div class="important">
+            <p><strong>重要:</strong> HTTP In と HTTP Response はペアで使用します。HTTP Response がないと、リクエスト元はタイムアウトまで待ち続けます。</p>
+        </div>
+
+        <h3>基本フローパターン</h3>
+
+        <p><strong>サーバー機能（API提供）:</strong></p>
+        <div class="node-example">
+            <span class="node node-http-in">HTTP In</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">処理</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">HTTP Response</span>
+        </div>
+
+        <p><strong>クライアント機能（API呼び出し）:</strong></p>
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-request">HTTP Request</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+
+        <h3>動作を図で見る</h3>
+        <p>http in ノードは、ブラウザなどからの要求を待ち受けて msg を作り、http response ノードがその相手に応答を返します。http request ノードは、逆に Node-RED から外の URL へ要求を送ります。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin http-in -->
+            <svg class="comic" viewBox="0 0 560 200" role="img" aria-label="ブラウザが /hello に GET でアクセスすると、http in ノードが msg を作り、途中のノードで作った payload を http response ノードがブラウザへ返す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mhink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mhinr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mhing" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mhinb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mhino" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="28" y="43" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="32" y="47" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="46" y="75" width="8" height="5" fill="#37474f"/><rect x="38" y="80" width="24" height="3" rx="1" fill="#37474f"/><path d="M42 55 q3 -4 6 0 M52 55 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M43 61 Q50 69 57 61" fill="none" stroke="#37474f" stroke-width="2"/><text x="50" y="97" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブラウザ</text><rect x="140.0" y="40.0" width="100" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="140.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M148.0 56 q2.5 -3.5 5 0 M157.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M150.0 62 Q155.0 68 160.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="205.0" y="64.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">http in</text><rect x="235.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="280.0" y="40.0" width="100" height="40" rx="6" fill="#E2D96E" stroke="#999" stroke-width="1.5"/><rect x="280.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M288.0 56 q2.5 -3.5 5 0 M297.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M290.0 62 Q295.0 68 300.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="345.0" y="64.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">template</text><rect x="275.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="375.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="405.0" y="40.0" width="130" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="405.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M413.0 56 q2.5 -3.5 5 0 M422.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M415.0 62 Q420.0 68 425.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="485.0" y="63.85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">http response</text><rect x="400.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M245.0 60 C260.0 60 260.0 60 275.0 60" fill="none" stroke="#999" stroke-width="2"/><path d="M385.0 60 C392.5 60 392.5 60 400.0 60" fill="none" stroke="#999" stroke-width="2"/><line x1="76" y1="50" x2="136" y2="50" stroke="#1976d2" stroke-width="2" marker-end="url(#mhinb)"/><text x="105" y="38" font-size="10" fill="#1976d2" text-anchor="middle" font-weight="bold">GET /hello</text><path d="M470 84 C470 160 60 160 55 102" fill="none" stroke="#2e7d32" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mhing)"/><rect x="209.0" y="132" width="122.0" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="270" y="146" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">「こんにちは」の HTML</text><text x="270" y="180" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">msg.res を使って、同じ相手に返す</text></svg>
+            <!-- comic:end -->
+            <figcaption>http in で受けた要求に、途中で作った payload を http response で返す</figcaption>
+        </figure>
+        <figure class="comic-fig">
+            <!-- comic:begin http-request -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="http request ノードは、msg を受け取ると設定した URL へ要求を送り、返ってきた本文を msg.payload に、ステータスコードを msg.statusCode に入れて送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mhrqk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mhrqr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mhrqg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mhrqb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mhrqo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="23.299999999999997" y="45" width="93.4" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="70" y="59" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">きっかけの msg</text><path d="M115 55 C132.5 55 132.5 55 150.0 55" fill="none" stroke="#999" stroke-width="2"/><rect x="155.0" y="35.0" width="130" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="155.0" y="35.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M163.0 51 q2.5 -3.5 5 0 M172.0 51 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M165.0 57 Q170.0 63 175.0 57" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="235.0" y="58.85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">http request</text><rect x="150.0" y="50" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="280.0" y="50" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="462" y="96" width="36" height="48" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><line x1="468" y1="132" x2="492" y2="132" stroke="#37474f" stroke-width="1.5"/><line x1="468" y1="138" x2="492" y2="138" stroke="#37474f" stroke-width="1.5"/><path d="M472 109 q3 -4 6 0 M482 109 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M474 115 Q480 122 486 115" fill="none" stroke="#37474f" stroke-width="2"/><text x="480" y="160" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">天気 API</text><line x1="250" y1="78" x2="455" y2="110" stroke="#1976d2" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#mhrqb)"/><line x1="455" y1="130" x2="250" y2="130" stroke="#2e7d32" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#mhrqg)"/><text x="330" y="108" font-size="10" fill="#1976d2" text-anchor="middle" font-weight="bold">GET https://api…/weather</text><text x="350" y="146" font-size="10" fill="#2e7d32" text-anchor="middle" font-weight="bold">200 {"weather":"晴れ"}</text><path d="M290.0 55 C295.0 55 295.0 36.0 300 36.0" fill="none" stroke="#999" stroke-width="2"/><rect x="300" y="8" width="187.2" height="56" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="300" y="8" width="187.2" height="18" rx="5" fill="#7cb342"/><rect x="300" y="20" width="187.2" height="6" fill="#7cb342"/><text x="308" y="21" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="304" y="29" width="179.2" height="16" rx="3" fill="#fff59d"/><text x="308" y="41" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: {weather: "晴れ"}</text><rect x="304" y="46" width="179.2" height="16" rx="3" fill="#fff59d"/><text x="308" y="58" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">statusCode: 200</text><text x="110" y="160" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">（出力形式を「JSON」にしたとき）</text></svg>
+            <!-- comic:end -->
+            <figcaption>http request は、返ってきた本文とステータスコードを msg に入れて送り出す</figcaption>
+        </figure>
+
+        <h2 id="section2">2. HTTP In ノード</h2>
+
+        <h3>主要プロパティ</h3>
+        <table>
+            <tr><th>プロパティ</th><th>説明</th><th>例</th></tr>
+            <tr><td><strong>メソッド</strong></td><td>受け付けるHTTPメソッド</td><td>GET, POST, PUT, DELETE</td></tr>
+            <tr><td><strong>URL</strong></td><td>エンドポイントのパス</td><td>/api/data, /users/:id</td></tr>
+            <tr><td><strong>名前</strong></td><td>ノードの表示名</td><td>GET /api/sensors</td></tr>
+        </table>
+
+        <p>メソッドによっては、ボディの扱いを決める次の項目が追加で現れます。GET のときはどちらも表示されません。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>ファイルのアップロード</strong></td><td>メソッドが POST のときだけ表示される。multipart/form-data で送られたファイルを受け取る。ファイルの内容は <code>msg.req.files</code> に入る</td><td>オフ</td></tr>
+            <tr><td><strong>リクエストボティをパースしない</strong></td><td>メソッドが POST / PUT / PATCH / DELETE のときに表示される。ボディを解析せず、受け取ったバイト列のまま <code>msg.payload</code> に入れる。独自形式の受信や、署名の検証で生データが要るときに使う</td><td>オフ</td></tr>
+        </table>
+        <p>「リクエストボティ」は Node-RED 本体の日本語表示をそのまま載せています。エディター上でもこの表記で表示されます。</p>
+
+        <div class="tip">
+            <p><strong>💡 URLパラメータ（補足）:</strong> 上の表の「URL」に <code>:パラメータ名</code> を含めると、動的なパスを定義できます。</p>
+            <div class="code-block">// URL設定: /users/:userId/posts/:postId
+
+// リクエスト: GET /users/123/posts/456
+// msg.req.params の内容:
+{
+    "userId": "123",
+    "postId": "456"
+}</div>
+        </div>
+
+        <h3>出力される msg のプロパティ（HTTP In が自動設定）</h3>
+        <table>
+            <tr><th>プロパティ</th><th>説明</th><th>例</th></tr>
+            <tr><td><strong>msg.payload</strong></td><td>リクエストボディ</td><td>POSTで送られたJSONなど</td></tr>
+            <tr><td><strong>msg.req.params</strong></td><td>URLパラメータ</td><td>{id: "123"}</td></tr>
+            <tr><td><strong>msg.req.query</strong></td><td>クエリパラメータ</td><td>{page: "1", limit: "10"}</td></tr>
+            <tr><td><strong>msg.req.headers</strong></td><td>リクエストヘッダー</td><td>{"content-type": "..."}</td></tr>
+            <tr><td><strong>msg.req.body</strong></td><td>リクエストボディ（生）</td><td>POSTデータ</td></tr>
+        </table>
+
+        <h3>エンドポイントのアクセス方法</h3>
+        <div class="endpoint-box">
+            http://localhost:1880/[設定したURL]
+        </div>
+        <p>例: URLを <code>/api/hello</code> に設定した場合</p>
+        <div class="endpoint-box">
+            http://localhost:1880/api/hello
+        </div>
+
+        <h2 id="section3">3. HTTP Response ノード</h2>
+
+        <h3>主要プロパティ</h3>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>ステータスコード</strong></td><td>HTTPステータスコード</td><td>（msg.statusCodeを使用）</td></tr>
+            <tr><td><strong>ヘッダ</strong></td><td>追加ヘッダー</td><td>（msg.headersを使用）</td></tr>
+        </table>
+
+        <h3>入力する msg のプロパティ（HTTP Response に渡す前に設定）</h3>
+        <table>
+            <tr><th>プロパティ</th><th>説明</th><th>例</th></tr>
+            <tr><td><strong>msg.payload</strong></td><td>レスポンスボディ</td><td>JSON、HTML、テキスト</td></tr>
+            <tr><td><strong>msg.statusCode</strong></td><td>ステータスコード</td><td>200, 201, 400, 404, 500</td></tr>
+            <tr><td><strong>msg.headers</strong></td><td>レスポンスヘッダー</td><td>{"Content-Type": "..."}</td></tr>
+        </table>
+
+        <h3>主要なHTTPステータスコード</h3>
+        <table>
+            <tr><th>コード</th><th>意味</th><th>用途</th></tr>
+            <tr><td><strong>200</strong></td><td>OK</td><td>成功（デフォルト）</td></tr>
+            <tr><td><strong>201</strong></td><td>Created</td><td>リソース作成成功</td></tr>
+            <tr><td><strong>400</strong></td><td>Bad Request</td><td>リクエスト形式エラー</td></tr>
+            <tr><td><strong>401</strong></td><td>Unauthorized</td><td>認証必要</td></tr>
+            <tr><td><strong>404</strong></td><td>Not Found</td><td>リソースが存在しない</td></tr>
+            <tr><td><strong>500</strong></td><td>Internal Server Error</td><td>サーバー内部エラー</td></tr>
+        </table>
+
+        <h3>ステータスコード欄の使い分け</h3>
+        <p>欄を空にしておくと <code>msg.statusCode</code> が使われ、それも無ければ <strong>200</strong> が返ります。内容を見て自動で判断されるわけではありません。エラーを表す payload を返しても、設定しなければ 200 のままです。</p>
+
+        <table>
+            <tr><th>やりたいこと</th><th>設定</th></tr>
+            <tr><td>常に200でよい</td><td>欄は空のまま（何もしなくてよい）</td></tr>
+            <tr><td>常に同じ200以外を返す（201など）</td><td>欄に固定値を入れる</td></tr>
+            <tr><td>成功と失敗で返し分ける</td><td>欄は空にして <code>msg.statusCode</code> で決める</td></tr>
+        </table>
+
+        <div class="warning">
+            <strong>注意:</strong> 欄に値を入れると <code>msg.statusCode</code> より優先されます。Functionノードで404を設定しても、欄に200が入っていれば常に200で返ります。返し分けたいときは欄を空にしてください。
+        </div>
+
+        <div class="tip">
+            <strong>どこまで返し分けるか:</strong> ステータスコードは60種類以上ありますが、全部を使う必要はありません。上の表の200・400・404・500があれば社内向けAPIはたいてい足ります。呼び出し側が結果によって動きを変えないなら、200だけを返すフローでも構いません。返し分けが要るのは、ブラウザの <code>fetch</code>、HTTP Requestノードの分岐、監視ツールなど、<strong>受け取る側がコードを見て判断するとき</strong>です。
+        </div>
+
+        <h2 id="section4">4. HTTP Request ノード</h2>
+
+        <h3>設定項目</h3>
+        <p>エディターの表示順に並べています。「TLS設定」「種別」「ユーザ名」「パスワード」「トークン」「プロキシ設定」は、直前のチェックボックスや選択に応じて表示される欄です。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>メソッド</strong></td><td>送信するHTTPメソッド。GET / POST / PUT / DELETE / HEAD から選ぶ。「- msg.methodに定義 -」を選ぶと <code>msg.method</code> の値を使う</td><td>GET</td></tr>
+            <tr><td><strong>URL</strong></td><td>リクエスト先のURL。空欄にすると <code>msg.url</code> を使う。<code>https://example.com/{{{topic}}}</code> のように書くと、msg のプロパティ（この例では <code>msg.topic</code>）を埋め込める。二重括弧 <code>{{ }}</code> では <code>/</code> や <code>&amp;</code> がエスケープされるため、三重括弧を使う</td><td>（空）</td></tr>
+            <tr><td><strong>ペイロード</strong></td><td><code>msg.payload</code> をリクエストにどう載せるか（無視 / クエリパラメータに追加 / リクエストボディとして送信）。メソッドが GET のときだけ表示される。POST や PUT などでは <code>msg.payload</code> がボディとして送られる（HEAD ではボディは送られない）</td><td>無視</td></tr>
+            <tr><td><strong>SSL/TLS接続を有効化</strong></td><td>https の接続で使う証明書を指定するときにオンにする。公的なCAの証明書を使うサイトなら、URLを https にするだけでよく、オフのままでよい。自作CAや社内CAのサーバーに接続するときに使う</td><td>オフ</td></tr>
+            <tr><td><strong>TLS設定</strong></td><td>「SSL/TLS接続を有効化」をオンにすると表示される。証明書を指定したTLS設定ノードを選ぶ。各欄の意味は<a href="nodered-tls-guide.html">TLSと証明書ガイド</a>を参照</td><td>（なし）</td></tr>
+            <tr><td><strong>認証を使用</strong></td><td>オンにすると、下の「種別」「ユーザ名」「パスワード」が表示される。Web API が認証を求めるときに使う</td><td>オフ</td></tr>
+            <tr><td><strong>種別</strong></td><td>認証の方式。Basic認証 / Digest認証 / Bearer認証。API の説明書に書かれた方式を選ぶ。Bearer認証は、API キーやアクセストークンを <code>Authorization: Bearer …</code> ヘッダで送る方式</td><td>Basic認証</td></tr>
+            <tr><td><strong>ユーザ名</strong></td><td>Basic認証とDigest認証で使うユーザー名。Bearer認証では表示されない</td><td>（空）</td></tr>
+            <tr><td><strong>パスワード</strong></td><td>Basic認証とDigest認証のパスワード。ユーザ名とともに資格情報として保存され、フローを書き出しても含まれない</td><td>（空）</td></tr>
+            <tr><td><strong>トークン</strong></td><td>Bearer認証を選ぶと、「パスワード」の欄がこの名前に変わる。API から発行されたトークン（APIキー）を入れる。パスワードと同じく資格情報として保存される</td><td>（空）</td></tr>
+            <tr><td><strong>コネクションkeep-aliveを有効化</strong></td><td>同じサーバーへの接続を使い回す。短い間隔で何度もリクエストする場合に、接続のたびの準備（https ではTLSのハンドシェイクも）を省ける</td><td>オフ</td></tr>
+            <tr><td><strong>プロキシを使用</strong></td><td>社内ネットワークなど、外部への通信がプロキシサーバーを経由する環境でオンにする</td><td>オフ</td></tr>
+            <tr><td><strong>プロキシ設定</strong></td><td>「プロキシを使用」をオンにすると表示される。プロキシ設定ノードを選ぶ。プロキシ設定ノードには「名前」「URL」（プロキシサーバーのURL）、「プロキシ認証を使用」（オンで「ユーザ名」「パスワード」を入力）、「例外ホスト」（プロキシを通さないホストの一覧）の欄がある</td><td>（なし）</td></tr>
+            <tr><td><strong>2xx以外の応答をcatchノードへ送信</strong></td><td>接続できない、タイムアウト、証明書エラーなど、応答を受け取れなかった失敗の送り先を決める。オンでは catch ノードだけに送り、オフでは catch ノードと出力の両方に送る。名前に反して、404 や 500 などの応答は、この設定に関係なく通常どおり出力される（<code>msg.statusCode</code> で判別する）</td><td>オフ</td></tr>
+            <tr><td><strong>厳密なHTTPパース処理を無効化</strong></td><td>HTTPの規格に厳密に従っていない応答も受け付ける。古い機器や組み込み機器のWebサーバーで、応答の読み取りに失敗するときだけオンにする。不正な応答を受け入れることになるため、ふだんはオフのままにする</td><td>オフ</td></tr>
+            <tr><td><strong>出力形式</strong></td><td>応答の本文をどの型で <code>msg.payload</code> に入れるか。UTF8文字列 / バイナリバッファ / JSONオブジェクト。JSONオブジェクトを選んで解析に失敗した場合は、文字列のまま出力される</td><td>UTF8文字列</td></tr>
+            <tr><td><strong>ヘッダ</strong></td><td>リクエストに付けるHTTPヘッダを、名前と値の組で追加する。<code>msg.headers</code> と同じ名前のヘッダがある場合は、この欄の値が優先される</td><td>（空）</td></tr>
+            <tr><td><strong>名前</strong></td><td>ノードに表示する名前</td><td>（空）</td></tr>
+        </table>
+
+        <h3>メソッドの選択肢</h3>
+        <table>
+            <tr><th>オプション</th><th>用途</th><th>ボディ</th></tr>
+            <tr><td><strong>GET</strong></td><td>データ取得、検索</td><td>なし</td></tr>
+            <tr><td><strong>POST</strong></td><td>データ送信、新規作成</td><td>あり</td></tr>
+            <tr><td><strong>PUT</strong></td><td>データ更新（全体置換）</td><td>あり</td></tr>
+            <tr><td><strong>DELETE</strong></td><td>データ削除</td><td>任意</td></tr>
+            <tr><td><strong>HEAD</strong></td><td>ヘッダー情報のみ取得</td><td>なし</td></tr>
+            <tr><td><strong>- msg.methodに定義 -</strong></td><td><code>msg.method</code> で動的に指定</td><td>可変</td></tr>
+        </table>
+
+        <h3>出力形式の選択肢</h3>
+        <table>
+            <tr><th>オプション</th><th>説明</th><th>用途</th></tr>
+            <tr><td><strong>UTF8文字列</strong></td><td>文字列として受信</td><td>テキスト、HTML、JSON</td></tr>
+            <tr><td><strong>バイナリバッファ</strong></td><td>Bufferオブジェクト</td><td>画像、ファイル</td></tr>
+            <tr><td><strong>JSONオブジェクト</strong></td><td>自動でJSONパース</td><td>REST API</td></tr>
+        </table>
+
+        <h3>動的なURL設定</h3>
+        <p>URLを空にすると、<code>msg.url</code> でURLを動的に指定できます：</p>
+        <div class="code-block">// Function ノードで動的にURL設定
+msg.url = "https://api.example.com/users/" + msg.payload.userId;
+return msg;</div>
+
+        <h3>動的なヘッダー設定</h3>
+        <div class="code-block">// Function ノードでヘッダーを設定
+msg.headers = {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + flow.get("apiToken")
+};
+return msg;</div>
+
+        <h3>APIテスト用リソース</h3>
+        <p>以下の認証不要で安定した公開APIを使ってテストできます：</p>
+
+        <div class="api-card">
+            <h4>World Time API（time.now）</h4>
+            <p>世界各地の現在時刻を取得</p>
+            <p><code>https://time.now/developer/api/time?timezone=Asia/Tokyo</code></p>
+            <p>提供元: <a href="https://time.now">World Time API by Time.Now</a>（無料で使えるかわりに、使う側のサイトやアプリに提供元へのリンクを載せることが求められています。詳しくは <a href="https://time.now/developer">time.now/developer</a> を参照）</p>
+        </div>
+
+        <div class="api-card">
+            <h4>postman-echo.com</h4>
+            <p>HTTPリクエストのテストやデバッグ用</p>
+            <p><code>https://postman-echo.com/get</code>, <code>/post</code>, <code>/status/200</code></p>
+        </div>
+
+        <div class="api-card">
+            <h4>JSONPlaceholder</h4>
+            <p>REST APIのテスト用（TODOリスト、投稿など）</p>
+            <p><code>https://jsonplaceholder.typicode.com/todos/1</code></p>
+        </div>
+
+        <h2 id="section5">5. 実用的な使用パターン</h2>
+
+        <div class="important">
+            <p><strong>📥 サンプルフローを試す手順:</strong></p>
+            <p>フローJSONは、Node-REDエディタの「読み込み」画面に貼り付けるためのものです。ブラウザの開発者ツール（Console）に貼り付けても何も起きません。</p>
+            <ol>
+                <li>Node-REDを起動し、ブラウザでエディタを開く（<code>http://localhost:1880</code>）</li>
+                <li>下の「公式サンプルフローJSON」を「コピー」ボタンでコピー</li>
+                <li>エディタ右上の <strong>メニュー → 読み込み</strong> を選択し、JSONを貼り付けて「読み込み」をクリック</li>
+                <li>エディタ右上の<strong>「デプロイ」ボタンをクリック</strong>（クリックするまでフローは動きません）</li>
+                <li>後述の「<a href="#test-methods">動作確認方法</a>」の手順で、動作を確認する</li>
+            </ol>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル（「Create HTTP endpoint」から「Working with cookies」までの7例）を1つのタブにまとめ、ノード名を日本語化したものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → network → http</strong> からも同じものを開けます。</p>
+        <p><strong>💼 使いどころ:</strong></p>
+        <ul>
+            <li>例1（Create an HTTP endpoint）: ブラウザや他のプログラムからの要求に応えて、決まったページや文字列を返す場面で使います。</li>
+            <li>例2（Handle query parameters）: 検索語や件数のように、URLの <code>?</code> 以降で渡された条件を受け取って応答を変える場面で使います。</li>
+            <li>例3（Handle URL parameters）: 機器IDや利用者名のように、URLのパスの一部で対象を指定して個別の応答を返す場面で使います。</li>
+            <li>例4（Access HTTP request headers）: 呼び出し元が付けたヘッダーの値を読み取って、処理に使う場面で使います。</li>
+            <li>例5（Post data to a flow）: センサー値やフォームの入力など、呼び出し元から送られてきたデータを受け取る場面で使います。</li>
+            <li>例6（Post file to a flow）: ブラウザで選んだファイルを受け取り、その名前や内容を扱う場面で使います。</li>
+            <li>例7（Working with cookies）: ブラウザごとに小さな値をCookieとして持たせ、次のアクセスで読み出す場面で使います。</li>
+        </ul>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "http_examples_tab",
+        "type": "tab",
+        "label": "http",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "87bd706a.aec93",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Create an HTTP Endpoint",
+        "info": "The `HTTP In` and `HTTP Response` pair of nodes are the starting point for all HTTP endpoints you create.\n\nAny flow that starts with an `HTTP In` node must have a path to an `HTTP Response` node otherwise requests will eventually timeout.\n\nThe `HTTP Response` node uses the `payload` property of messages it receives as the body of the response. Other properties can be used to further customize the response - they are covered in other recipes.\n\nThe `Template` node provides a convenient way to embed a body of content into a flow. It may be desirable to maintain such static content outside of the flow.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/http/create-an-http-endpoint) for details.",
+        "x": 230,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "7f10afe.b1faa5",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 240,
+        "y": 80,
+        "wires": [
+            [
+                "db134063.83b7a"
+            ]
+        ]
+    },
+    {
+        "id": "d5ce67fc.e6e608",
+        "type": "http response",
+        "z": "http_examples_tab",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 490,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "5a89ce70.db6d5",
+        "type": "http request",
+        "z": "http_examples_tab",
+        "name": "",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://localhost:1880/hello",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 390,
+        "y": 220,
+        "wires": [
+            [
+                "18b48ed8.1072e1"
+            ]
+        ]
+    },
+    {
+        "id": "31f7aabb.3fbe06",
+        "type": "inject",
+        "z": "http_examples_tab",
+        "name": "GET /hello を送る",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 220,
+        "wires": [
+            [
+                "5a89ce70.db6d5"
+            ]
+        ]
+    },
+    {
+        "id": "18b48ed8.1072e1",
+        "type": "debug",
+        "z": "http_examples_tab",
+        "name": "/hello の応答",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 550,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "3c61c12c.5abaae",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Send HTTP request: http://localhost:1880/hello",
+        "info": "`http request` node can be used to make an **HTTP GET** request.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/http/simple-get-request) for details.",
+        "x": 300,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "db134063.83b7a",
+        "type": "template",
+        "z": "http_examples_tab",
+        "name": "ページ生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;html>\n    &lt;head>&lt;/head>\n    &lt;body>\n        &lt;h1>Hello World!&lt;/h1>\n    &lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 370,
+        "y": 80,
+        "wires": [
+            [
+                "d5ce67fc.e6e608"
+            ]
+        ]
+    },
+    {
+        "id": "83e766b1.154438",
+        "type": "http request",
+        "z": "http_examples_tab",
+        "name": "",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 390,
+        "y": 300,
+        "wires": [
+            [
+                "188bc18.5487a3f"
+            ]
+        ]
+    },
+    {
+        "id": "89c4d7a7.f8d798",
+        "type": "inject",
+        "z": "http_examples_tab",
+        "name": "msg.url で GET /hello を送る",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "url",
+                "v": "http://localhost:1880/hello",
+                "vt": "str"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 300,
+        "wires": [
+            [
+                "83e766b1.154438"
+            ]
+        ]
+    },
+    {
+        "id": "188bc18.5487a3f",
+        "type": "debug",
+        "z": "http_examples_tab",
+        "name": "msg.url で呼んだ /hello の応答",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 550,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "a65364a3.c72a58",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Set URL in HTTP request node setting panel",
+        "info": "`http request` node can be used to make an **HTTP GET** request.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/http/simple-get-request) for details.",
+        "x": 490,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "47396a8e.6804f4",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Set URL via url property of input message of HTTP request node",
+        "info": "Target URL of `http request` node can be specified via `url` property of input message.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/http/set-request-url) for details.",
+        "x": 550,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "ac0b58f6.c85138",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-query",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 260,
+        "y": 440,
+        "wires": [
+            [
+                "d9c345c7.c2e148"
+            ]
+        ]
+    },
+    {
+        "id": "c110b7f7.22f238",
+        "type": "http response",
+        "z": "http_examples_tab",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 530,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "976b2bb3.f5ff98",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Handle query parameters passed to an HTTP endpoint",
+        "info": "The `HTTP in` node can accept query parameters passwd to an HTTP endpoint.  It use the `msg.req.query` property of the message sent by the HTTP In node to access the parameters.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/http/handle-query-parameters) for details.",
+        "x": 320,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "77a6b44f.4695ac",
+        "type": "inject",
+        "z": "http_examples_tab",
+        "name": "GET /hello-query?name=Nick を送る",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 540,
+        "wires": [
+            [
+                "9094aba0.095678"
+            ]
+        ]
+    },
+    {
+        "id": "f523b8e.b5c8c48",
+        "type": "debug",
+        "z": "http_examples_tab",
+        "name": "/hello-query の応答",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 550,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "9a63c9c5.949128",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Send HTTP GET request: http://localhost:1880/hello-query?name=Nick",
+        "info": "`http request` node can be used to send **HTTP GET** request.",
+        "x": 370,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "d9c345c7.c2e148",
+        "type": "template",
+        "z": "http_examples_tab",
+        "name": "ページ生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;html>\n    &lt;head>&lt;/head>\n    &lt;body>\n        &lt;h1>Hello {{req.query.name}}!&lt;/h1>\n    &lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 410,
+        "y": 440,
+        "wires": [
+            [
+                "c110b7f7.22f238"
+            ]
+        ]
+    },
+    {
+        "id": "9094aba0.095678",
+        "type": "http request",
+        "z": "http_examples_tab",
+        "name": "",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://localhost:1880/hello-query?name=Nick",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 390,
+        "y": 540,
+        "wires": [
+            [
+                "f523b8e.b5c8c48"
+            ]
+        ]
+    },
+    {
+        "id": "9b2d7459.8dd598",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-param/:name",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 290,
+        "y": 680,
+        "wires": [
+            [
+                "83753c80.5e271"
+            ]
+        ]
+    },
+    {
+        "id": "7fe50f46.46209",
+        "type": "http response",
+        "z": "http_examples_tab",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 590,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "6e88d2b.828a92c",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Handle URL parameters in an HTTP endpoint",
+        "info": "Named path parameters (e.g. `:name`) in the URL property can be used to identify parts of the path that can vary between requests.\n\nThe `msg.req.params` property is an object of key/value pairs for each path parameter.",
+        "x": 290,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "214bc398.b3482c",
+        "type": "http request",
+        "z": "http_examples_tab",
+        "name": "",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://localhost:1880/hello-param/Nick",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 390,
+        "y": 780,
+        "wires": [
+            [
+                "70c0eba4.5f0dc4"
+            ]
+        ]
+    },
+    {
+        "id": "70c0eba4.5f0dc4",
+        "type": "debug",
+        "z": "http_examples_tab",
+        "name": "/hello-param の応答",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 550,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "83753c80.5e271",
+        "type": "template",
+        "z": "http_examples_tab",
+        "name": "ページ生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;html>\n    &lt;head>&lt;/head>\n    &lt;body>\n        &lt;h1>Hello {{req.params.name}}!&lt;/h1>\n    &lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 470,
+        "y": 680,
+        "wires": [
+            [
+                "7fe50f46.46209"
+            ]
+        ]
+    },
+    {
+        "id": "89523bfe.6e5c18",
+        "type": "inject",
+        "z": "http_examples_tab",
+        "name": "GET /hello-param/Nick を送る",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 780,
+        "wires": [
+            [
+                "214bc398.b3482c"
+            ]
+        ]
+    },
+    {
+        "id": "6276a6cd.5c3b18",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Send HTTP GET request: http://localhost:1880/hello-param/Nick",
+        "info": "`http request` node can be used to send **HTTP GET** request.",
+        "x": 350,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "1ccc20e.71730df",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-headers",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 270,
+        "y": 920,
+        "wires": [
+            [
+                "3a62f641.2c0e8a"
+            ]
+        ]
+    },
+    {
+        "id": "bc626348.1496d",
+        "type": "http response",
+        "z": "http_examples_tab",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 550,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "b13b7c19.79cbd",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Access HTTP request headers",
+        "info": " `msg.req.headers` property of the message sent by the `HTTP In` node to access the headers.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/http/access-http-request-headers) for details.",
+        "x": 240,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "7fe0fee5.f3ed7",
+        "type": "http request",
+        "z": "http_examples_tab",
+        "name": "",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://localhost:1880/hello-headers",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 390,
+        "y": 1020,
+        "wires": [
+            [
+                "65b13d57.700074"
+            ]
+        ]
+    },
+    {
+        "id": "65b13d57.700074",
+        "type": "debug",
+        "z": "http_examples_tab",
+        "name": "/hello-headers の応答",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 550,
+        "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "3a62f641.2c0e8a",
+        "type": "template",
+        "z": "http_examples_tab",
+        "name": "ページ生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;html>\n    &lt;head>&lt;/head>\n    &lt;body>\n        &lt;h1>User agent: {{req.headers.user-agent}}&lt;/h1>\n    &lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 430,
+        "y": 920,
+        "wires": [
+            [
+                "bc626348.1496d"
+            ]
+        ]
+    },
+    {
+        "id": "757fe655.e28558",
+        "type": "inject",
+        "z": "http_examples_tab",
+        "name": "ヘッダー付きで GET /hello-headers を送る",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "headers",
+                "v": "{\"User-Agent\":\"Node-RED\"}",
+                "vt": "json"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 1020,
+        "wires": [
+            [
+                "7fe0fee5.f3ed7"
+            ]
+        ]
+    },
+    {
+        "id": "5195095.03b4cf8",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Set HTTP request header &amp; send HTTP GET request: http://localhost:1880/hello-headers",
+        "info": "The field value pairs of the request headers \nyou would like to include in the message sent to the `HTTP request` node can be specified by setting `the msg.headers` field.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/http/set-request-header) for details.",
+        "x": 430,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "69a64e3d.84da3",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-raw",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 260,
+        "y": 1160,
+        "wires": [
+            [
+                "38d357a7.b69d08"
+            ]
+        ]
+    },
+    {
+        "id": "43e49c36.dc7624",
+        "type": "http response",
+        "z": "http_examples_tab",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 530,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "8cb4b74e.602c28",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Post data to a flow",
+        "info": "The `HTTP In` node can listen for POST requests.  It returns the posted data as `msg.payload`.\n\nSee Node-RED cookbook items(\n[post raw data(https://cookbook.nodered.org/http/post-raw-data-to-a-flow), [post form data](https://cookbook.nodered.org/http/post-form-data-to-a-flow), [post JSON data](https://cookbook.nodered.org/http/post-json-data-to-a-flow)\n) for details.",
+        "x": 210,
+        "y": 1120,
+        "wires": []
+    },
+    {
+        "id": "ec661b6b.c3c2b8",
+        "type": "http request",
+        "z": "http_examples_tab",
+        "name": "",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://localhost:1880/hello-raw",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 370,
+        "y": 1260,
+        "wires": [
+            [
+                "7c2812c.c6ee7ec"
+            ]
+        ]
+    },
+    {
+        "id": "7c2812c.c6ee7ec",
+        "type": "debug",
+        "z": "http_examples_tab",
+        "name": "/hello-raw の応答",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 530,
+        "y": 1260,
+        "wires": []
+    },
+    {
+        "id": "38d357a7.b69d08",
+        "type": "template",
+        "z": "http_examples_tab",
+        "name": "ページ生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;html>\n    &lt;head>&lt;/head>\n    &lt;body>\n        &lt;h1>Hello {{payload}}&lt;/h1>\n    &lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 410,
+        "y": 1160,
+        "wires": [
+            [
+                "43e49c36.dc7624"
+            ]
+        ]
+    },
+    {
+        "id": "e45041b6.9ec13",
+        "type": "inject",
+        "z": "http_examples_tab",
+        "name": "POST /hello-raw に Nick を送る",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Nick",
+        "payloadType": "str",
+        "x": 230,
+        "y": 1260,
+        "wires": [
+            [
+                "ec661b6b.c3c2b8"
+            ]
+        ]
+    },
+    {
+        "id": "af33dae7.b21138",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Send HTTP POST request: http://localhost:1880/hello-raw",
+        "info": "",
+        "x": 330,
+        "y": 1220,
+        "wires": []
+    },
+    {
+        "id": "59760c9d.172d94",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-upload",
+        "method": "post",
+        "upload": true,
+        "swaggerDoc": "",
+        "x": 270,
+        "y": 1580,
+        "wires": [
+            [
+                "e30073f3.ad429"
+            ]
+        ]
+    },
+    {
+        "id": "d0b3e8b4.2cfde8",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Post file to a flow",
+        "info": "The `HTTP In` node can listen for POST requests for file upload.  Information for uploaded files can be accessed from `msg.req.files`.\n",
+        "x": 200,
+        "y": 1360,
+        "wires": []
+    },
+    {
+        "id": "a888a043.ebb72",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-upload",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 270,
+        "y": 1480,
+        "wires": [
+            [
+                "14b950b.0ed5aaf"
+            ]
+        ]
+    },
+    {
+        "id": "2ccb67c7.02c568",
+        "type": "http response",
+        "z": "http_examples_tab",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 590,
+        "y": 1480,
+        "wires": []
+    },
+    {
+        "id": "14b950b.0ed5aaf",
+        "type": "template",
+        "z": "http_examples_tab",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;html>\n    &lt;head>&lt;/head>\n    &lt;body>\n        &lt;form method=\"POST\" enctype=\"multipart/form-data\">\n            &lt;div>\n                &lt;label for=\"file\">Select file to upload:&lt;/label>\n                &lt;input type=\"file\" id=\"file\" name=\"file\"/>\n            &lt;/div>\n            &lt;div>\n                &lt;button type=\"submit\">OK&lt;/button>\n            &lt;/div>\n        &lt;/form>\n    &lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 440,
+        "y": 1480,
+        "wires": [
+            [
+                "2ccb67c7.02c568"
+            ]
+        ]
+    },
+    {
+        "id": "54f2edb5.62fca4",
+        "type": "http response",
+        "z": "http_examples_tab",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 590,
+        "y": 1580,
+        "wires": []
+    },
+    {
+        "id": "e30073f3.ad429",
+        "type": "template",
+        "z": "http_examples_tab",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;html>\n    &lt;head>&lt;/head>\n    &lt;body>\n        &lt;h1>Hello {{req.files.0.originalname}}&lt;/h1>\n    &lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 440,
+        "y": 1580,
+        "wires": [
+            [
+                "54f2edb5.62fca4"
+            ]
+        ]
+    },
+    {
+        "id": "6c3c1bf.48cc2e4",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Create HTTP page for file upload: open http://localhost:1880/hello-upload \\n from Web browser.  Then upload a file.",
+        "info": "",
+        "x": 440,
+        "y": 1420,
+        "wires": []
+    },
+    {
+        "id": "c6242caa.8ec63",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Serve POST request for file upload",
+        "info": "",
+        "x": 320,
+        "y": 1540,
+        "wires": []
+    },
+    {
+        "id": "c362b989.954ae8",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-cookie",
+        "method": "get",
+        "swaggerDoc": "",
+        "x": 250,
+        "y": 1780,
+        "wires": [
+            [
+                "21ddf71f.d00518"
+            ]
+        ]
+    },
+    {
+        "id": "21ddf71f.d00518",
+        "type": "function",
+        "z": "http_examples_tab",
+        "name": "Cookieを整形",
+        "func": "msg.payload = JSON.stringify(msg.req.cookies,null,4);\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 460,
+        "y": 1780,
+        "wires": [
+            [
+                "f3aa98c1.befc18"
+            ]
+        ]
+    },
+    {
+        "id": "f3aa98c1.befc18",
+        "type": "template",
+        "z": "http_examples_tab",
+        "name": "ページ生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;html>\n    &lt;head>&lt;/head>\n    &lt;body>\n        &lt;h1>Cookies&lt;/h1>\n        &lt;a href=\"hello-cookie/add\">Add a cookie&lt;/a>&lt;br/>\n        &lt;a href=\"hello-cookie/clear\">Clear cookies&lt;/a>&lt;br/>\n        &lt;pre>{{ payload }}&lt;/pre>\n    &lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 650,
+        "y": 1780,
+        "wires": [
+            [
+                "f52e2880.180968"
+            ]
+        ]
+    },
+    {
+        "id": "f52e2880.180968",
+        "type": "http response",
+        "z": "http_examples_tab",
+        "name": "",
+        "x": 870,
+        "y": 1780,
+        "wires": []
+    },
+    {
+        "id": "9a2a9a4.0fc0768",
+        "type": "change",
+        "z": "http_examples_tab",
+        "name": "/hello-cookie へリダイレクト",
+        "rules": [
+            {
+                "t": "set",
+                "p": "statusCode",
+                "pt": "msg",
+                "to": "302",
+                "tot": "num"
+            },
+            {
+                "t": "set",
+                "p": "headers",
+                "pt": "msg",
+                "to": "{}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "headers.location",
+                "pt": "msg",
+                "to": "/hello-cookie",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 1840,
+        "wires": [
+            [
+                "f52e2880.180968"
+            ]
+        ]
+    },
+    {
+        "id": "afefb90.53dcf48",
+        "type": "function",
+        "z": "http_examples_tab",
+        "name": "Cookieを追加",
+        "func": "msg.cookies = { };\nmsg.cookies[\"demo-\"+(Math.floor(Math.random()*1000))] = Date.now();\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 450,
+        "y": 1820,
+        "wires": [
+            [
+                "9a2a9a4.0fc0768"
+            ]
+        ]
+    },
+    {
+        "id": "d5205a2c.db9018",
+        "type": "function",
+        "z": "http_examples_tab",
+        "name": "Cookieを削除",
+        "func": "// Find demo cookies and clear them\nvar cookieNames = Object.keys(msg.req.cookies).filter(function(cookieName) { return /^demo-/.test(cookieName);});\nmsg.cookies = {};\n\ncookieNames.forEach(function(cookieName) {\n    msg.cookies[cookieName] = null;\n});\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 460,
+        "y": 1860,
+        "wires": [
+            [
+                "9a2a9a4.0fc0768"
+            ]
+        ]
+    },
+    {
+        "id": "fda60c66.04975",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-cookie/add",
+        "method": "get",
+        "swaggerDoc": "",
+        "x": 260,
+        "y": 1820,
+        "wires": [
+            [
+                "afefb90.53dcf48"
+            ]
+        ]
+    },
+    {
+        "id": "35285a76.1f8636",
+        "type": "http in",
+        "z": "http_examples_tab",
+        "name": "",
+        "url": "/hello-cookie/clear",
+        "method": "get",
+        "swaggerDoc": "",
+        "x": 260,
+        "y": 1860,
+        "wires": [
+            [
+                "d5205a2c.db9018"
+            ]
+        ]
+    },
+    {
+        "id": "cb094c2f.7e34d",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Working with cookies",
+        "info": "The messages sent by the `HTTP In` node include the `msg.req.cookies` property that lists the cookies set on the current request.\n\nThe `HTTP Response` node will use the `msg.cookies` property in order to set or clear cookies.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/http/work-with-cookies) for details.\n",
+        "x": 220,
+        "y": 1680,
+        "wires": []
+    },
+    {
+        "id": "287a9146.683afe",
+        "type": "comment",
+        "z": "http_examples_tab",
+        "name": "Create HTTP page for testing cookies: open http://localhost:1880/hello-cookie from Web browser. ",
+        "info": "",
+        "x": 500,
+        "y": 1740,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h3 id="test-methods">動作確認方法</h3>
+        <div class="warning">
+            <p><strong>⚠️ 動作確認の前提:</strong> フローを読み込んで「デプロイ」ボタンをクリックした後に行ってください。デプロイ前はエンドポイントがまだ存在しないため、すべて失敗します。</p>
+        </div>
+        <p>例1〜5は「エンドポイント（http in → http response）」と「それを呼び出すテスト用フロー（inject → http request → debug）」のセットになっており、エディタ内とブラウザの両方で確認できます。例6・7はブラウザから直接確認します。</p>
+        <ol>
+            <li>例1〜5: 各例の injectノードの左端のボタンをクリックすると、debugサイドバー（右パネルの虫アイコン）に、エンドポイントが返したレスポンス（HTMLやテキスト）が表示されます</li>
+            <li>ブラウザでも確認できます: <code>http://localhost:1880/hello</code>、<code>http://localhost:1880/hello-query?name=Taro</code>、<code>http://localhost:1880/hello-param/Taro</code>、<code>http://localhost:1880/hello-headers</code> を開くと、フローが生成したページが表示されます</li>
+            <li>例6（ファイルアップロード）: ブラウザで <code>http://localhost:1880/hello-upload</code> を開き、ファイルを選択して送信すると、受信結果が表示されます</li>
+            <li>例7（Cookie）: ブラウザで <code>http://localhost:1880/hello-cookie</code> を開くと現在のCookie一覧が表示され、ページ内の「Add a cookie」「Clear cookies」リンクで追加・削除を試せます</li>
+        </ol>
+        <div class="important">
+            <p><strong>🖥️ 本ガイドはローカル環境前提です:</strong> サンプルフローのHTTP Requestノードは <code>http://localhost:1880/...</code> へ接続する（自分自身のAPIを呼び出す）設定です。httpsで公開された共有クラウド環境では、この接続先が存在しないため公式サンプルは動作しません（同じループバック構成のwebsocketガイドで実測確認済み）。自分のPCにインストールしたNode-REDで学習してください（<a href="nodered-windows-install-guide.html">Windowsインストールガイド</a>／<a href="nodered-raspberry-pi-install-guide.html">Raspberry Piインストールガイド</a>）。なお、Raspberry Pi上のNode-REDを別のPCのブラウザから操作している場合、ブラウザで開くURLの <code>localhost</code> はPiのアドレス（例: <code>http://raspberrypi.local:1880</code>）になります。フロー内部の <code>http://localhost:1880/...</code> はPi自身への接続なので、そのままで動きます。</p>
+        </div>
+
+        <h3>応用（サイト独自）: 実用パターン集</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。JSONを返すAPI、flow変数へのデータ保存、外部API呼び出し（time.now の World Time API）、ステータスコードによるエラーハンドリング、セルフテストを1つのタブにまとめたもので、以下で説明する使用パターンの実例になっています。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "http_sample_tab",
+        "type": "tab",
+        "label": "HTTP ノード サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "http_comment1",
+        "type": "comment",
+        "z": "http_sample_tab",
+        "name": "━━━ 基本: Hello World API ━━━",
+        "info": "GET http://localhost:1880/api/hello",
+        "x": 190,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "http_in_hello",
+        "type": "http in",
+        "z": "http_sample_tab",
+        "name": "GET /api/hello",
+        "url": "/api/hello",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 100,
+        "wires": [["http_change_hello"]]
+    },
+    {
+        "id": "http_change_hello",
+        "type": "change",
+        "z": "http_sample_tab",
+        "name": "レスポンス設定",
+        "rules": [
+            {"t": "set", "p": "payload", "pt": "msg", "to": "{\"message\":\"Hello from Node-RED!\",\"timestamp\":\"\"}", "tot": "json"},
+            {"t": "set", "p": "payload.timestamp", "pt": "msg", "to": "", "tot": "date"},
+            {"t": "set", "p": "headers", "pt": "msg", "to": "{\"Content-Type\":\"application/json\"}", "tot": "json"}
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 380,
+        "y": 100,
+        "wires": [["http_response_hello", "http_debug_hello"]]
+    },
+    {
+        "id": "http_response_hello",
+        "type": "http response",
+        "z": "http_sample_tab",
+        "name": "Response",
+        "statusCode": "200",
+        "headers": {},
+        "x": 580,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "http_debug_hello",
+        "type": "debug",
+        "z": "http_sample_tab",
+        "name": "リクエスト確認",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"リクエスト受信\"",
+        "statusType": "jsonata",
+        "x": 600,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "http_comment2",
+        "type": "comment",
+        "z": "http_sample_tab",
+        "name": "━━━ POST: データ受信API ━━━",
+        "info": "POST http://localhost:1880/api/data",
+        "x": 190,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "http_in_post",
+        "type": "http in",
+        "z": "http_sample_tab",
+        "name": "POST /api/data",
+        "url": "/api/data",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 260,
+        "wires": [["http_func_post"]]
+    },
+    {
+        "id": "http_func_post",
+        "type": "function",
+        "z": "http_sample_tab",
+        "name": "データ処理",
+        "func": "// 受信データを処理\nconst receivedData = msg.payload;\n\n// データを保存（flow変数）\nconst dataStore = flow.get('dataStore') || [];\ndataStore.push({\n    id: Date.now(),\n    data: receivedData,\n    receivedAt: new Date().toISOString()\n});\nflow.set('dataStore', dataStore);\n\n// レスポンス作成\nmsg.payload = {\n    success: true,\n    message: \"データを受信しました\",\n    received: receivedData,\n    totalCount: dataStore.length\n};\nmsg.statusCode = 201;\nmsg.headers = {\"Content-Type\": \"application/json\"};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 260,
+        "wires": [["http_response_post", "http_debug_post"]]
+    },
+    {
+        "id": "http_response_post",
+        "type": "http response",
+        "z": "http_sample_tab",
+        "name": "Response",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "http_debug_post",
+        "type": "debug",
+        "z": "http_sample_tab",
+        "name": "受信データ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"データ受信\"",
+        "statusType": "jsonata",
+        "x": 550,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "http_comment3",
+        "type": "comment",
+        "z": "http_sample_tab",
+        "name": "━━━ URLパラメータ: /users/:id ━━━",
+        "info": "GET http://localhost:1880/api/users/1",
+        "x": 200,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "http_in_users",
+        "type": "http in",
+        "z": "http_sample_tab",
+        "name": "GET /api/users/:id",
+        "url": "/api/users/:id",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 170,
+        "y": 420,
+        "wires": [["http_func_users"]]
+    },
+    {
+        "id": "http_func_users",
+        "type": "function",
+        "z": "http_sample_tab",
+        "name": "ユーザー検索",
+        "func": "// URLパラメータからIDを取得\nconst userId = msg.req.params.id;\n\n// サンプルユーザーデータ\nconst users = {\n    \"1\": {name: \"田中太郎\", email: \"tanaka@example.com\"},\n    \"2\": {name: \"鈴木花子\", email: \"suzuki@example.com\"},\n    \"3\": {name: \"佐藤次郎\", email: \"sato@example.com\"}\n};\n\n// ユーザー検索\nif (users[userId]) {\n    msg.payload = {\n        success: true,\n        user: { id: userId, name: users[userId].name, email: users[userId].email }\n    };\n    msg.statusCode = 200;\n} else {\n    msg.payload = {\n        success: false,\n        error: \"ユーザーが見つかりません\",\n        requestedId: userId\n    };\n    msg.statusCode = 404;\n}\n\nmsg.headers = {\"Content-Type\": \"application/json\"};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 420,
+        "wires": [["http_response_users", "http_debug_users"]]
+    },
+    {
+        "id": "http_response_users",
+        "type": "http response",
+        "z": "http_sample_tab",
+        "name": "Response",
+        "statusCode": "",
+        "headers": {},
+        "x": 580,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "http_debug_users",
+        "type": "debug",
+        "z": "http_sample_tab",
+        "name": "検索結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "req.params.id",
+        "statusType": "msg",
+        "x": 570,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "http_comment4",
+        "type": "comment",
+        "z": "http_sample_tab",
+        "name": "━━━ 外部API呼び出し ━━━",
+        "info": "time.now の World Time API で時刻取得",
+        "x": 180,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "http_inject_api",
+        "type": "inject",
+        "z": "http_sample_tab",
+        "name": "東京の時刻取得",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 160,
+        "y": 580,
+        "wires": [["http_request_time"]]
+    },
+    {
+        "id": "http_request_time",
+        "type": "http request",
+        "z": "http_sample_tab",
+        "name": "time.now",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://time.now/developer/api/time?timezone=Asia/Tokyo",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 360,
+        "y": 580,
+        "wires": [["http_func_time"]]
+    },
+    {
+        "id": "http_func_time",
+        "type": "function",
+        "z": "http_sample_tab",
+        "name": "時刻を整形",
+        "func": "// APIレスポンス（JSONオブジェクト）\nconst data = msg.payload;\n\n// 時刻を取得できなかったとき（APIがエラーを返したなど）は、ここで止めて知らせる\nif (!data || typeof data.datetime !== 'string') {\n    node.error('時刻を取得できませんでした（ステータスコード: ' + msg.statusCode + '）', msg);\n    return null;\n}\n\n// datetime は \"2026-11-25T21:29:55.836985+09:00\" の形の文字列。\n// 日付（先頭の10文字）と時・分（12文字目からの5文字）を取り出して、読みやすい形にする\nconst formatted = data.datetime.slice(0, 10) + ' ' + data.datetime.slice(11, 16);\n\nmsg.payload = {\n    timezone: data.timezone,\n    datetime: data.datetime,\n    formatted: formatted\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 580,
+        "wires": [["http_debug_time"]]
+    },
+    {
+        "id": "http_debug_time",
+        "type": "debug",
+        "z": "http_sample_tab",
+        "name": "時刻表示",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.formatted",
+        "statusType": "msg",
+        "x": 720,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "http_comment5",
+        "type": "comment",
+        "z": "http_sample_tab",
+        "name": "━━━ エラーハンドリング ━━━",
+        "info": "ステータスコードで分岐",
+        "x": 180,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "http_inject_error",
+        "type": "inject",
+        "z": "http_sample_tab",
+        "name": "404テスト",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 150,
+        "y": 700,
+        "wires": [["http_request_error"]]
+    },
+    {
+        "id": "http_request_error",
+        "type": "http request",
+        "z": "http_sample_tab",
+        "name": "404エラーテスト",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://postman-echo.com/status/404",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 360,
+        "y": 700,
+        "wires": [["http_switch_status"]]
+    },
+    {
+        "id": "http_switch_status",
+        "type": "switch",
+        "z": "http_sample_tab",
+        "name": "ステータス判定",
+        "property": "statusCode",
+        "propertyType": "msg",
+        "rules": [
+            {"t": "btwn", "v": "200", "vt": "num", "v2": "299", "v2t": "num"},
+            {"t": "btwn", "v": "400", "vt": "num", "v2": "499", "v2t": "num"},
+            {"t": "gte", "v": "500", "vt": "num"}
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 3,
+        "x": 560,
+        "y": 700,
+        "wires": [["http_debug_success"], ["http_debug_client_err"], ["http_debug_server_err"]]
+    },
+    {
+        "id": "http_debug_success",
+        "type": "debug",
+        "z": "http_sample_tab",
+        "name": "成功 (2xx)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "statusCode",
+        "targetType": "msg",
+        "statusVal": "\"成功\"",
+        "statusType": "jsonata",
+        "x": 750,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "http_debug_client_err",
+        "type": "debug",
+        "z": "http_sample_tab",
+        "name": "クライアントエラー (4xx)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "statusCode",
+        "targetType": "msg",
+        "statusVal": "\"クライアントエラー\"",
+        "statusType": "jsonata",
+        "x": 790,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "http_debug_server_err",
+        "type": "debug",
+        "z": "http_sample_tab",
+        "name": "サーバーエラー (5xx)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "statusCode",
+        "targetType": "msg",
+        "statusVal": "\"サーバーエラー\"",
+        "statusType": "jsonata",
+        "x": 780,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "http_comment6",
+        "type": "comment",
+        "z": "http_sample_tab",
+        "name": "━━━ HTMLページ提供 ━━━",
+        "info": "GET http://localhost:1880/page",
+        "x": 180,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "http_in_page",
+        "type": "http in",
+        "z": "http_sample_tab",
+        "name": "GET /page",
+        "url": "/page",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 140,
+        "y": 860,
+        "wires": [["http_in_change_html"]]
+    },
+    {
+        "id": "http_in_change_html",
+        "type": "change",
+        "z": "http_sample_tab",
+        "name": "タイムスタンプ設定",
+        "rules": [
+            {"t": "set", "p": "timestamp", "pt": "msg", "to": "$fromMillis($millis(), '[Y0001]-[M01]-[D01] [H01]:[m01]:[s01]', '+0900')", "tot": "jsonata"},
+            {"t": "set", "p": "headers", "pt": "msg", "to": "{\"Content-Type\":\"text/html; charset=utf-8\"}", "tot": "json"}
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 330,
+        "y": 860,
+        "wires": [["http_in_template"]]
+    },
+    {
+        "id": "http_in_template",
+        "type": "template",
+        "z": "http_sample_tab",
+        "name": "HTML生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;!DOCTYPE html>\n&lt;html lang=\"ja\">\n&lt;head>\n    &lt;meta charset=\"UTF-8\">\n    &lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    &lt;title>Node-RED Page&lt;/title>\n    &lt;style>\n        body { font-family: Arial, sans-serif; padding: 40px; background: #f0f0f0; }\n        main { background: white; padding: 30px; border-radius: 10px; max-width: 600px; margin: 0 auto; }\n        h1 { color: #b92d5d; }\n        .info { background: #e8f5e9; padding: 15px; border-radius: 5px; }\n    &lt;/style>\n&lt;/head>\n&lt;body>\n    &lt;main>\n        &lt;h1>Node-RED Web Page&lt;/h1>\n        &lt;p>This page is dynamically generated by Node-RED.&lt;/p>\n        &lt;section class=\"info\">\n            &lt;p>&lt;strong>Current Time:&lt;/strong> {{timestamp}}&lt;/p>\n            &lt;p>&lt;strong>Request Host:&lt;/strong> {{req.headers.host}}&lt;/p>\n        &lt;/section>\n    &lt;/main>\n&lt;/body>\n&lt;/html>",
+        "output": "str",
+        "x": 530,
+        "y": 860,
+        "wires": [["http_response_page"]]
+    },
+    {
+        "id": "http_response_page",
+        "type": "http response",
+        "z": "http_sample_tab",
+        "name": "Response",
+        "statusCode": "200",
+        "headers": {},
+        "x": 700,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "http_comment7",
+        "type": "comment",
+        "z": "http_sample_tab",
+        "name": "━━━ セルフテスト ━━━",
+        "info": "HTTP Requestで自分のAPIを呼び出し",
+        "x": 170,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "http_inject_selftest",
+        "type": "inject",
+        "z": "http_sample_tab",
+        "name": "APIテスト",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 140,
+        "y": 980,
+        "wires": [["http_request_selftest"]]
+    },
+    {
+        "id": "http_request_selftest",
+        "type": "http request",
+        "z": "http_sample_tab",
+        "name": "自分のAPIを呼出",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://localhost:1880/api/hello",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 350,
+        "y": 980,
+        "wires": [["http_debug_selftest"]]
+    },
+    {
+        "id": "http_debug_selftest",
+        "type": "debug",
+        "z": "http_sample_tab",
+        "name": "テスト結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.message",
+        "statusType": "msg",
+        "x": 550,
+        "y": 980,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h3>応用フローの動作確認</h3>
+        <div class="tip">
+            <p><strong>作成したAPIの動作確認方法:</strong></p>
+            <p>応用フローをデプロイしたら、以下のいずれかの方法でHTTPリクエストを送って動作を確認できます。初心者の方は、まず「HTTP Request ノード」か「ブラウザ」から試すのがおすすめです。</p>
+            <ul>
+                <li><strong>HTTP Request ノード（追加ツール不要）:</strong> 上の応用フローの「セルフテスト」部分のように、Node-RED内にInject→HTTP Requestノードを置いて自分のAPIを呼び出します。新しいツールを覚える必要がなく、GET以外のメソッドも試せます。</li>
+                <li><strong>ブラウザ:</strong> GETリクエストのみですが、アドレスバーにURL（例: <code>http://localhost:1880/api/hello</code>）を入力するだけで確認できます。POST/PUT/DELETEはブラウザから直接送信できません。</li>
+                <li><strong>curl（任意・コマンドライン操作に慣れている場合）:</strong> ターミナル/コマンドプロンプトからHTTPリクエストを送れるコマンドラインツールです。多くのOSに標準搭載されています。例: <code>curl http://localhost:1880/api/hello</code>（オプションを付けない場合は常にGETリクエストになります。POST/DELETE等を送るには下記のオプション早見表を参照）。</li>
+                <li><strong>Postman（任意・GUIで操作したい場合）:</strong> 無料でダウンロードできる、画面操作でHTTPリクエストを組み立てて送信できる専用アプリです。POSTのボディ入力なども視覚的に行えます。</li>
+            </ul>
+            <p id="curl-cheatsheet"><strong>💡 よく使うcurlオプション早見表:</strong></p>
+            <table>
+                <tr><th>オプション</th><th>意味</th><th>例</th></tr>
+                <tr><td><code>-X</code></td><td>HTTPメソッドを指定（省略時は常にGET）</td><td><code>-X POST</code> / <code>-X DELETE</code></td></tr>
+                <tr><td><code>-H</code></td><td>リクエストヘッダーを指定</td><td><code>-H "Content-Type: application/json"</code></td></tr>
+                <tr><td><code>-d</code></td><td>送信するデータ（ボディ）を指定</td><td><code>-d '{"text":"hello"}'</code></td></tr>
+                <tr><td><code>-u</code></td><td>Basic認証のユーザー名とパスワード</td><td><code>-u ユーザー名:パスワード</code></td></tr>
+            </table>
+            <p><small>※ <strong>Windows PowerShellを使う場合の注意:</strong> PowerShellでは <code>curl</code> という名前がPowerShell独自の別コマンド（<code>Invoke-WebRequest</code>）に割り当てられており、上記のオプションのままでは正しく動作しません。<strong><code>curl.exe</code></strong> と拡張子まで明示すると、本来のcurlコマンドを呼び出せます。また <code>-d</code> でJSONデータを渡す際は、内側の二重引用符を <code>\"</code> のようにエスケープしてください。例: <code>curl.exe -X POST -H "Content-Type: application/json" -d '{\"sensor\":\"temp\",\"value\":25.3}' http://localhost:1880/api/data</code></small></p>
+        </div>
+
+        <h3>パターン1: シンプルなGET API</h3>
+        <div class="node-example">
+            <span class="node node-http-in">GET /api/hello</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">レスポンス設定</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">Response</span>
+        </div>
+        <p><strong>用途:</strong> 固定データや状態を返すシンプルなエンドポイント</p>
+
+        <h3>パターン2: POST でデータ受信</h3>
+        <div class="node-example">
+            <span class="node node-http-in">POST /api/data</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">データ処理</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">Response</span>
+        </div>
+        <p><strong>用途:</strong> センサーデータの受信、フォーム送信の処理</p>
+        <p><strong>💡 テスト方法（重要）:</strong> このパターンはPOST専用のため、ブラウザでURLを開いたり <code>curl URL</code> だけを実行したりすると<strong>GETリクエストになってしまい</strong>、「Cannot GET /api/data」のようなエラーになります。<code>-X POST</code> でメソッドを指定してください（オプションの詳細は<a href="#curl-cheatsheet">curlオプション早見表</a>参照）。</p>
+        <div class="code-block">curl -X POST -H "Content-Type: application/json" -d '{"sensor":"temp","value":25.4}' http://localhost:1880/api/data</div>
+
+        <h3>パターン3: 外部API呼び出し</h3>
+        <div class="node-example">
+            <span class="node node-inject">トリガー</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-request">HTTP Request</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">データ整形</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">結果表示</span>
+        </div>
+        <p><strong>用途:</strong> 外部APIからのデータ取得、<a href="nodered-network-basics-guide.html#glossary">Webhook</a> 連携</p>
+
+        <h3 id="pattern4">パターン4: エラーハンドリング</h3>
+        <div class="node-example">
+            <span class="node node-inject">リクエスト</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-request">API呼出</span>
+            <span class="arrow">→</span>
+            <span class="node node-switch outputs-3">ステータス判定</span>
+            <span class="branch">
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-debug">成功 (2xx)</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-debug">クライアントエラー (4xx)</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-debug">サーバーエラー (5xx)</span></span>
+            </span>
+        </div>
+        <p><strong>用途:</strong> msg.statusCode でHTTPステータスを確認し、エラー時の処理を分岐</p>
+
+        <h3>パターン5: HTMLページの提供</h3>
+        <div class="node-example">
+            <span class="node node-http-in">GET /page</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">タイムスタンプ設定</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">HTML生成</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">Response</span>
+        </div>
+        <p><strong>用途:</strong> 動的なWebページ、ダッシュボード</p>
+        <p><strong>注意:</strong> テンプレート内の <code>{{timestamp}}</code> は template ノードが実行された時点の値に置き換わります。値をセットする change ノードは、必ず template ノードより<strong>前</strong>に置いてください。順序を逆にすると、その項目は空欄で出力されます。</p>
+
+        <h2 id="section6">6. 演習問題</h2>
+
+        <div class="exercise">
+            <h3>演習1: シンプルなJSON API <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> <code>GET /api/status</code> でシステムの状態を返すAPIを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> APIに外部から到達できるかを確認する、簡単な死活確認に使います。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">利用者</div>
+                    <div class="sys-role">ブラウザ や curl<br>（既にあるもの）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">GET /api/status &rarr;</div>
+                    <div class="sys-res">&larr; 200 JSON</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側<br>リクエストを受けて<br>状態を返す</div>
+                </div>
+            </div>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>エンドポイント: <code>/api/status</code></li>
+                <li>レスポンス: <code>{"status": "running", "version": "1.0.0"}</code></li>
+                <li>Content-Type: application/json</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li><code>curl http://localhost:1880/api/status</code> を実行すると <code>{"status":"running","version":"1.0.0"}</code> が返ってくる</li>
+                <li>ブラウザで <code>http://localhost:1880/api/status</code> にアクセスするとJSONが表示される</li>
+                <li>レスポンスヘッダーの Content-Type が <code>application/json</code> である</li>
+            </ul>
+
+            <details>
+                <summary>&#128161; ヒント</summary>
+                <p><strong>HTTP In ノード:</strong></p>
+                <ul>
+                    <li>メソッド：GET</li>
+                    <li>URL：/api/status</li>
+                </ul>
+                <p><strong>Change ノード:</strong></p>
+                <ul>
+                    <li>msg.payload に JSONオブジェクトを設定</li>
+                    <li>msg.headers に Content-Type を設定</li>
+                </ul>
+                <p><strong>HTTP Response ノード:</strong> デフォルト設定でOK</p>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_http_in", "type": "http in", "z": "ex1_tab", "name": "GET /api/status", "url": "/api/status", "method": "get", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 170, "y": 100, "wires": [["ex1_change"]]},
+    {"id": "ex1_change", "type": "change", "z": "ex1_tab", "name": "レスポンス設定", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"status\":\"running\",\"version\":\"1.0.0\"}", "tot": "json"}, {"t": "set", "p": "headers", "pt": "msg", "to": "{\"Content-Type\":\"application/json\"}", "tot": "json"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 390, "y": 100, "wires": [["ex1_response"]]},
+    {"id": "ex1_response", "type": "http response", "z": "ex1_tab", "name": "Response", "statusCode": "200", "headers": {}, "x": 580, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習2: 外部APIからデータ取得 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> time.now の World Time API を使って、ニューヨークの現在時刻を取得し、Debugノードに表示してください。</p>
+            <p><strong>💼 使いどころ:</strong> 天気・為替・時刻など、外部サービスの情報を取り込んで自分の処理に使う場面で使います。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">クライアント側<br>手動のトリガーで<br>外部APIを呼ぶ</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">GET /developer/api/time &rarr;</div>
+                    <div class="sys-res">&larr; 200 JSON</div>
+                </div>
+                <div class="sys-actor">
+                    <div class="sys-name">time.now</div>
+                    <div class="sys-role">外部サービス<br>（既にあるもの）</div>
+                </div>
+            </div>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject ノードでトリガー</li>
+                <li>HTTP Request ノードでGETリクエスト</li>
+                <li>URL: <code>https://time.now/developer/api/time?timezone=America/New_York</code></li>
+                <li>レスポンスをJSONオブジェクトとして受信</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Inject ボタンを押すとデバッグパネルに外部APIのレスポンスが表示される</li>
+                <li>デバッグパネルに <code>datetime</code> フィールドを含むJavaScriptオブジェクトが表示される</li>
+                <li>ノードステータスにニューヨークの現在日時が表示される（例: <code>2026-11-25T07:29:56.279089-05:00</code>。末尾の <code>-05:00</code> は協定世界時（UTC）との時差で、夏時間の期間は <code>-04:00</code> になる）</li>
+            </ul>
+
+            <details>
+                <summary>&#128161; ヒント</summary>
+                <p><strong>Inject ノード:</strong> デフォルト設定でOK（タイムスタンプを送信）</p>
+                <p><strong>HTTP Request ノード:</strong></p>
+                <ul>
+                    <li>メソッド：GET</li>
+                    <li>URL：上記URLを入力</li>
+                    <li>出力形式：JSONオブジェクト</li>
+                </ul>
+                <p><strong>Debug ノード:</strong> msg.payload全体を表示</p>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "NY時刻取得", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 150, "y": 100, "wires": [["ex2_http"]]},
+    {"id": "ex2_http", "type": "http request", "z": "ex2_tab", "name": "time.now", "method": "GET", "ret": "obj", "paytoqs": "ignore", "url": "https://time.now/developer/api/time?timezone=America/New_York", "tls": "", "persist": false, "proxy": "", "insecureHTTPParser": false, "authType": "", "senderr": false, "headers": [], "x": 360, "y": 100, "wires": [["ex2_debug"]]},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "NY時刻", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload.datetime", "statusType": "msg", "x": 550, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習3: POSTで送られたデータを受け取る <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> <code>POST /api/echo</code> で受け取ったJSONに、受信時刻を添えて返すAPIを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> センサーやフォームから送られたデータを受け取り、記録や通知につなげる場面で使います。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">利用者</div>
+                    <div class="sys-role">curl<br>（既にあるもの）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">POST /api/echo（JSON本文つき） &rarr;</div>
+                    <div class="sys-res">&larr; 200 JSON</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側<br>本文を受け取って<br>応答を組み立てる</div>
+                </div>
+            </div>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>エンドポイント: <code>/api/echo</code></li>
+                <li>メソッド: POST</li>
+                <li>リクエストボディ: JSON（例 <code>{"name":"太郎"}</code>）</li>
+                <li>レスポンス: <code>received</code> に受け取った内容、<code>receivedAt</code> に受信時刻（ISO 8601形式）を入れたJSON</li>
+                <li>Content-Type: application/json</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li><code>curl -X POST -H "Content-Type: application/json" -d '{"name":"太郎"}' http://localhost:1880/api/echo</code> を実行すると、<code>received</code> に送った内容がそのまま入ったJSONが返ってくる</li>
+                <li><code>receivedAt</code> に実行した時刻が入っている</li>
+                <li><code>-X POST</code> を省いて <code>curl http://localhost:1880/api/echo</code> を実行すると「Cannot GET /api/echo」が返る（URLが同じでもメソッドが違えば別のエンドポイントとして扱われる）</li>
+            </ul>
+
+            <details>
+                <summary>&#128161; ヒント</summary>
+                <p><strong>HTTP In ノード:</strong></p>
+                <ul>
+                    <li>メソッド：POST</li>
+                    <li>URL：/api/echo</li>
+                </ul>
+                <p><strong>リクエストボディの受け取り:</strong> Content-Type が application/json であれば、HTTP In が本文をパースして <code>msg.payload</code> にオブジェクトとして入れます。Functionノードでの追加のパースは不要です。</p>
+                <p><strong>Change ノード:</strong> 次の2つのルールを上から順に並べます。</p>
+                <ol>
+                    <li>「値の移動」: <code>msg.payload</code> → <code>msg.payload.received</code>（受け取った内容を <code>received</code> の中へ移す）</li>
+                    <li>「値の代入」: <code>msg.payload.receivedAt</code> に「日時」型の <code>YYYY-MM-DDTHH:mm:ss.sssZ</code>（ISO 8601形式）を設定する</li>
+                </ol>
+                <p><strong>Content-Type:</strong> <code>msg.payload</code> がオブジェクトのまま HTTP Response に届くと、HTTP Response が JSON に変換し、Content-Type も <code>application/json</code> にします。自分で設定する必要はありません。</p>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_http_in", "type": "http in", "z": "ex3_tab", "name": "POST /api/echo", "url": "/api/echo", "method": "post", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 170, "y": 100, "wires": [["ex3_change"]]},
+    {"id": "ex3_change", "type": "change", "z": "ex3_tab", "name": "受信内容を組み立て", "rules": [{"t": "move", "p": "payload", "pt": "msg", "to": "payload.received", "tot": "msg"}, {"t": "set", "p": "payload.receivedAt", "pt": "msg", "to": "iso", "tot": "date"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 400, "y": 100, "wires": [["ex3_response"]]},
+    {"id": "ex3_response", "type": "http response", "z": "ex3_tab", "name": "Response", "statusCode": "", "headers": {}, "x": 590, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習4: URLパラメータを使ったAPI <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> <code>GET /api/items/:id</code> で商品情報を返すAPIを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 機器IDや商品コードなど、対象を指定して個別の情報を返す場面で使います。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">利用者</div>
+                    <div class="sys-role">ブラウザ や curl<br>（既にあるもの）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">GET /api/items/1 &rarr;</div>
+                    <div class="sys-res">&larr; 200 または 404</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側<br>IDで商品を探して<br>見つからなければ404を返す</div>
+                </div>
+            </div>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>エンドポイント: <code>/api/items/:id</code></li>
+                <li>商品データ: id=1「りんご」, id=2「みかん」, id=3「バナナ」</li>
+                <li>存在する場合: 200 + 商品情報</li>
+                <li>存在しない場合: 404 + エラーメッセージ</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li><code>curl http://localhost:1880/api/items/1</code> を実行すると <code>{"success":true,"item":{"id":"1","name":"りんご","price":150}}</code> が返ってくる</li>
+                <li><code>curl http://localhost:1880/api/items/99</code> を実行すると HTTPステータス404と「商品が見つかりません」エラーが返ってくる</li>
+                <li>id=1, 2, 3 のいずれでもアクセスすると対応する商品名と価格が返ってくる</li>
+            </ul>
+
+            <details>
+                <summary>&#128161; ヒント</summary>
+                <p><strong>URLパラメータの取得:</strong> <code>msg.req.params.id</code></p>
+                <p><strong>商品を探す（Change ノード）:</strong></p>
+                <ol>
+                    <li>「値の代入」で <code>msg.items</code> に「JSON」型の商品表を入れる。キーを商品ID（<code>"1"</code> など）にしておく</li>
+                    <li>「値の代入」で <code>msg.item</code> に「JSONata式」型の <code>$lookup(items, req.params.id)</code> を入れる。商品表から、URLのIDをキーにして1件を取り出す式で、見つからなければ何も入らない</li>
+                </ol>
+                <p><strong>見つかったかで分ける（Switch ノード）:</strong> プロパティを <code>msg.item</code> にし、「nullでない」と「その他」の2つのルールで出力を分ける。</p>
+                <p><strong>応答を作る（Change ノードを2つ）:</strong> 見つかった側は <code>msg.payload</code> を組み立てる。見つからなかった側は、加えて <code>msg.statusCode</code> に「数値」の <code>404</code> を入れる。<code>msg.statusCode</code> を入れなければ 200 で返る。2つの出力は、同じ HTTP Response ノードにつなげてよい。</p>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_http_in", "type": "http in", "z": "ex4_tab", "name": "GET /api/items/:id", "url": "/api/items/:id", "method": "get", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 180, "y": 100, "wires": [["ex4_change_find"]]},
+    {"id": "ex4_change_find", "type": "change", "z": "ex4_tab", "name": "IDで商品を探す", "rules": [{"t": "set", "p": "items", "pt": "msg", "to": "{\"1\": {\"id\": \"1\", \"name\": \"りんご\", \"price\": 150}, \"2\": {\"id\": \"2\", \"name\": \"みかん\", \"price\": 100}, \"3\": {\"id\": \"3\", \"name\": \"バナナ\", \"price\": 120}}", "tot": "json"}, {"t": "set", "p": "item", "pt": "msg", "to": "$lookup(items, req.params.id)", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 400, "y": 100, "wires": [["ex4_switch"]]},
+    {"id": "ex4_switch", "type": "switch", "z": "ex4_tab", "name": "見つかった？", "property": "item", "propertyType": "msg", "rules": [{"t": "nnull"}, {"t": "else"}], "checkall": "true", "repair": false, "outputs": 2, "x": 570, "y": 100, "wires": [["ex4_change_found"], ["ex4_change_notfound"]]},
+    {"id": "ex4_change_found", "type": "change", "z": "ex4_tab", "name": "200: 商品情報", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"success\":true}", "tot": "json"}, {"t": "move", "p": "item", "pt": "msg", "to": "payload.item", "tot": "msg"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 760, "y": 60, "wires": [["ex4_response"]]},
+    {"id": "ex4_change_notfound", "type": "change", "z": "ex4_tab", "name": "404: 見つからない", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"success\":false,\"error\":\"商品が見つかりません\"}", "tot": "json"}, {"t": "set", "p": "payload.requestedId", "pt": "msg", "to": "req.params.id", "tot": "msg"}, {"t": "set", "p": "statusCode", "pt": "msg", "to": "404", "tot": "num"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 760, "y": 140, "wires": [["ex4_response"]]},
+    {"id": "ex4_response", "type": "http response", "z": "ex4_tab", "name": "Response", "statusCode": "", "headers": {}, "x": 980, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習5: 外部APIを自作APIで包む <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> <code>GET /api/tokyo-time</code> にアクセスすると、外部API（time.now の World Time API）から東京の現在時刻を取得し、必要な項目だけに絞って返すAPIを作成してください。この演習では、Node-RED が利用者に対してはサーバー役、time.now に対してはクライアント役という、2つの役割を同時に担います。</p>
+            <p><strong>💼 使いどころ:</strong> 外部APIの応答を必要な項目だけに整え、自分のシステム向けのAPIとして提供する場面で使います。外部APIの応答には、利用者に渡す必要のない項目が混ざっていることがあります。この API の応答には <code>client_ip</code>（API を呼び出した側、つまり Node-RED が動いている回線のIPアドレス）が入っているので、そのまま返すと自分の回線のIPアドレスを利用者に見せることになります。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">利用者</div>
+                    <div class="sys-role">ブラウザ や curl<br>（既にあるもの）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">GET /api/tokyo-time &rarr;</div>
+                    <div class="sys-res">&larr; 200 JSON（4項目）</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側 と クライアント側<br>受けたリクエストをきっかけに<br>自分が外部APIを呼ぶ</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">GET time.now &rarr;</div>
+                    <div class="sys-res">&larr; 200 JSON（15項目）</div>
+                </div>
+                <div class="sys-actor">
+                    <div class="sys-name">time.now</div>
+                    <div class="sys-role">外部サービス<br>（既にあるもの）</div>
+                </div>
+            </div>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>エンドポイント: <code>/api/tokyo-time</code>（GET）</li>
+                <li>呼び出す外部API: <code>https://time.now/developer/api/time?timezone=Asia/Tokyo</code></li>
+                <li>外部APIの応答から <code>timezone</code>（タイムゾーン名）、<code>datetime</code>（現地の日時）、<code>utc_offset</code>（協定世界時（UTC）との時差）、<code>abbreviation</code>（タイムゾーンの略称）の4項目だけを取り出す</li>
+                <li>Content-Type: application/json</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li><code>curl http://localhost:1880/api/tokyo-time</code> を実行すると <code>{"timezone":"Asia/Tokyo","datetime":"2026-11-25T21:29:55.836985+09:00","utc_offset":"+09:00","abbreviation":"JST"}</code> の形式のJSONが返ってくる（日時は実行時のもの）</li>
+                <li>外部APIが返す <code>client_ip</code> や <code>unixtime</code> などの項目は含まれない</li>
+                <li>レスポンスヘッダーの Content-Type が <code>application/json</code> である</li>
+            </ul>
+
+            <details>
+                <summary>&#128161; ヒント</summary>
+                <p><strong>フローの並び:</strong> HTTP In と HTTP Response の間に HTTP Request を挟みます。</p>
+                <p><strong>HTTP Request ノード:</strong> メソッドはGET、URLは上記の外部API、出力形式は「JSONオブジェクト」。</p>
+                <p><strong>上書きされる msg:</strong> HTTP Request ノードは <code>msg.payload</code> だけでなく <code>msg.statusCode</code> と <code>msg.headers</code> も外部APIの応答で上書きします。一方 <code>msg.req</code> と <code>msg.res</code> は残るため、後段の HTTP Response ノードは元のリクエストに応答できます。</p>
+                <p><strong>4項目だけ残す（Change ノード）:</strong> 外部APIの応答を一度 <code>msg.api</code> へ「値の移動」で退避し、<code>msg.payload.timezone</code> などに <code>msg.api.timezone</code> などを「値の代入」で1つずつ入れます。最後に「値の削除」で <code>msg.api</code> を消します。</p>
+                <p><strong>ヘッダーの扱い:</strong> <code>msg.headers</code> には外部APIの応答ヘッダーが入っていますが、変更せずに HTTP Response へ渡せば、HTTP Response はそれをクライアントへ返しません（HTTP Request が付けた目印で、変更されていないことを判定します）。<code>msg.payload</code> がオブジェクトなら、Content-Type は <code>application/json</code> になります。反対に、<code>msg.headers</code> にプロパティを1つ足すなど一部だけ変更すると、外部APIのヘッダーもまとめて返り、Content-Type が意図しない値になります。Content-Type を自分で指定したいときは、<code>msg.headers</code> を丸ごと置き換えてください。</p>
+                <p><strong>外部APIが応答しない場合:</strong> 分岐のさせ方は<a href="#pattern4">パターン4（エラーハンドリング）</a>を参照してください。</p>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex5_tab", "type": "tab", "label": "演習5"},
+    {"id": "ex5_http_in", "type": "http in", "z": "ex5_tab", "name": "GET /api/tokyo-time", "url": "/api/tokyo-time", "method": "get", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 180, "y": 100, "wires": [["ex5_request"]]},
+    {"id": "ex5_request", "type": "http request", "z": "ex5_tab", "name": "time.now", "method": "GET", "ret": "obj", "paytoqs": "ignore", "url": "https://time.now/developer/api/time?timezone=Asia/Tokyo", "tls": "", "persist": false, "proxy": "", "insecureHTTPParser": false, "authType": "", "senderr": false, "headers": [], "x": 410, "y": 100, "wires": [["ex5_change"]]},
+    {"id": "ex5_change", "type": "change", "z": "ex5_tab", "name": "必要な項目だけ残す", "rules": [{"t": "move", "p": "payload", "pt": "msg", "to": "api", "tot": "msg"}, {"t": "set", "p": "payload.timezone", "pt": "msg", "to": "api.timezone", "tot": "msg"}, {"t": "set", "p": "payload.datetime", "pt": "msg", "to": "api.datetime", "tot": "msg"}, {"t": "set", "p": "payload.utc_offset", "pt": "msg", "to": "api.utc_offset", "tot": "msg"}, {"t": "set", "p": "payload.abbreviation", "pt": "msg", "to": "api.abbreviation", "tot": "msg"}, {"t": "delete", "p": "api", "pt": "msg"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 630, "y": 100, "wires": [["ex5_response"]]},
+    {"id": "ex5_response", "type": "http response", "z": "ex5_tab", "name": "Response", "statusCode": "", "headers": {}, "x": 820, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習6: CRUD APIの作成 <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>💡 CRUDとは:</strong> データ操作の基本4種類 <strong>C</strong>reate（作成）・<strong>R</strong>ead（読み取り）・<strong>U</strong>pdate（更新）・<strong>D</strong>elete（削除）の頭文字です。この演習では、それぞれをHTTPメソッドの POST（作成）・GET（読み取り）・DELETE（削除）に対応させます。</p>
+            <p><strong>課題:</strong> メモを管理するシンプルなREST API（GET/POST/DELETEなどのHTTPメソッドで操作する、一般的なWeb APIの設計スタイル）を作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 設定値や登録データを、追加・参照・削除できる形で管理する場面で使います。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">利用者</div>
+                    <div class="sys-role">curl<br>（既にあるもの）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">GET / POST / DELETE /api/notes &rarr;</div>
+                    <div class="sys-res">&larr; 200 / 201 / 404</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側<br>メモの保管も<br>Node-REDの中で行う</div>
+                </div>
+            </div>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li><code>GET /api/notes</code> - 全メモ一覧取得</li>
+                <li><code>POST /api/notes</code> - 新規メモ作成</li>
+                <li><code>GET /api/notes/:id</code> - 特定メモ取得</li>
+                <li><code>DELETE /api/notes/:id</code> - メモ削除</li>
+                <li>データはflow変数に保存</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li><code>curl -X POST -H "Content-Type: application/json" -d '{"text":"テストメモ"}' http://localhost:1880/api/notes</code> でメモが作成されHTTPステータス201が返ってくる</li>
+                <li><code>curl http://localhost:1880/api/notes</code> で作成済みのメモ一覧が返ってくる</li>
+                <li>取得したメモIDを使って <code>curl -X DELETE http://localhost:1880/api/notes/取得したID</code> を実行するとメモが削除され、その後の一覧に含まれない（<code>-X DELETE</code> の指定が必須。省略するとGETになる点は<a href="#curl-cheatsheet">curlオプション早見表</a>参照）</li>
+                <li>存在しないIDへの <code>curl http://localhost:1880/api/notes/999</code>（GET）や <code>curl -X DELETE http://localhost:1880/api/notes/999</code>（DELETE）で HTTPステータス404が返ってくる</li>
+            </ul>
+
+            <details>
+                <summary>&#128161; ヒント</summary>
+                <p><strong>データ保存:</strong> <code>flow.set('notes', notesArray)</code></p>
+                <p><strong>データ取得:</strong> <code>flow.get('notes') || []</code></p>
+                <p><strong>新規ID生成:</strong> <code>Date.now()</code></p>
+                <p><strong>削除:</strong> <code>array.filter()</code> で該当IDを除外</p>
+                <p>この演習は、配列の検索・追加・削除を4つのエンドポイントで行うため、解答例は Function ノードで書いています。処理の意味はコード内のコメントで説明しています。</p>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex6_tab", "type": "tab", "label": "演習6"},
+    {"id": "ex6_get_all", "type": "http in", "z": "ex6_tab", "name": "GET /api/notes", "url": "/api/notes", "method": "get", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 160, "y": 80, "wires": [["ex6_func_get_all"]]},
+    {"id": "ex6_func_get_all", "type": "function", "z": "ex6_tab", "name": "全件取得", "func": "// flow変数からメモ一覧を読み出す（まだ1件も無ければ空の配列）\nconst notes = flow.get('notes') || [];\n// 一覧と件数を返す\nmsg.payload = {notes: notes, count: notes.length};\nreturn msg;", "outputs": 1, "timeout": 0, "initialize": "", "finalize": "", "libs": [], "x": 370, "y": 80, "wires": [["ex6_response"]]},
+    {"id": "ex6_post", "type": "http in", "z": "ex6_tab", "name": "POST /api/notes", "url": "/api/notes", "method": "post", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 170, "y": 140, "wires": [["ex6_func_post"]]},
+    {"id": "ex6_func_post", "type": "function", "z": "ex6_tab", "name": "新規作成", "func": "// 保存済みのメモ一覧を読み出す（まだ無ければ空の配列）\nconst notes = flow.get('notes') || [];\n// リクエスト本文（JSON）。本文が無いときは空のオブジェクトとして扱う\nconst body = msg.payload || {};\n// 新しいメモを作る。IDには現在時刻のミリ秒を使う（学習用の簡易的な採番）\nconst newNote = {\n    id: Date.now(),\n    text: body.text || \"(内容なし)\",\n    createdAt: new Date().toISOString()\n};\n// 一覧に追加して、flow変数へ書き戻す\nnotes.push(newNote);\nflow.set('notes', notes);\n// 作成したメモを返す。201 は「作成した」を表すステータスコード\nmsg.payload = {success: true, note: newNote};\nmsg.statusCode = 201;\nreturn msg;", "outputs": 1, "timeout": 0, "initialize": "", "finalize": "", "libs": [], "x": 370, "y": 140, "wires": [["ex6_response"]]},
+    {"id": "ex6_get_one", "type": "http in", "z": "ex6_tab", "name": "GET /api/notes/:id", "url": "/api/notes/:id", "method": "get", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 180, "y": 200, "wires": [["ex6_func_get_one"]]},
+    {"id": "ex6_func_get_one", "type": "function", "z": "ex6_tab", "name": "1件取得", "func": "const notes = flow.get('notes') || [];\n// URLの :id は文字列で届くので、数値に変換してから比べる\nconst noteId = parseInt(msg.req.params.id);\n// IDが一致するメモを探す（見つからなければ undefined）\nconst note = notes.find(function(n) { return n.id === noteId; });\nif (note) {\n    // 見つかった: 200 で返す\n    msg.payload = {success: true, note: note};\n    msg.statusCode = 200;\n} else {\n    // 見つからない: 404 で返す\n    msg.payload = {success: false, error: \"Not found\"};\n    msg.statusCode = 404;\n}\nreturn msg;", "outputs": 1, "timeout": 0, "initialize": "", "finalize": "", "libs": [], "x": 370, "y": 200, "wires": [["ex6_response"]]},
+    {"id": "ex6_delete", "type": "http in", "z": "ex6_tab", "name": "DELETE /api/notes/:id", "url": "/api/notes/:id", "method": "delete", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 190, "y": 260, "wires": [["ex6_func_delete"]]},
+    {"id": "ex6_func_delete", "type": "function", "z": "ex6_tab", "name": "削除", "func": "// filter で作り直した配列を代入し直すため、const ではなく let\nlet notes = flow.get('notes') || [];\n// URLの :id は文字列で届くので、数値に変換してから比べる\nconst noteId = parseInt(msg.req.params.id);\n// 削除前の件数を覚えておき、減ったかどうかで削除できたかを判定する\nconst originalLength = notes.length;\n// 指定IDのメモを除いた配列を作り、flow変数へ書き戻す\nnotes = notes.filter(function(n) { return n.id !== noteId; });\nflow.set('notes', notes);\nif (notes.length &lt; originalLength) {\n    // 1件減った: 削除できた\n    msg.payload = {success: true, message: \"Deleted\"};\n    msg.statusCode = 200;\n} else {\n    // 減っていない: そのIDのメモは無かった\n    msg.payload = {success: false, error: \"Not found\"};\n    msg.statusCode = 404;\n}\nreturn msg;", "outputs": 1, "timeout": 0, "initialize": "", "finalize": "", "libs": [], "x": 370, "y": 260, "wires": [["ex6_response"]]},
+    {"id": "ex6_response", "type": "http response", "z": "ex6_tab", "name": "Response", "statusCode": "", "headers": {}, "x": 560, "y": 160, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習7: 2人でAPIをつなぐ（社内LAN） <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>課題:</strong> 2人1組になり、片方がサーバー側、もう片方がクライアント側を作って、社内LAN越しに通信してください。ここまでの演習は1台のNode-REDの中で完結していましたが、この演習では相手のNode-REDへ実際にネットワークを越えてリクエストを送ります。</p>
+            <p><strong>💼 使いどころ:</strong> 別の機器やシステムが公開しているAPIを呼び出して連携する場面で使います。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">Bさんが作る</span></div>
+                    <div class="sys-name">Bさんの Node-RED</div>
+                    <div class="sys-role">クライアント側<br>相手のIPアドレスを指定して<br>APIを呼ぶ</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">GET http://(AさんのIP):1880/api/hello &rarr;</div>
+                    <div class="sys-res">&larr; 200 JSON</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">Aさんが作る</span></div>
+                    <div class="sys-name">Aさんの Node-RED</div>
+                    <div class="sys-role">サーバー側<br>/api/hello を公開して<br>自分の名前と時刻を返す</div>
+                </div>
+            </div>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>サーバー担当（Aさん）: <code>GET /api/hello</code> で <code>{"from":"（自分の名前）","time":"（現在時刻）"}</code> を返す</li>
+                <li>クライアント担当（Bさん）: Injectでトリガーし、<code>http://（AさんのIPアドレス）:1880/api/hello</code> を呼んで結果をDebugに表示する</li>
+                <li>ポート番号は1880。HTTP In で作ったエンドポイントは、エディターと同じWebサーバーの上に置かれる</li>
+                <li>通信できたら役割を入れ替え、両方を体験する</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Bさんのデバッグパネルに、Aさんの名前と時刻が表示される</li>
+                <li>役割を入れ替えても同じように通信できる</li>
+                <li>つながらないとき、Aさん自身の <code>curl http://localhost:1880/api/hello</code> が成功するかどうかで、フロー側の問題かネットワーク側の問題かを切り分けられる</li>
+            </ul>
+
+            <div class="warning">
+                <strong>注意:</strong> この演習で作るエンドポイントには認証をかけていません。IPアドレスとURLを知っていれば、同じLANにいる誰でも呼び出せます。社内LANでの学習に限って行い、インターネットへ公開しないでください。
+            </div>
+
+            <details>
+                <summary>&#128161; ヒント</summary>
+                <p><strong>自分のIPアドレスの調べ方:</strong> Windows は <code>ipconfig</code> の「IPv4 アドレス」、ラズパイ・Linux は <code>hostname -I</code>。Mac の <code>hostname</code> には <code>-I</code> が無いため、「システム設定」の「ネットワーク」で、使っている接続（Wi-Fi など）の「詳細」を開き、「TCP/IP」の「IPアドレス」を見ます。詳しくは<a href="nodered-local-pi-exercise-guide.html#common">ローカル/ラズパイ演習ガイドの共通の準備</a>を参照してください。</p>
+                <p><strong>待ち受けの設定は不要:</strong> Node-RED は既定ですべてのIPv4インターフェイスで待ち受けます（<code>uiHost</code> の既定値が <code>0.0.0.0</code>）。そのため設定変更なしで他のPCから接続できます。ただし <code>settings.js</code> で <code>uiHost: "127.0.0.1"</code> を有効にしている場合は、同じPCからしか接続できません。</p>
+                <p><strong>ファイアウォール:</strong> Windows では Defender ファイアウォールが受信をブロックすることがあります。初回接続時の許可ダイアログで許可するか、1880番の受信を許可してください（<a href="nodered-local-pi-exercise-guide.html#win">Windows編</a>）。</p>
+                <p><strong>つながらないときの切り分け順:</strong></p>
+                <ol>
+                    <li>Aさん自身が <code>curl http://localhost:1880/api/hello</code> で応答を得られるか。得られなければフロー側の問題（デプロイ忘れ、URLのつづり、メソッド違い）。</li>
+                    <li>BさんのブラウザでAさんのエディター <code>http://（AさんのIP）:1880/</code> が開けるか。開けなければネットワークかファイアウォールの問題。</li>
+                    <li>エディターは開けるのにAPIだけ失敗するなら、URLのつづりかメソッドの不一致を疑う。</li>
+                </ol>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー（サーバー担当・Aさん）</summary>
+                <p>「応答を作る」Change ノードの1つ目のルールにある <code>"Aさん"</code> を、自分の名前に書き換えてください。</p>
+                <div class="flow-json">[
+    {"id": "ex7s_tab", "type": "tab", "label": "演習7 サーバー側"},
+    {"id": "ex7s_http_in", "type": "http in", "z": "ex7s_tab", "name": "GET /api/hello", "url": "/api/hello", "method": "get", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 180, "y": 100, "wires": [["ex7s_change"]]},
+    {"id": "ex7s_change", "type": "change", "z": "ex7s_tab", "name": "応答を作る", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"from\":\"Aさん\"}", "tot": "json"}, {"t": "set", "p": "payload.time", "pt": "msg", "to": "iso", "tot": "date"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 400, "y": 100, "wires": [["ex7s_response"]]},
+    {"id": "ex7s_response", "type": "http response", "z": "ex7s_tab", "name": "Response", "statusCode": "", "headers": {}, "x": 590, "y": 100, "wires": []}
+]</div>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー（クライアント担当・Bさん）</summary>
+                <p>HTTP Request ノードのURLは、Aさんから聞いたIPアドレスに書き換えてください（下の例は <code>192.168.1.10</code>）。</p>
+                <div class="flow-json">[
+    {"id": "ex7c_tab", "type": "tab", "label": "演習7 クライアント側"},
+    {"id": "ex7c_inject", "type": "inject", "z": "ex7c_tab", "name": "呼び出す", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 160, "y": 100, "wires": [["ex7c_request"]]},
+    {"id": "ex7c_request", "type": "http request", "z": "ex7c_tab", "name": "相手のNode-RED", "method": "GET", "ret": "obj", "paytoqs": "ignore", "url": "http://192.168.1.10:1880/api/hello", "tls": "", "persist": false, "proxy": "", "insecureHTTPParser": false, "authType": "", "senderr": false, "headers": [], "x": 380, "y": 100, "wires": [["ex7c_debug"]]},
+    {"id": "ex7c_debug", "type": "debug", "z": "ex7c_tab", "name": "相手の応答", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload.from", "statusType": "msg", "x": 580, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習8: 全員のAPIを巡回して一覧にする（社内LAN） <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>課題:</strong> 受講者全員が同じ仕様のAPIを公開し、集約役の1人が全員分を順に呼び出して1つの一覧にまとめてください。演習7を人数分に広げたもので、全員が同じ仕様で作ることの意味を体験します。</p>
+            <p><strong>💼 使いどころ:</strong> 複数の機器やシステムから同じ形式の情報を集め、1つの一覧にまとめる場面で使います。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">集約役が作る</span></div>
+                    <div class="sys-name">集約役の Node-RED</div>
+                    <div class="sys-role">クライアント側<br>全員のIPアドレスを<br>順に呼んで1つにまとめる</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">GET http://(各自のIP):1880/api/whoami &rarr;</div>
+                    <div class="sys-res">&larr; 200 {"name":..}</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">受講者全員が作る</span></div>
+                    <div class="sys-name">受講者全員の Node-RED</div>
+                    <div class="sys-role">サーバー側<br>全員が同じ仕様で<br>/api/whoami を公開する</div>
+                </div>
+            </div>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>全員（サーバー側）: <code>GET /api/whoami</code> で <code>{"name":"（自分の名前）"}</code> を返す。<strong>仕様は全員そろえる</strong></li>
+                <li>集約役（クライアント側）: 受講者のIPアドレスの一覧を持ち、順に <code>http://（各IPアドレス）:1880/api/whoami</code> を呼ぶ</li>
+                <li>結果を <code>[{"ip":"...","name":"..."}, ...]</code> の配列にまとめてDebugに表示する</li>
+                <li>応答しなかった相手も <code>{"ip":"...","error":"..."}</code> として一覧に残す。取得できた人だけを並べない</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>集約役のデバッグパネルに、参加人数と同じ数の要素を持つ配列が表示される</li>
+                <li>各要素に、呼び出し先のIPアドレスと相手の名前が入っている</li>
+                <li>誰か1人がフローを止めても、その人は <code>error</code> つきで一覧に残り、ほかの人の結果は今までどおり表示される</li>
+                <li>IPアドレスの一覧を書き換えるだけで、参加人数が変わっても動く</li>
+            </ul>
+
+            <div class="warning">
+                <strong>注意:</strong> 演習7と同じく、このエンドポイントには認証をかけていません。社内LANでの学習に限って行い、インターネットへ公開しないでください。返す内容にも、名前以外の個人情報を入れないようにします。
+            </div>
+
+            <details>
+                <summary>&#128161; ヒント</summary>
+                <p><strong>IPアドレスの一覧をどこに持つか:</strong> Injectノードの payload に配列として書くのが手軽です。人数が変わったらここだけ直します。</p>
+                <p><strong>1件ずつ呼び出すには:</strong> 配列を split ノードで1件ずつに分けます。HTTP Request ノードはURL欄を空にしておくと <code>msg.url</code> の値を使うので、split の後で <code>msg.url</code> を組み立てます（<a href="#section4">動的なURL設定</a>を参照）。解答例では template ノードの出力先を <code>msg.url</code> にし、<code>http://{{targetIp}}:1880/api/whoami</code> のように組み立てています。</p>
+                <p><strong>結果をまとめるには:</strong> join ノードを「自動モード」にすると、split が付けた <code>msg.parts</code> を見て自動で配列へ戻します。split と join を対で使うのが定石です。</p>
+                <p><strong>呼び出し先のIPを結果に残すには:</strong> HTTP Request ノードは <code>msg.payload</code> を応答で上書きします。IPアドレスは <code>msg.payload</code> 以外のプロパティ（たとえば <code>msg.targetIp</code>）へ退避してから呼び出してください。</p>
+                <p><strong>応答しない相手の扱い:</strong> HTTP Request ノードは既定で、接続できなかった場合もメッセージを下流へ流します。そのとき <code>msg.payload</code> にはエラー文が、<code>msg.statusCode</code> には <code>ECONNREFUSED</code> のような文字列が入ります。デバッグサイドバーには赤いエラーも出ますが、フローは止まりません。</p>
+                <p><strong>成功と失敗の分け方:</strong> 解答例では switch ノードを2つ続けています。1つ目で <code>msg.statusCode</code> が数値の200かどうかを見ます（接続できなかったときは <code>ECONNREFUSED</code> のような文字列なので、「その他」へ流れます）。2つ目で、成功した応答にだけ含まれる <code>msg.payload.name</code> が「nullでない」かを見ます。相手が想定と違う内容を返したときに、成功として扱わないためです。どちらかの「その他」に流れたものは、失敗として扱います。失敗の側も必ず join ノードへつないでください。1件でも途中で止まると、join は人数分そろうのを待ち続け、一覧が表示されません。</p>
+                <p><strong>待ち時間:</strong> 応答がない相手は、既定で120秒待ってから打ち切られます（settings.js の <code>httpRequestTimeout</code> で変更できます）。人数が多くて待ち時間が気になるときは、呼び出し前に <code>msg.requestTimeout</code>（ミリ秒）を設定すると短くできます。</p>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー（受講者全員・サーバー側）</summary>
+                <p>全員がこれを読み込み、「自分の名前を返す」Change ノードにある <code>"山田"</code> だけを自分の名前に書き換えます。</p>
+                <div class="flow-json">[
+    {"id": "ex8s_tab", "type": "tab", "label": "演習8 サーバー側"},
+    {"id": "ex8s_http_in", "type": "http in", "z": "ex8s_tab", "name": "GET /api/whoami", "url": "/api/whoami", "method": "get", "upload": false, "skipBodyParsing": false, "swaggerDoc": "", "x": 180, "y": 100, "wires": [["ex8s_change"]]},
+    {"id": "ex8s_change", "type": "change", "z": "ex8s_tab", "name": "自分の名前を返す", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"name\":\"山田\"}", "tot": "json"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 400, "y": 100, "wires": [["ex8s_response"]]},
+    {"id": "ex8s_response", "type": "http response", "z": "ex8s_tab", "name": "Response", "statusCode": "", "headers": {}, "x": 590, "y": 100, "wires": []}
+]</div>
+            </details>
+
+            <details>
+                <summary>&#9989; 解答例フロー（集約役）</summary>
+                <p>Injectノードの中にあるIPアドレスの配列を、実際の受講者のものへ書き換えてください。</p>
+                <div class="flow-json">[
+    {"id": "ex8c_tab", "type": "tab", "label": "演習8 集約役"},
+    {"id": "ex8c_inject", "type": "inject", "z": "ex8c_tab", "name": "全員のIP一覧", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "[\"192.168.1.11\",\"192.168.1.12\",\"192.168.1.13\"]", "payloadType": "json", "x": 160, "y": 100, "wires": [["ex8c_split"]]},
+    {"id": "ex8c_split", "type": "split", "z": "ex8c_tab", "name": "1件ずつに分ける", "splt": "\\n", "spltType": "str", "arraySplt": 1, "arraySpltType": "len", "stream": false, "addname": "", "property": "payload", "x": 350, "y": 100, "wires": [["ex8c_save"]]},
+    {"id": "ex8c_save", "type": "change", "z": "ex8c_tab", "name": "IPを退避", "rules": [{"t": "move", "p": "payload", "pt": "msg", "to": "targetIp", "tot": "msg"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 530, "y": 100, "wires": [["ex8c_url"]]},
+    {"id": "ex8c_url", "type": "template", "z": "ex8c_tab", "name": "URLを組み立てる", "field": "url", "fieldType": "msg", "format": "handlebars", "syntax": "mustache", "template": "http://{{targetIp}}:1880/api/whoami", "output": "str", "x": 710, "y": 100, "wires": [["ex8c_request"]]},
+    {"id": "ex8c_request", "type": "http request", "z": "ex8c_tab", "name": "相手を呼ぶ", "method": "GET", "ret": "obj", "paytoqs": "ignore", "url": "", "tls": "", "persist": false, "proxy": "", "insecureHTTPParser": false, "authType": "", "senderr": false, "headers": [], "x": 900, "y": 100, "wires": [["ex8c_switch_status"]]},
+    {"id": "ex8c_switch_status", "type": "switch", "z": "ex8c_tab", "name": "200が返ってきた？", "property": "statusCode", "propertyType": "msg", "rules": [{"t": "eq", "v": "200", "vt": "num"}, {"t": "else"}], "checkall": "true", "repair": false, "outputs": 2, "x": 180, "y": 200, "wires": [["ex8c_switch"], ["ex8c_ng"]]},
+    {"id": "ex8c_switch", "type": "switch", "z": "ex8c_tab", "name": "名前が返ってきた？", "property": "payload.name", "propertyType": "msg", "rules": [{"t": "nnull"}, {"t": "else"}], "checkall": "true", "repair": false, "outputs": 2, "x": 370, "y": 200, "wires": [["ex8c_ok"], ["ex8c_ng"]]},
+    {"id": "ex8c_ok", "type": "change", "z": "ex8c_tab", "name": "成功: ipとnameにする", "rules": [{"t": "move", "p": "payload", "pt": "msg", "to": "reply", "tot": "msg"}, {"t": "set", "p": "payload.ip", "pt": "msg", "to": "targetIp", "tot": "msg"}, {"t": "set", "p": "payload.name", "pt": "msg", "to": "reply.name", "tot": "msg"}, {"t": "delete", "p": "reply", "pt": "msg"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 580, "y": 170, "wires": [["ex8c_join"]]},
+    {"id": "ex8c_ng", "type": "change", "z": "ex8c_tab", "name": "失敗: errorにする", "rules": [{"t": "move", "p": "payload", "pt": "msg", "to": "errorText", "tot": "msg"}, {"t": "set", "p": "payload.ip", "pt": "msg", "to": "targetIp", "tot": "msg"}, {"t": "move", "p": "errorText", "pt": "msg", "to": "payload.error", "tot": "msg"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 580, "y": 230, "wires": [["ex8c_join"]]},
+    {"id": "ex8c_join", "type": "join", "z": "ex8c_tab", "name": "配列に戻す", "mode": "auto", "build": "array", "property": "payload", "propertyType": "msg", "key": "topic", "joiner": "\\n", "joinerType": "str", "accumulate": "false", "timeout": "", "count": "", "reduceRight": false, "reduceExp": "", "reduceInit": "", "reduceInitType": "", "reduceFixup": "", "x": 780, "y": 200, "wires": [["ex8c_debug"]]},
+    {"id": "ex8c_debug", "type": "debug", "z": "ex8c_tab", "name": "全員の一覧", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "statusVal": "", "statusType": "auto", "x": 950, "y": 200, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <h2 id="section7">7. まとめ</h2>
+
+        <div class="important">
+            <p><strong>重要ポイント:</strong></p>
+            <ul>
+                <li><strong>HTTP In + HTTP Response</strong> はペアで使用（サーバー機能）</li>
+                <li><strong>HTTP Request</strong> は外部APIを呼び出すクライアント機能</li>
+                <li><strong>URLパラメータ</strong>: <code>:id</code> 形式で定義 → <code>msg.req.params.id</code> で取得</li>
+                <li><strong>クエリパラメータ</strong>: <code>?key=value</code> → <code>msg.req.query.key</code> で取得</li>
+                <li><strong>POSTボディ</strong>: <code>msg.payload</code> に自動でパース</li>
+                <li><strong>ステータスコード</strong>: <code>msg.statusCode</code> で設定と確認</li>
+                <li><strong>ヘッダー</strong>: <code>msg.headers</code> でContent-Type等を設定</li>
+                <li><strong>動的URL</strong>: HTTP Request で msg.url を設定すると実行時にURL指定可能</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>HTTP Response を忘れるとタイムアウトになる</li>
+                <li>外部公開時は認証と認可を実装すること</li>
+                <li>本番環境ではHTTPSを使用（リバースプロキシ等）</li>
+                <li>外部APIにはレート制限がある場合が多い（連続呼び出しに注意）</li>
+                <li>エラーハンドリングは必須（Catchノードとの組み合わせ推奨）</li>
+                <li>APIキーなど機密情報は環境変数で管理</li>
+            </ul>
+        </div>
+
+        <h2 id="section8">8. トラブルシューティング</h2>
+
+        <table>
+            <tr><th>症状</th><th>原因</th><th>解決方法</th></tr>
+            <tr>
+                <td>リクエストがタイムアウト</td>
+                <td>HTTP Response がない</td>
+                <td>必ず HTTP Response を配置</td>
+            </tr>
+            <tr>
+                <td>404 Not Found（サーバー側）</td>
+                <td>URLが間違っている</td>
+                <td>HTTP In のURL設定を確認</td>
+            </tr>
+            <tr>
+                <td>POSTのボディが空</td>
+                <td>Content-Typeがない</td>
+                <td>クライアント側でヘッダー設定</td>
+            </tr>
+            <tr>
+                <td>CORSエラー</td>
+                <td>クロスオリジン制限</td>
+                <td>CORSヘッダーを追加</td>
+            </tr>
+            <tr>
+                <td>レスポンスが空（クライアント側）</td>
+                <td>URLが間違い / サーバーダウン</td>
+                <td>URLを確認、ブラウザでアクセスしてみる</td>
+            </tr>
+            <tr>
+                <td>401 Unauthorized</td>
+                <td>認証情報がない/間違い</td>
+                <td>APIキーやトークンを確認</td>
+            </tr>
+            <tr>
+                <td>タイムアウト（クライアント側）</td>
+                <td>サーバーの応答が遅い</td>
+                <td>タイムアウト時間を延長</td>
+            </tr>
+            <tr>
+                <td>JSONパースエラー</td>
+                <td>レスポンスがJSONでない</td>
+                <td>出力形式を「UTF8文字列」に変更</td>
+            </tr>
+            <tr>
+                <td>文字化け</td>
+                <td>エンコーディング問題</td>
+                <td>charset=utf-8 を追加</td>
+            </tr>
+        </table>
+
+        <h3>CORSヘッダーの追加方法</h3>
+        <p><strong>💡 CORSとは:</strong> Cross-Origin Resource Sharing（クロスオリジン・リソース・シェアリング）の略です。ブラウザには「今見ているWebページと違うドメイン（オリジン）のAPIには、無断でJavaScriptからアクセスさせない」というセキュリティの仕組みがあります。これを<strong>クロスオリジン制限</strong>と呼び、制限に引っかかって通信がブロックされることを<strong>CORSエラー</strong>と呼びます。サーバー側（Node-RED）が「このオリジンからのアクセスは許可します」という許可証にあたるレスポンスヘッダーを付けて返すことで、ブラウザは通信を許可するようになります。</p>
+        <div class="code-block">// Functionノードで設定
+msg.headers = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE",
+    "Access-Control-Allow-Headers": "Content-Type"
+};
+return msg;</div>
+
+        <h2 id="section9">9. 実務活用例</h2>
+
+        <h3>ケース1: センサーデータ受信エンドポイント</h3>
+        <p>Raspberry Pi からHTTP POSTでセンサーデータを受け取り、データベースやクラウドに転送</p>
+        <div class="node-example">
+            <span class="node node-http-in">POST /api/sensor</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">データ検証と保存</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">Response</span>
+        </div>
+
+        <h3>ケース2: Webhook受信</h3>
+        <p>GitHub、Slack、LINE等の外部サービスからの <strong>Webhook</strong>（外部から自動的に送られてくる HTTP 通知。<a href="nodered-network-basics-guide.html#glossary">用語集参照</a>）を受信して処理</p>
+        <div class="node-example">
+            <span class="node node-http-in">POST /webhook</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">イベント処理</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">200 OK</span>
+        </div>
+
+        <h3>ケース3: 外部API連携</h3>
+        <p>天気情報やクラウドサービスのAPIを定期的に呼び出し、データを取得して通知</p>
+        <div class="node-example">
+            <span class="node node-inject">5分ごと</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-request">天気API</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">閾値判定</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">通知</span>
+        </div>
+
+        <h3>ケース4: 機器制御API + モニタリング</h3>
+        <p>IoT機器の状態取得や制御コマンド送信のためのREST APIを提供しつつ、外部APIでモニタリングデータを送信</p>
+        <div class="node-example">
+            <span class="node node-http-in">GET /api/device</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">状態取得</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">Response</span>
+        </div>
+        <div class="node-example">
+            <span class="node node-inject">定期実行</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">データ収集</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-request">クラウドAPI</span>
+        </div>
+
+        <div class="tip">
+            <p><strong>代替APIリスト（サンプルAPIが使えない場合）:</strong></p>
+            <ul>
+                <li><strong>HTTPテスト:</strong> <code>https://postman-echo.com/get</code>, <code>/post</code></li>
+            </ul>
+        </div>
+
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/user-guide/nodes#http-in" target="_blank">&#128218; Node-RED 公式ドキュメント - HTTP ノード</a></p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">&#127968;</a>
+</body>
+</html>

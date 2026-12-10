@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Comment ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #b92d5d;
+            border-bottom: 3px solid #b92d5d;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #d33682;
+            margin-top: 40px;
+            border-left: 5px solid #d33682;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .important {
+            background-color: #fce4ec;
+            border-left: 4px solid #b92d5d;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .tip {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .code-block {
+            background-color: #2d3133;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 14px;
+            white-space: pre;
+        }
+        
+        .flow-json {
+            background-color: #1a1a2e;
+            color: #a6e22e;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre;
+            position: relative;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #b92d5d;
+            color: white;
+        }
+        
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        .exercise {
+            background-color: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #2196f3;
+        }
+        
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        
+        details {
+            background-color: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        details summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: #1976d2;
+        }
+        
+        details[open] summary { margin-bottom: 10px; }
+        
+        .toc {
+            background-color: #fafafa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Comment ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. 設定詳細</a></li>
+                <li><a href="#section3">3. 実用的な使用パターン</a></li>
+                <li><a href="#section4">4. サンプルフロー</a></li>
+                <li><a href="#section5">5. 演習問題</a></li>
+                <li><a href="#section6">6. まとめ</a></li>
+                <li><a href="#section7">7. ベストプラクティス</a></li>
+                <li><a href="#section8">8. 実務活用例</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">1. 概要</h2>
+        
+        <p><strong>Comment ノード</strong>は、フロー内にコメントやメモを残すためのノードです。プログラムのソースコードにコメントを書くのと同じように、フローの説明、注意事項、TODOなどを記録できます。</p>
+        
+        <p><strong>本のしおりや付箋に例えると</strong>：Comment ノードは本に貼る付箋のようなものです。本文（フローの処理）には影響を与えませんが、読む人に必要な情報を伝えます。</p>
+        
+        <div class="node-example">
+            <span class="node node-comment">📝 コメント</span>
+            <span class="diagram-note">（他のノードと接続しない独立したノード）</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>ポイント:</strong></p>
+            <ul>
+                <li>Comment ノードはメッセージを受け取らず、送信もしない</li>
+                <li>フローの実行には一切影響を与えない</li>
+                <li>ドキュメントとしての役割を果たす</li>
+            </ul>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>comment ノードには入力と出力の端子がありません。フローの横に説明を書いておくためのノードで、msg の流れには関わりません。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin comment-basic -->
+            <svg class="comic" viewBox="0 0 560 160" role="img" aria-label="comment ノードには入力と出力の端子がない。フローの横に説明を書いておくためのノードで、msg は comment ノードを通らずにそのまま流れる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mcmtk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mcmtr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mcmtg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mcmtb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mcmto" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="45.0" y="90.0" width="90" height="40" rx="6" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="45.0" y="90.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M53.0 106 q2.5 -3.5 5 0 M62.0 106 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M55.0 112 Q60.0 118 65.0 112" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="105.0" y="114.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">inject</text><rect x="130.0" y="105" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="215.0" y="90.0" width="90" height="40" rx="6" fill="#E2D96E" stroke="#999" stroke-width="1.5"/><rect x="215.0" y="90.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M223.0 106 q2.5 -3.5 5 0 M232.0 106 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M225.0 112 Q230.0 118 235.0 112" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="275.0" y="114.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">change</text><rect x="210.0" y="105" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="300.0" y="105" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="385.0" y="90.0" width="90" height="40" rx="6" fill="#87a980" stroke="#999" stroke-width="1.5"/><rect x="385.0" y="90.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M393.0 106 q2.5 -3.5 5 0 M402.0 106 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M395.0 112 Q400.0 118 405.0 112" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="445.0" y="114.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">debug</text><rect x="380.0" y="105" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M140.0 110 C175.0 110 175.0 110 210.0 110" fill="none" stroke="#999" stroke-width="2"/><path d="M310.0 110 C345.0 110 345.0 110 380.0 110" fill="none" stroke="#999" stroke-width="2"/><rect x="157.0" y="128" width="30.0" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="172" y="142" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">msg</text><rect x="330.0" y="128" width="30.0" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="345" y="142" font-size="10" fill="#37474f" text-anchor="middle" font-weight="normal">msg</text><rect x="175.0" y="20.0" width="170" height="40" rx="6" fill="#ffffff" stroke="#999" stroke-width="1.5"/><rect x="175.0" y="20.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M183.0 36 q2.5 -3.5 5 0 M192.0 36 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M185.0 42 Q190.0 48 195.0 42" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="275.0" y="43.85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">温度を ℃ に直す</text><line x1="260" y1="60" x2="260" y2="88" stroke="#bbb" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round"/><text x="360" y="44" font-size="10" fill="#666" text-anchor="start" font-weight="normal">← comment（説明のメモ）</text></svg>
+            <!-- comic:end -->
+            <figcaption>msg は comment ノードを通らず、隣のフローをそのまま流れる</figcaption>
+        </figure>
+
+        <h2 id="section2">2. 設定詳細</h2>
+
+        <table>
+            <tr><th>プロパティ</th><th>説明</th><th>デフォルト</th></tr>
+            <tr><td><strong>名前</strong></td><td>コメントのタイトル（フロー上に表示）</td><td>（空）</td></tr>
+            <tr><td><strong>Info</strong></td><td>詳細なコメント内容（Markdown対応）</td><td>（空）</td></tr>
+        </table>
+        
+        <h3>Info フィールドの Markdown 記法</h3>
+        <div class="code-block"># 見出し1
+## 見出し2
+**太字** と *斜体*
+- 箇条書き
+1. 番号付きリスト
+`コード` や ```コードブロック```</div>
+        
+        <h2 id="section3">3. 実用的な使用パターン</h2>
+        
+        <h3>パターン1: フローの説明</h3>
+        <p><strong>用途:</strong> フロー全体の目的や概要を記録</p>
+        <div class="node-example">
+            <span class="node node-comment">📝 センサーデータ処理フロー</span>
+        </div>
+        <p><strong>ポイント:</strong> フロー全体の目的や概要を記述します。</p>
+        
+        <h3>パターン2: セクション区切り</h3>
+        <p><strong>用途:</strong> 処理ブロックの区切りを明示</p>
+        <div class="node-example">
+            <span class="node node-comment">━━━ データ検証 ━━━</span>
+        </div>
+        <p><strong>ポイント:</strong> 処理ブロックの区切りとして使用します。</p>
+        
+        <h3>パターン3: TODO管理</h3>
+        <p><strong>用途:</strong> 未実装機能の記録</p>
+        <div class="node-example">
+            <span class="node node-comment">📋 TODO: エラーハンドリング追加</span>
+        </div>
+        
+        <h3>パターン4: 警告と注意</h3>
+        <p><strong>用途:</strong> 本番環境での注意事項を記録</p>
+        <div class="node-example">
+            <span class="node node-comment">⚠️ 本番環境では要修正</span>
+        </div>
+        
+        <h2 id="section4">4. サンプルフロー</h2>
+        
+        <p><strong>💼 使いどころ:</strong> フローの目的やセクション区切り、未実装機能をまとめて記録する場面で使います。</p>
+        
+        <details>
+            <summary>📥 サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "comment_sample_tab",
+        "type": "tab",
+        "label": "Comment サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "comment_overview",
+        "type": "comment",
+        "z": "comment_sample_tab",
+        "name": "📚 フロー概要",
+        "info": "# センサーデータ処理フロー\n\n## 目的\nセンサーからのデータを監視し、\n閾値チェックを行います。\n\n## 作成者\n- 開発者: Node-RED学習者\n- 作成日: 2024/01/15",
+        "x": 140,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "comment_section1",
+        "type": "comment",
+        "z": "comment_sample_tab",
+        "name": "━━━ 入力セクション ━━━",
+        "info": "センサーデータの模擬入力",
+        "x": 170,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "inject_sensor",
+        "type": "inject",
+        "z": "comment_sample_tab",
+        "name": "センサーデータ",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"temperature\": 28.5}",
+        "payloadType": "json",
+        "x": 160,
+        "y": 180,
+        "wires": [["debug_output"]]
+    },
+    {
+        "id": "comment_todo",
+        "type": "comment",
+        "z": "comment_sample_tab",
+        "name": "📋 TODO: 閾値チェック追加",
+        "info": "温度が30度以上でアラートを出す機能を追加予定",
+        "x": 440,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "debug_output",
+        "type": "debug",
+        "z": "comment_sample_tab",
+        "name": "結果表示",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 370,
+        "y": 180,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローは、3つの comment ノードと、「センサーデータ」（inject）→「結果表示」（debug）の1本の流れでできています。comment ノードはどれも配線されておらず、流れの近くに置いてあるだけです。3つの comment ノードは、3章のパターン1〜3に当たります。</p>
+
+        <table>
+            <tr>
+                <th>ノード</th>
+                <th>3章のパターン</th>
+                <th>書いてある内容と、そこに置いてある理由</th>
+            </tr>
+            <tr>
+                <td><strong>「📚 フロー概要」</strong>（comment）</td>
+                <td>パターン1: フローの説明</td>
+                <td>Info に、フローの目的・作成者・作成日を書いてある。Markdown の見出し（<code>#</code>、<code>##</code>）と箇条書き（<code>-</code>）を使っている。タブの左上に置いてあるのは、タブを開いた人が最初に目にする場所だから</td>
+            </tr>
+            <tr>
+                <td><strong>「━━━ 入力セクション ━━━」</strong>（comment）</td>
+                <td>パターン2: セクション区切り</td>
+                <td>名前の前後に線の文字（<code>━</code>）を入れて、フロー上で区切りに見えるようにしてある。Info には、下の流れが何をするか（「センサーデータの模擬入力」）を1行で書いてある。すぐ下の「センサーデータ」から始まる流れの見出しになっている</td>
+            </tr>
+            <tr>
+                <td><strong>「📋 TODO: 閾値チェック追加」</strong>（comment）</td>
+                <td>パターン3: TODO管理</td>
+                <td>名前を「TODO:」で始めて、やり残しがあることがフロー上で分かるようにしてある。Info には、まだ作っていない処理（「温度が30度以上でアラートを出す機能を追加予定」）を書いてある。「結果表示」の上に置いてあるのは、処理を足す予定の場所だから</td>
+            </tr>
+            <tr>
+                <td>「センサーデータ」（inject）→「結果表示」（debug）</td>
+                <td>―</td>
+                <td>コメントを付ける相手の流れ。inject は、JSON の <code>{"temperature": 28.5}</code> を <code>msg.payload</code> に入れて送る。debug は、届いた <code>msg.payload</code> を表示する</td>
+            </tr>
+        </table>
+
+        <p>パターン4（警告と注意）の comment ノードは、サンプルフローには含まれていません。</p>
+
+        <p><strong>読み込んだら、次の3つを確かめてください。</strong></p>
+        <ul>
+            <li><strong>ボタンを押す:</strong> 「センサーデータ」のボタンを押すと、デバッグサイドバーの「結果表示」に <code>{"temperature":28.5}</code> が出ます。3つの comment ノードを消してデプロイし直しても、結果は変わりません。comment ノードは msg の流れに関わらないためです。</li>
+            <li><strong>コメントの中身を読む:</strong> フロー上に見えるのは、comment ノードの名前だけです。「📚 フロー概要」を1回クリックして選ぶと、サイドバーの「情報」タブに、Info の内容が見出しと箇条書きに整えられて表示されます。ダブルクリックすると編集画面が開き、Markdown の元の文字（<code># センサーデータ処理フロー</code> など）が見えます。</li>
+            <li><strong>コメントと実際のフローを比べる:</strong> 「📚 フロー概要」には「閾値チェックを行います」と書いてありますが、流れは inject と debug だけで、閾値チェックはまだありません。まだ作っていないことを、「📋 TODO: 閾値チェック追加」が示しています。処理を足したら TODO の comment ノードを消します。コメントが実際のフローとずれたまま残ると、読む人を誤らせるためです。</li>
+        </ul>
+
+        <h2 id="section5">5. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 基本的なコメント追加 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> Inject → Debug のフローを作成し、フローの説明コメントを追加してください。</p>
+            <p><strong>💼 使いどころ:</strong> 動作するフローに、目的をひと目で伝える説明を添える場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>フロー上にCommentノードが配置されており、ノードのタイトルがフローエディタ上で視認できる</li>
+                <li>CommentノードをダブルクリックしてInfoフィールドにフローの説明が入力されている</li>
+                <li>CommentノードはInjectやDebugノードとワイヤーで接続されていない（独立して配置）</li>
+                <li>Injectボタンをクリックするとデバッグパネルに正常に出力される（Commentノードがフロー実行に影響していない）</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>フローの左上にCommentノードを配置すると見やすくなります。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_comment", "type": "comment", "z": "ex1_tab", "name": "📚 テストフロー", "info": "メッセージ送信のテスト", "x": 140, "y": 60, "wires": []},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "送信", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "Hello!", "payloadType": "str", "x": 130, "y": 120, "wires": [["ex1_debug"]]},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "表示", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 290, "y": 120, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: セクション分けコメント <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> 複数のセクションを持つフローを作成し、各セクションにコメントを追加してください。</p>
+            <p><strong>💼 使いどころ:</strong> 入力・処理・出力など、フローの構成ごとに区切って見渡しやすくする場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>「入力」「処理」「出力」など複数のセクションを表すCommentノードがそれぞれ対応する処理ノードの近くに配置されている</li>
+                <li>各Commentノードのタイトルを見るだけでそのセクションの役割がわかる</li>
+                <li>フロー全体を俯瞰したとき、処理の流れが視覚的に把握できる構成になっている</li>
+                <li>フローは正常に実行できる（Commentノードの追加が実行に影響していない）</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>「━━━ セクション名 ━━━」のような区切り線を使うと視認性が向上します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_c1", "type": "comment", "z": "ex2_tab", "name": "━━━ 入力 ━━━", "info": "", "x": 140, "y": 60, "wires": []},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "入力", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "test", "payloadType": "str", "x": 130, "y": 100, "wires": [["ex2_change"]]},
+    {"id": "ex2_c2", "type": "comment", "z": "ex2_tab", "name": "━━━ 処理 ━━━", "info": "", "x": 140, "y": 160, "wires": []},
+    {"id": "ex2_change", "type": "change", "z": "ex2_tab", "name": "加工", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "\"処理済: \" &amp; payload", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 130, "y": 200, "wires": [["ex2_debug"]]},
+    {"id": "ex2_c3", "type": "comment", "z": "ex2_tab", "name": "━━━ 出力 ━━━", "info": "", "x": 140, "y": 260, "wires": []},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "出力", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 130, "y": 300, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: Markdown活用 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> Markdownを使って、構造化されたドキュメントをCommentノードに作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> システムの仕様や機能一覧を、見出しや箇条書きで整理して残す場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>CommentノードのInfoフィールドに <code>#</code> や <code>##</code> を使った見出しが含まれている</li>
+                <li>箇条書き（<code>-</code>）または番号付きリスト（<code>1.</code>）が使われている</li>
+                <li>Node-REDエディタのInfoタブでCommentノードを選択したとき、Markdownがレンダリングされて見出しやリストとして表示される</li>
+                <li>システム仕様や設計意図が構造化された形で記述されている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>見出し、箇条書き、番号付きリストを組み合わせて使いましょう。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_comment", "type": "comment", "z": "ex3_tab", "name": "📖 システム仕様書", "info": "# IoT監視システム\n\n## 概要\nセンサーデータを収集・監視するシステム\n\n## 機能一覧\n1. データ収集\n2. 閾値監視\n3. アラート通知\n\n## 注意事項\n- 本番環境では認証を有効化\n- ログレベルを適切に設定", "x": 160, "y": 80, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: プロジェクト管理 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> TODO、バージョン履歴、警告を含むコメント体系を作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 未実装機能や注意事項、変更履歴を種類ごとに分けて記録する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>4種類以上の役割を持つCommentノード（概要、TODO、警告、変更履歴など）がフロー上に配置されている</li>
+                <li>各Commentノードのタイトルに絵文字や記号が使われており、種類が一目でわかる</li>
+                <li>TODOコメントに未実装機能のリストが記載されている</li>
+                <li>警告コメントに本番環境での注意事項が記載されている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>絵文字（📚 📋 ⚠️ 📌）を使って種類を区別しましょう。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_c1", "type": "comment", "z": "ex4_tab", "name": "📚 顧客管理 v1.0", "info": "# 顧客管理システム\n作成日: 2024/01/15", "x": 160, "y": 60, "wires": []},
+    {"id": "ex4_c2", "type": "comment", "z": "ex4_tab", "name": "📋 TODO", "info": "- [ ] バリデーション追加\n- [ ] 通知機能", "x": 120, "y": 120, "wires": []},
+    {"id": "ex4_c3", "type": "comment", "z": "ex4_tab", "name": "⚠️ 注意", "info": "本番環境では環境変数を使用", "x": 120, "y": 180, "wires": []},
+    {"id": "ex4_c4", "type": "comment", "z": "ex4_tab", "name": "📌 変更履歴", "info": "## v1.0 (2024/01/15)\n- 初回リリース", "x": 130, "y": 240, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section6">6. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>ポイント:</strong></p>
+            <ul>
+                <li>Comment ノードはフローの実行に影響を与えない</li>
+                <li>Info フィールドは Markdown 記法に対応</li>
+                <li>絵文字で視認性を向上できる</li>
+                <li>フローの保守性を高める</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>コメントは定期的に更新し、古い情報を残さない</li>
+                <li>過剰なコメントはかえって可読性を下げる</li>
+            </ul>
+        </div>
+        
+        <h2 id="section7">7. ベストプラクティス</h2>
+        
+        <table>
+            <tr><th>種類</th><th>配置場所</th><th>内容</th></tr>
+            <tr><td>フロー概要</td><td>左上</td><td>目的、作成者、バージョン</td></tr>
+            <tr><td>セクション区切り</td><td>各処理ブロックの上</td><td>セクションの役割</td></tr>
+            <tr><td>TODO</td><td>関連ノードの近く</td><td>未実装機能</td></tr>
+            <tr><td>警告</td><td>注意が必要な箇所</td><td>注意事項</td></tr>
+        </table>
+        
+        <h2 id="section8">8. 実務活用例</h2>
+        
+        <h3>ケース1: チーム開発</h3>
+        <p>担当者、連絡先、変更履歴を明記してスムーズな引き継ぎを実現。</p>
+        
+        <h3>ケース2: IoTシステム運用</h3>
+        <p>センサー接続情報、閾値設定、トラブルシューティング手順を記載。</p>
+        
+        <h3>ケース3: プロトタイプ記録</h3>
+        <p>実験結果や今後の改善点を記録。</p>
+        
+        <h3>ケース4: コードレビュー</h3>
+        <p>処理の意図や設計判断の理由を記載してレビューを円滑化。</p>
+        
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/" target="_blank">📚 Node-RED 公式ドキュメント</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

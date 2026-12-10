@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED 学習ガイド</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #42b883;
+            --primary-dark: #35495e;
+            --secondary: #3eaf7c;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ===== ヘッダー ===== */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #1a252f 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== ナビゲーション ===== */
+        .nav-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            background: var(--bg-light);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ===== メインコンテンツ ===== */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* ===== セクション ===== */
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--text-primary);
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+
+        /* 見出しの最後の行に 1 文字だけ残らないよう、行の長さをそろえて折り返す */
+        .header h1, .header p, .section-title, .subsection-title, .card-title, .card-subtitle, .overview-card h3 {
+            text-wrap: balance;
+        }
+
+        /* 小さい「ュ」や長音「ー」を行の先頭に置かない */
+        html {
+            line-break: strict;
+        }
+
+        .section-count {
+            background: var(--bg-light);
+            color: var(--text-secondary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+            margin-left: auto;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        /* ===== サブセクション ===== */
+        .subsection {
+            margin-bottom: 30px;
+        }
+
+        .subsection-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .subsection-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .subsection-count {
+            background: var(--bg-light);
+            color: var(--text-secondary);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 500;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        /* ===== カードリスト ===== */
+        .card-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            flex-shrink: 0;
+        }
+
+        /* 折り返せない長い文字列があっても、アイコンの右の列をカードの幅に収める */
+        .card-icon + div {
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+
+        .card-icon.node { background: #e6f3ff; color: #2196f3; }
+        .card-icon.node-common { background: #e3f2fd; color: #1565c0; }
+        .card-icon.node-function { background: #fff8e1; color: #bf360c; }
+        .card-icon.node-sequence { background: #e8f5e9; color: #2e7d32; }
+        .card-icon.node-parser { background: #fce4ec; color: #c2185b; }
+        .card-icon.node-storage { background: #f3e5f5; color: #7b1fa2; }
+        .card-icon.node-advanced { background: #ffebee; color: #c62828; }
+        .card-icon.node-network { background: #e8eaf6; color: #3f51b5; }
+        .card-icon.dashboard { background: #fce4ec; color: #b92d5d; }
+        .card-icon.javascript { background: #fff8e1; color: #f57c00; }
+        .card-icon.overview { background: #e8f5e9; color: #4caf50; }
+
+        .card-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+
+        .card-description {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .card-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-top: 12px;
+            align-self: flex-start;
+        }
+
+        .card-badge.beginner { background: #e8f5e9; color: #2e7d32; }
+        .card-badge.intermediate { background: #fff3e0; color: #e65100; }
+        .card-badge.advanced { background: #fce4ec; color: #c62828; }
+
+        /* 難易度バッジと環境バッジを横並び・内容幅でまとめる（全幅への間延び防止） */
+        .card-badges {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .card-badges .card-badge { margin-top: 0; }
+        .card-badges [data-envtag] { margin-left: 0 !important; }
+
+        /* ===== 概要カード（特別） ===== */
+        .overview-card {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #2d4a5e 100%);
+            color: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            box-shadow: var(--shadow-lg);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .overview-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        .overview-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            flex-shrink: 0;
+        }
+
+        .overview-content h3 {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .overview-content p {
+            opacity: 0.9;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .overview-arrow {
+            font-size: 1.5em;
+            margin-left: auto;
+            opacity: 0.7;
+            transition: var(--transition);
+        }
+
+        .overview-card:hover .overview-arrow {
+            transform: translateX(5px);
+            opacity: 1;
+        }
+
+        /* ===== フッター ===== */
+        .footer {
+            background: var(--primary-dark);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .footer-copyright {
+            font-size: 0.9em;
+            opacity: 0.6;
+        }
+
+        /* ===== レスポンシブ ===== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .section-title {
+                font-size: 1.25em;
+            }
+
+            /* 環境バッジの凡例は、バッジを行の途中で割らない */
+            [data-envlegend] span {
+                display: inline-block;
+                white-space: nowrap;
+                margin: 2px 0;
+            }
+
+            .overview-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .overview-arrow {
+                display: none;
+            }
+
+            /* 固定のナビが画面を占めないよう、折り返さず 1 行で横にスクロールさせる */
+            .nav-bar {
+                padding: 8px 0;
+            }
+
+            .nav-content {
+                gap: 8px;
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding: 0 12px;
+            }
+
+            .nav-btn {
+                flex: 0 0 auto;
+                padding: 8px 16px;
+                font-size: 0.85em;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ヘッダー -->
+    <header class="header">
+        <div class="header-content">
+            <h1>Node-RED 学習ガイド</h1>
+            <p>ビジュアルプログラミングで始めるIoT開発ガイド</p>
+        </div>
+    </header>
+
+    <!-- ナビゲーション -->
+    <nav class="nav-bar">
+        <div class="nav-content">
+            <button class="nav-btn active" onclick="scrollToSection('overview')">📖 概要</button>
+            <button class="nav-btn" onclick="scrollToSection('chapter0')">🌱 第0章</button>
+            <button class="nav-btn" onclick="scrollToSection('setup')">🛠️ セットアップ</button>
+            <button class="nav-btn" onclick="scrollToSection('nodes')">🔧 ノード</button>
+            <button class="nav-btn" onclick="scrollToSection('dashboard')">📊 Dashboard 2.0</button>
+            <button class="nav-btn" onclick="scrollToSection('addon')">📦 追加ノード</button>
+            <button class="nav-btn" onclick="scrollToSection('tips')">💡 Tips</button>
+            <button class="nav-btn" onclick="scrollToSection('javascript')">📝 変数とJavaScript基礎</button>
+        </div>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="main">
+        <!-- 概要セクション -->
+        <div data-envlegend="1" style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 16px;margin:0 0 18px;font-size:0.9em;">🗺️ <strong>環境バッジ凡例：</strong> <span style="background:#e3f2fd;border:1px solid #90caf9;border-radius:10px;padding:1px 8px;">☁️ クラウドOK</span> <span style="background:#fff3e0;border:1px solid #ffcc80;border-radius:10px;padding:1px 8px;">⚠️ 追加の準備が必要</span> <span style="background:#ede7f6;border:1px solid #b39ddb;border-radius:10px;padding:1px 8px;">🖥️ ローカル/ラズパイ</span> <span style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:1px 8px;">🍓 ラズパイ必須</span>。詳細は <a href="nodered-learning-environment-guide.html">学習環境ガイド</a></div>
+
+        <section id="overview" class="section">
+            <a href="nodered-overview.html" class="overview-card">
+                <div class="overview-icon">📚</div>
+                <div class="overview-content">
+                    <h3>Node-RED 入門ガイド</h3>
+                    <p>Node-REDとは何か、エディタ画面の使い方、基本的なフローの作り方を図解で分かりやすく解説します。初めての方はまずこちらからご覧ください。</p>
+                </div>
+                <span class="overview-arrow">→</span>
+            </a>
+        </section>
+
+        <!-- 第0章セクション -->
+        <section id="chapter0" class="section">
+            <div class="section-header">
+                <div class="section-icon">🌱</div>
+                <h2 class="section-title">第0章：Node-RED 以前の基礎</h2>
+                <span class="section-count">6 ガイド</span>
+            </div>
+            <p style="margin: 0 0 20px 0; color: var(--text-secondary); font-size: 0.95em;">
+                プログラミング未経験の方向けに、Node-RED を触る前に知っておきたい「そもそもプログラムとは？」「イベント駆動とは？」という基礎を解説します。最短 10 分のハンズオン、つまずいたときの進め方、IoT 全体像まで順番に学べます。<strong>①→②→③→④→⑤→⑥ の順</strong>に読み進めてください。
+            </p>
+
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">📖 読み物（考え方を身につける）</span>
+                    <span class="subsection-count">2 ガイド</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-chapter0-what-is-program.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">①</div>
+                            <div>
+                                <div class="card-title">そもそもプログラムとは？</div>
+                                <div class="card-subtitle">入力→処理→出力／順次・分岐・繰り返し</div>
+                            </div>
+                        </div>
+                        <p class="card-description">プログラムの基本構造を料理レシピやExcelとの対応で解説。Node-REDの msg / payload / ノード / ワイヤーの関係も理解できます。用語辞典付き。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                    <a href="nodered-chapter0-event-driven.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">②</div>
+                            <div>
+                                <div class="card-title">イベント駆動とは？</div>
+                                <div class="card-subtitle">「何かが起きたら動く」仕組み</div>
+                            </div>
+                        </div>
+                        <p class="card-description">Node-REDが「上から順に実行」ではなく「イベント発生で動く」仕組みを、Excelマクロとの比較で解説。トリガーの種類も体系的に整理します。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🛠 実践（手を動かして体感する）</span>
+                    <span class="subsection-count">1 ガイド</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-chapter0-hands-on.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">③</div>
+                            <div>
+                                <div class="card-title">最初の10分ハンズオン</div>
+                                <div class="card-subtitle">Inject + Debug + Change + ダッシュボード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">4ステップ計10分で「動いた！」を体験。各ステップに完成フローJSONと、詰まったとき用のチェックリスト付き。Node-REDの全体像が一度に掴めます。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🧭 進み方（詰まっても進める力をつける）</span>
+                    <span class="subsection-count">2 ガイド</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-chapter0-debugging.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">④</div>
+                            <div>
+                                <div class="card-title">動かないときの進め方</div>
+                                <div class="card-subtitle">3点確認・分割統治・よくある勘違い10選</div>
+                            </div>
+                        </div>
+                        <p class="card-description">「動かない」を4種類に分類して、それぞれの切り分け方を解説。Debugノードを使った分割統治、エラー文の読み方、初心者あるある10選まで。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                    <a href="nodered-chapter0-iot-overview.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">⑤</div>
+                            <div>
+                                <div class="card-title">IoT全体像</div>
+                                <div class="card-subtitle">センサー／エッジ／MQTT／クラウド／UI</div>
+                            </div>
+                        </div>
+                        <p class="card-description">IoTの5階層（センサー→エッジ→通信→クラウド→UI）と、Node-REDがどの階層で活躍するかを解説。エッジvsクラウドの使い分け、小さく始めるパターン3つも紹介。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">✅ 確認（理解度を自分でチェック）</span>
+                    <span class="subsection-count">1 ガイド</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-chapter0-review.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">⑥</div>
+                            <div>
+                                <div class="card-title">理解度チェック</div>
+                                <div class="card-subtitle">クイズ12問＋フロー作成3問</div>
+                            </div>
+                        </div>
+                        <p class="card-description">第0章の総まとめ。12問の選択式クイズと3問のフロー作成チャレンジで、学んだことが身についているかを自己確認。間違えた問題から弱点ページが特定できます。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- セットアップセクション -->
+        <section id="setup" class="section">
+            <div class="section-header">
+                <div class="section-icon">🛠️</div>
+                <h2 class="section-title">セットアップ・環境構築</h2>
+                <span class="section-count">12 ガイド</span>
+            </div>
+
+            <!-- 環境の選び方 -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🗺️ 環境の選び方</span>
+                    <span class="subsection-count">2 ガイド</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-learning-environment-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">🗺️</div>
+                            <div>
+                                <div class="card-title">学習環境ガイド（どこで動かす？）</div>
+                                <div class="card-subtitle">クラウド / ラズパイ / ローカルPCの使い分け</div>
+                            </div>
+                        </div>
+                        <p class="card-description">各ノードを「クラウドで学ぶ／ラズパイ・ローカルで学ぶ」のどちらが良いか、理由と準備の入口を環境マップで解説。環境バッジ（☁️/⚠️/🖥️/🍓）の凡例もここで定義します。</p>
+                        <span class="card-badge beginner">入門</span>
+                    </a>
+                    <a href="nodered-local-pi-exercise-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">🛠️</div>
+                            <div>
+                                <div class="card-title">ローカル/ラズパイ 演習環境ガイド</div>
+                                <div class="card-subtitle">TCP/UDP・MODBUSを実機で動かす</div>
+                            </div>
+                        </div>
+                        <p class="card-description">共有クラウドでは難しいTCP/UDP自由演習・MODBUS（ModRSsim2/RS-485）・ブロードキャストを、WindowsやラズパイでやるためのセットアップをWindows編・Pi編で解説します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️🍓</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- インストール -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">💻 インストール</span>
+                    <span class="subsection-count">4 ガイド</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-windows-install-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">🪟</div>
+                            <div>
+                                <div class="card-title">Windows インストール</div>
+                                <div class="card-subtitle">Windows 11 対応</div>
+                            </div>
+                        </div>
+                        <p class="card-description">Windows 11へのNode-REDインストール手順を図解で解説します。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️</span></div>
+                    </a>
+                    <a href="nodered-raspberry-pi-install-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">🍓</div>
+                            <div>
+                                <div class="card-title">Raspberry Pi インストール</div>
+                                <div class="card-subtitle">Pi 3 / 4 / 5 対応</div>
+                            </div>
+                        </div>
+                        <p class="card-description">Raspberry PiへのNode-REDインストール手順をGPIO活用例付きで解説します。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="ラズパイが必要" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e8f5e9;border:1px solid #a5d6a7;margin-left:6px;vertical-align:middle;">🍓</span></div>
+                    </a>
+                    <a href="nodered-git-install-windows-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">🔀</div>
+                            <div>
+                                <div class="card-title">Git for Windows インストール</div>
+                                <div class="card-subtitle">プロジェクト機能の準備</div>
+                            </div>
+                        </div>
+                        <p class="card-description">パスが通る形でのGitインストール手順を、インストーラーの選択項目の説明付きで解説します。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️</span></div>
+                    </a>
+                    <a href="nodered-git-basics-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">📚</div>
+                            <div>
+                                <div class="card-title">Git バージョン管理 超入門</div>
+                                <div class="card-subtitle">仕組みと基本機能だけを短く</div>
+                            </div>
+                        </div>
+                        <p class="card-description">リポジトリとコミットの仕組み、記録・閲覧・復元・ブランチ・共有の5機能を最短で説明する補助ガイドです。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Linux / Raspberry Pi OS 入門 -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🐧 Linux / Raspberry Pi OS 入門</span>
+                    <span class="subsection-count">4 ガイド</span>
+                </div>
+                <p style="margin: 0 0 15px 0; color: var(--text-secondary); font-size: 0.92em;">
+                    ラズパイの「黒い画面」を理解するためのシリーズです。OSの仕組み、フォルダ構成、基本コマンド、用語とエラー対処を①→②→③→④の順に学べます。Node-REDの起動・設定・トラブル対応で必要になる知識に絞っています。
+                </p>
+                <div class="card-list">
+                    <a href="nodered-linux-basics-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">①</div>
+                            <div>
+                                <div class="card-title">Linux / Raspberry Pi OS の仕組み</div>
+                                <div class="card-subtitle">カーネル・権限・サービス・パッケージ</div>
+                            </div>
+                        </div>
+                        <p class="card-description">OSが何をしているか、rootとsudo、systemdでNode-REDが常駐する仕組み、aptの考え方を解説。Windowsとの対応表付きです。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️🍓</span></div>
+                    </a>
+                    <a href="nodered-linux-directory-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">②</div>
+                            <div>
+                                <div class="card-title">ディレクトリ構成</div>
+                                <div class="card-subtitle">/etc・/var・/home・/boot/firmware</div>
+                            </div>
+                        </div>
+                        <p class="card-description">ドライブレターのない単一ツリーの読み方、主要フォルダの役割、ラズパイ固有の場所、Node-REDファイルの居場所マップと演習3問。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️🍓</span></div>
+                    </a>
+                    <a href="nodered-linux-commands-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">③</div>
+                            <div>
+                                <div class="card-title">基本コマンド</div>
+                                <div class="card-subtitle">ls / cd / nano / systemctl / apt ほか</div>
+                            </div>
+                        </div>
+                        <p class="card-description">用途別に整理したコマンド集。ログの読み方、権限の直し方、頻出コマンド15選、Execノードでの注意点、演習5問まで収録。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️🍓</span></div>
+                    </a>
+                    <a href="nodered-linux-glossary-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon overview">④</div>
+                            <div>
+                                <div class="card-title">用語辞典・困ったとき</div>
+                                <div class="card-subtitle">用語索引＋エラーメッセージ逆引き</div>
+                            </div>
+                        </div>
+                        <p class="card-description">7カテゴリの用語辞典と、Permission denied・EADDRINUSE など実際に出るエラーからの逆引き、症状別の切り分け手順。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️🍓</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 設定 -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">⚙️ 設定・カスタマイズ</span>
+                    <span class="subsection-count">2 ガイド</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-settings-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">📝</div>
+                            <div>
+                                <div class="card-title">settings.js</div>
+                                <div class="card-subtitle">設定ファイルガイド</div>
+                            </div>
+                        </div>
+                        <p class="card-description">Node-REDの設定ファイルの各項目を詳しく解説します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                    <a href="nodered-projects-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">🗂️</div>
+                            <div>
+                                <div class="card-title">プロジェクト機能の使い方</div>
+                                <div class="card-subtitle">フローを Git で管理する</div>
+                            </div>
+                        </div>
+                        <p class="card-description">コミット、履歴、ブランチ、GitHub との同期、ラズパイへのクローンまで、エディターの画面での操作を順に解説します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 本番運用 -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🚀 現場に置く（本番運用）</span>
+                    <span class="subsection-count">1 ガイド</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-production-operation-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">🚀</div>
+                            <div>
+                                <div class="card-title">本番運用ガイド</div>
+                                <div class="card-subtitle">自動起動・バックアップ・寿命対策</div>
+                            </div>
+                        </div>
+                        <p class="card-description">作ったフローを現場に置き続けるための作業をまとめます。systemdによる自動起動、認証情報を含むバックアップ、SDカードの寿命対策、時刻同期、無通信の検知、投入前チェックリスト。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️</span></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ノードセクション -->
+        <section id="nodes" class="section">
+            <div class="section-header">
+                <div class="section-icon">🔧</div>
+                <h2 class="section-title">標準ノード</h2>
+                <span class="section-count">32 ガイド</span>
+            </div>
+
+            <!-- Common（共通）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">📌 Common（共通）</span>
+                    <span class="subsection-count">6 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-inject-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-common">💉</div>
+                            <div>
+                                <div class="card-title">Inject</div>
+                                <div class="card-subtitle">入力ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">フローを開始するトリガー。手動/タイマー/起動時に実行できます。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-debug-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-common">🐛</div>
+                            <div>
+                                <div class="card-title">Debug</div>
+                                <div class="card-subtitle">デバッグノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">メッセージの内容をデバッグパネルに表示。開発の必需品です。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-comment-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-common">💬</div>
+                            <div>
+                                <div class="card-title">Comment</div>
+                                <div class="card-subtitle">コメントノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">フローにコメントやメモを追加。処理には影響しません。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-complete-status-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-common">✅</div>
+                            <div>
+                                <div class="card-title">Complete / Status</div>
+                                <div class="card-subtitle">監視ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">ノードの処理完了やステータス変化を検知します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-link-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-common">🔗</div>
+                            <div>
+                                <div class="card-title">Link In / Out / Call</div>
+                                <div class="card-subtitle">リンクノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">フロー間の仮想ワイヤー接続。サブルーチン呼び出しも可能。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-catch-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-common">🛡️</div>
+                            <div>
+                                <div class="card-title">Catch</div>
+                                <div class="card-subtitle">エラー処理ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">フロー内で発生したエラーをキャッチして処理します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Function（機能）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">⚙️ Function（機能）</span>
+                    <span class="subsection-count">9 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-change-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">✏️</div>
+                            <div>
+                                <div class="card-title">Change</div>
+                                <div class="card-subtitle">変更ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">msg.payloadなどのプロパティを設定・変更・削除・移動できます。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-switch-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">🔀</div>
+                            <div>
+                                <div class="card-title">Switch</div>
+                                <div class="card-subtitle">分岐ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">条件に応じてメッセージを異なる出力へ振り分けます。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-delay-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">⏱️</div>
+                            <div>
+                                <div class="card-title">Delay</div>
+                                <div class="card-subtitle">遅延ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">メッセージを一定時間遅らせたり、レート制限をかけます。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-function-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">⚡</div>
+                            <div>
+                                <div class="card-title">Function</div>
+                                <div class="card-subtitle">関数ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">JavaScriptでカスタム処理を記述。最も柔軟なノードです。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-template-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">📄</div>
+                            <div>
+                                <div class="card-title">Template</div>
+                                <div class="card-subtitle">テンプレートノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">Mustache記法でテキストやHTMLを動的に生成します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-trigger-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">🎯</div>
+                            <div>
+                                <div class="card-title">Trigger</div>
+                                <div class="card-subtitle">トリガーノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">タイムアウト処理やワンショット動作を実現します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-range-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">📐</div>
+                            <div>
+                                <div class="card-title">Range</div>
+                                <div class="card-subtitle">範囲変換ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">数値を別の範囲に線形変換（マッピング）します。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-exec-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">💻</div>
+                            <div>
+                                <div class="card-title">Exec</div>
+                                <div class="card-subtitle">外部実行ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">シェルコマンドや外部プログラムを実行します。</p>
+                        <div class="card-badges"><span class="card-badge advanced">上級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-filter-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-function">🔍</div>
+                            <div>
+                                <div class="card-title">Filter (RBE)</div>
+                                <div class="card-subtitle">フィルターノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">重複データや変化のないデータをフィルタリングします。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sequence（シーケンス）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🔄 Sequence（シーケンス）</span>
+                    <span class="subsection-count">4 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-split-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-sequence">✂️</div>
+                            <div>
+                                <div class="card-title">Split</div>
+                                <div class="card-subtitle">分割ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">配列や文字列を個別のメッセージに分割します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-join-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-sequence">🔗</div>
+                            <div>
+                                <div class="card-title">Join</div>
+                                <div class="card-subtitle">結合ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">複数のメッセージを配列やオブジェクトに結合します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-sort-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-sequence">📊</div>
+                            <div>
+                                <div class="card-title">Sort</div>
+                                <div class="card-subtitle">ソートノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">配列データやメッセージシーケンスを並べ替えます。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-batch-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-sequence">📦</div>
+                            <div>
+                                <div class="card-title">Batch</div>
+                                <div class="card-subtitle">バッチノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">メッセージをグループ化してまとめて処理します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Parser（パーサー）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">📋 Parser（パーサー）</span>
+                    <span class="subsection-count">5 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-json-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-parser">{ }</div>
+                            <div>
+                                <div class="card-title">JSON</div>
+                                <div class="card-subtitle">JSON変換ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">JSON文字列とオブジェクトを相互変換します。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-csv-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-parser">📑</div>
+                            <div>
+                                <div class="card-title">CSV</div>
+                                <div class="card-subtitle">CSV変換ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">CSV形式とJavaScriptオブジェクトを相互変換します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-html-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-parser">🌐</div>
+                            <div>
+                                <div class="card-title">HTML</div>
+                                <div class="card-subtitle">HTMLパーサーノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">CSSセレクタでHTMLから要素を抽出します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-xml-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-parser">📄</div>
+                            <div>
+                                <div class="card-title">XML</div>
+                                <div class="card-subtitle">XML変換ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">XML文字列とオブジェクトを相互変換します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-yaml-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-parser">📋</div>
+                            <div>
+                                <div class="card-title">YAML</div>
+                                <div class="card-subtitle">YAML変換ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">YAML文字列とオブジェクトを相互変換します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Storage（ストレージ）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">💾 Storage（ストレージ）</span>
+                    <span class="subsection-count">2 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-file-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-storage">📁</div>
+                            <div>
+                                <div class="card-title">Write File / Read File</div>
+                                <div class="card-subtitle">ファイル操作ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">ファイルへの書き込み（追記/上書き）と読み込みを行います。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-watch-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-storage">👁️</div>
+                            <div>
+                                <div class="card-title">Watch</div>
+                                <div class="card-subtitle">ファイル監視ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">ファイルやディレクトリの変更をリアルタイムで監視します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Network（ネットワーク）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🌐 Network（ネットワーク）</span>
+                    <span class="subsection-count">8 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-network-basics-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🧭</div>
+                            <div>
+                                <div class="card-title">通信の基礎（ネットワーク入門）</div>
+                                <div class="card-subtitle">最初に読む・通信の全体像</div>
+                            </div>
+                        </div>
+                        <p class="card-description">サーバー/クライアント、IPアドレス・ポート・URL、プロトコルの型5種を身近なたとえで解説。どの通信をいつ使うかの早見表付き。HTTPの前にどうぞ。</p>
+                        <div class="card-badges"><span class="card-badge beginner">入門</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-network-origin-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">📖</div>
+                            <div>
+                                <div class="card-title">成り立ちから見る通信の基礎</div>
+                                <div class="card-subtitle">困りごとから生まれたしくみ</div>
+                            </div>
+                        </div>
+                        <p class="card-description">Ethernet、IP、TCP/UDP、DNS、TLS が、それぞれどんな「困った」を解決するために生まれたのかを順にたどります。「つながらない」を層で切り分ける表付き。</p>
+                        <div class="card-badges"><span class="card-badge beginner">入門</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-http-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🌐</div>
+                            <div>
+                                <div class="card-title">HTTP In / Response / Request</div>
+                                <div class="card-subtitle">（HTTP）サーバー構築・API呼び出し</div>
+                            </div>
+                        </div>
+                        <p class="card-description">HTTPサーバー構築（In/Response）と外部API呼び出し（Request）を解説します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️</span></div>
+                    </a>
+
+                    <a href="nodered-websocket-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🔌</div>
+                            <div>
+                                <div class="card-title">WebSocket</div>
+                                <div class="card-subtitle">（リアルタイム）双方向通信</div>
+                            </div>
+                        </div>
+                        <p class="card-description">WebSocketによる双方向リアルタイム通信を実現します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️</span></div>
+                    </a>
+
+                    <a href="nodered-mqtt-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">📨</div>
+                            <div>
+                                <div class="card-title">MQTT</div>
+                                <div class="card-subtitle">（リアルタイム）IoTメッセージング</div>
+                            </div>
+                        </div>
+                        <p class="card-description">MQTTプロトコルによるPub/Sub型のメッセージング通信を行います。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-tcp-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🔗</div>
+                            <div>
+                                <div class="card-title">TCP</div>
+                                <div class="card-subtitle">（低レベル）ソケット通信</div>
+                            </div>
+                        </div>
+                        <p class="card-description">TCPソケットを使った信頼性のある低レベル通信を行います。</p>
+                        <div class="card-badges"><span class="card-badge advanced">上級</span><span title="クラウド可（自分専用ポートが必要）" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#fff3e0;border:1px solid #ffcc80;margin-left:6px;vertical-align:middle;">⚠️</span></div>
+                    </a>
+
+                    <a href="nodered-udp-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">📮</div>
+                            <div>
+                                <div class="card-title">UDP</div>
+                                <div class="card-subtitle">（低レベル）データグラム通信</div>
+                            </div>
+                        </div>
+                        <p class="card-description">UDPによる軽量・高速な通信、ブロードキャスト送信を行います。</p>
+                        <div class="card-badges"><span class="card-badge advanced">上級</span><span title="クラウド可（自分専用ポートが必要）" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#fff3e0;border:1px solid #ffcc80;margin-left:6px;vertical-align:middle;">⚠️</span></div>
+                    </a>
+
+                    <a href="nodered-tls-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🔐</div>
+                            <div>
+                                <div class="card-title">TLSと証明書（https・wss・mqtts）</div>
+                                <div class="card-subtitle">暗号化通信と証明書のしくみ</div>
+                            </div>
+                        </div>
+                        <p class="card-description">TLSが防ぐ盗み見、書き換え、なりすましを図で解説。証明書の検証、自作CAの作り方、TLS設定ノード、相互TLS（AWS IoT Core）、証明書エラーの切り分けまで。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️</span></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard 2.0セクション -->
+        <section id="dashboard" class="section">
+            <div class="section-header">
+                <div class="section-icon">📊</div>
+                <h2 class="section-title">Dashboard 2.0</h2>
+                <span class="section-count">8 ガイド</span>
+            </div>
+            <div class="card-list">
+                <a href="nodered-dashboard2-overview.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon dashboard">🏠</div>
+                        <div>
+                            <div class="card-title">Dashboard 2.0 概要</div>
+                            <div class="card-subtitle">入門ガイド</div>
+                        </div>
+                    </div>
+                    <p class="card-description">Dashboard 2.0の基本概念、階層構造、セットアップ方法を解説します。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-dashboard2-widgets-display.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon dashboard">📺</div>
+                        <div>
+                            <div class="card-title">表示系ウィジェット</div>
+                            <div class="card-subtitle">ui-text, ui-markdown など</div>
+                        </div>
+                    </div>
+                    <p class="card-description">テキスト、マークダウン、通知などの表示系ウィジェットを解説します。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-dashboard2-widgets-input.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon dashboard">🎮</div>
+                        <div>
+                            <div class="card-title">入力系ウィジェット</div>
+                            <div class="card-subtitle">ui-button, ui-slider など</div>
+                        </div>
+                    </div>
+                    <p class="card-description">ボタン、スライダー、ドロップダウンなどの入力系ウィジェットを解説します。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-dashboard2-widgets-visualization.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon dashboard">📈</div>
+                        <div>
+                            <div class="card-title">可視化ウィジェット</div>
+                            <div class="card-subtitle">ui-chart, ui-gauge など</div>
+                        </div>
+                    </div>
+                    <p class="card-description">チャート、ゲージ、テーブル、プログレスバーなどのデータ可視化ウィジェットを解説します。</p>
+                    <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-dashboard2-widgets-advanced-part1-template.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon dashboard">🎨</div>
+                        <div>
+                            <div class="card-title">上級編 Part1</div>
+                            <div class="card-subtitle">ui-template</div>
+                        </div>
+                    </div>
+                    <p class="card-description">カスタムHTML/CSS/JavaScriptでオリジナルUIを作成します。</p>
+                    <div class="card-badges"><span class="card-badge advanced">上級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-dashboard2-widgets-advanced-part2-control-spacer.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon dashboard">⚙️</div>
+                        <div>
+                            <div class="card-title">上級編 Part2</div>
+                            <div class="card-subtitle">ui-control, ui-spacer</div>
+                        </div>
+                    </div>
+                    <p class="card-description">ダッシュボードの動的制御とレイアウト調整を解説します。</p>
+                    <div class="card-badges"><span class="card-badge advanced">上級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-dashboard2-layout.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon dashboard">📐</div>
+                        <div>
+                            <div class="card-title">レイアウト</div>
+                            <div class="card-subtitle">Grid, Tabs, Notebook</div>
+                        </div>
+                    </div>
+                    <p class="card-description">ページレイアウト、グループ配置、レスポンシブ対応を解説します。</p>
+                    <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-dashboard2-ui-led-guide.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon dashboard">💡</div>
+                        <div>
+                            <div class="card-title">ui-led</div>
+                            <div class="card-subtitle">LEDインジケーター</div>
+                        </div>
+                    </div>
+                    <p class="card-description">LEDインジケーターで状態を色分け表示するサードパーティウィジェットを解説します。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+            </div>
+        </section>
+
+        <!-- 追加ノードセクション -->
+        <section id="addon" class="section">
+            <div class="section-header">
+                <div class="section-icon">📦</div>
+                <h2 class="section-title">追加ノード（アドオン）</h2>
+                <span class="section-count">8 ガイド</span>
+            </div>
+
+            <!-- Social（ソーシャル）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">💬 Social（ソーシャル）</span>
+                    <span class="subsection-count">1 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-email-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">📧</div>
+                            <div>
+                                <div class="card-title">e-mail</div>
+                                <div class="card-subtitle">メール送受信ノード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">SMTP/IMAP/POP3によるメールの送信・受信を行います。IoTアラート通知に最適です。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Parser（パーサー）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">📋 Parser（パーサー）</span>
+                    <span class="subsection-count">2 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-base64-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-parser">🔄</div>
+                            <div>
+                                <div class="card-title">base64</div>
+                                <div class="card-subtitle">Base64エンコード/デコード</div>
+                            </div>
+                        </div>
+                        <p class="card-description">バイナリデータとBase64文字列を相互変換します。画像やファイルの転送に活用できます。</p>
+                        <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+                    <a href="nodered-buffer-parser-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-parser">🔄</div>
+                            <div>
+                                <div class="card-title">buffer-parser</div>
+                                <div class="card-subtitle">バイト列と数値の相互変換</div>
+                            </div>
+                        </div>
+                        <p class="card-description">PLCのレジスタ値を実際の数値に直す方法。サードパーティ node-red-contrib-buffer-parser の導入、エンディアンとワードスワップ、34種類の型指定、倍率の適用、逆向きに組み立てる buffer-maker まで解説します。</p>
+                        <div class="card-badges"><span class="card-badge advanced">応用</span><span title="クラウド可（パレット追加が必要）" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#fff3e0;border:1px solid #ffcc80;margin-left:6px;vertical-align:middle;">⚠️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hardware（ハードウェア）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🔌 Hardware（ハードウェア）</span>
+                    <span class="subsection-count">1 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-pi-sense-hat-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🍓</div>
+                            <div>
+                                <div class="card-title">Pi Sense HAT</div>
+                                <div class="card-subtitle">Raspberry Pi 専用センサーボード制御</div>
+                            </div>
+                        </div>
+                        <p class="card-description">Raspberry Pi Sense HATのセンサー（温度・湿度・気圧・モーション・ジョイスティック）読み取りと8×8 LEDマトリックス制御を行います。Raspberry Pi + Sense HATが必要です。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="ラズパイが必要" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e8f5e9;border:1px solid #a5d6a7;margin-left:6px;vertical-align:middle;">🍓</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Storage（ストレージ）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">💾 Storage（ストレージ）</span>
+                    <span class="subsection-count">1 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-sqlite-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-storage">🗄️</div>
+                            <div>
+                                <div class="card-title">SQLite</div>
+                                <div class="card-subtitle">データベースへの蓄積と集計</div>
+                            </div>
+                        </div>
+                        <p class="card-description">測定値をデータベースに貯めて期間集計する方法。サードパーティ node-red-node-sqlite の導入、4つのSQLクエリモードの使い分け、SQLインジェクション対策、保持期間の管理まで解説します。</p>
+                        <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウド可（パレット追加が必要）" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#fff3e0;border:1px solid #ffcc80;margin-left:6px;vertical-align:middle;">⚠️</span></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Network（通信）ノード -->
+            <div class="subsection">
+                <div class="subsection-header">
+                    <span class="subsection-title">🌐 Network（通信）</span>
+                    <span class="subsection-count">4 ノード</span>
+                </div>
+                <div class="card-list">
+                    <a href="nodered-plc-register-basics-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🗄️</div>
+                            <div>
+                                <div class="card-title">PLCレジスタ入門</div>
+                                <div class="card-subtitle">レジスタとは何か、仕様書の表の読み方</div>
+                            </div>
+                        </div>
+                        <p class="card-description">MODBUSの前に読む入門。PLCや計測器が値を置く「レジスタ」とは何か、誰が値を入れるのか、どの番号に何があるかをどう調べるのかを説明します。通信仕様の表を1行ずつ読み、読み違えを防ぐ5つのコツを標準ノードだけで試せます。</p>
+                        <div class="card-badges"><span class="card-badge beginner">入門</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-modbus-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🏭</div>
+                            <div>
+                                <div class="card-title">MODBUS</div>
+                                <div class="card-subtitle">（産業）PLC・センサーとの通信</div>
+                            </div>
+                        </div>
+                        <p class="card-description">産業機器（PLC・インバータ・電力計）とつなぐMODBUS通信。サードパーティ node-red-contrib-modbus の導入からシミュレータ検証まで解説します。</p>
+                        <div class="card-badges"><span class="card-badge advanced">応用</span><span title="クラウド可（自分専用ポートが必要）" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#fff3e0;border:1px solid #ffcc80;margin-left:6px;vertical-align:middle;">⚠️</span></div>
+                    </a>
+
+                    <a href="nodered-plc-register-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">🔢</div>
+                            <div>
+                                <div class="card-title">PLCレジスタの値が合わないとき</div>
+                                <div class="card-subtitle">符号、ワード順、倍率、ビットの切り分け</div>
+                            </div>
+                        </div>
+                        <p class="card-description">通信は通ったのに温度が253になる、小数が2.34e-41になる。その原因を符号、ワード順、倍率、ビットの詰め込みという4つに絞って特定します。ABCD/CDABの4通り総当たりを標準ノードだけで試せます。</p>
+                        <div class="card-badges"><span class="card-badge advanced">応用</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                    </a>
+
+                    <a href="nodered-ftp-sftp-node-guide.html" class="card">
+                        <div class="card-header">
+                            <div class="card-icon node-network">📤</div>
+                            <div>
+                                <div class="card-title">FTP / SFTP</div>
+                                <div class="card-subtitle">マシン間のファイル転送</div>
+                            </div>
+                        </div>
+                        <p class="card-description">計測器のCSVを取りに行く、カメラの画像を受け止める。クライアントとサーバーの4つの立ち位置を整理し、node-red-contrib-ftp と ftp-server の設定、SFTPサーバーをOpenSSHで立てる手順まで解説します。</p>
+                        <div class="card-badges"><span class="card-badge advanced">応用</span><span title="ローカル/ラズパイ" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#ede7f6;border:1px solid #b39ddb;margin-left:6px;vertical-align:middle;">🖥️</span></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tipsセクション -->
+        <section id="tips" class="section">
+            <a href="nodered-editor-tips.html" class="overview-card">
+                <div class="overview-icon">💡</div>
+                <div class="overview-content">
+                    <h3>エディタ Tips集（知っておくと作業が速くなる小技）</h3>
+                    <p>ノードラベル非表示、キーボードショートカット、ワイヤへの自動挿入、Debug ノードの活用、typed input、Monaco エディタなど、特定のノードに依存しない「横串」の小技を 9 章にまとめました。ノードを一通り触ったあと、効率化したくなったら読んでください。</p>
+                </div>
+                <span class="overview-arrow">→</span>
+            </a>
+        </section>
+
+        <!-- JavaScriptセクション -->
+        <section id="javascript" class="section">
+            <div class="section-header">
+                <div class="section-icon">📝</div>
+                <h2 class="section-title">変数とJavaScript基礎</h2>
+                <span class="section-count">6 ガイド</span>
+            </div>
+            <div class="card-list">
+                <a href="nodered-variable-types-guide.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon javascript">🔢</div>
+                        <div>
+                            <div class="card-title">変数ガイド Part 1：msgオブジェクト</div>
+                            <div class="card-subtitle">基礎知識</div>
+                        </div>
+                    </div>
+                    <p class="card-description">msgオブジェクトとデータ型、Inject・Changeでのmsg操作を解説します。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-variable-types-2-guide.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon javascript">🗃️</div>
+                        <div>
+                            <div class="card-title">変数ガイド Part 2：context系変数</div>
+                            <div class="card-subtitle">基礎知識</div>
+                        </div>
+                    </div>
+                    <p class="card-description">context / flow / global 変数の使い方、実用フロー例、演習問題を解説します。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-function-node2-javascript-guide.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon javascript">📚</div>
+                        <div>
+                            <div class="card-title">JavaScript入門</div>
+                            <div class="card-subtitle">Function ノード向け</div>
+                        </div>
+                    </div>
+                    <p class="card-description">Functionノードで使うJavaScriptの基礎を学びます。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-jsonata-guide.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon javascript">🧮</div>
+                        <div>
+                            <div class="card-title">JSONata式ガイド</div>
+                            <div class="card-subtitle">式言語</div>
+                        </div>
+                    </div>
+                    <p class="card-description">Changeノードで使う JSONata 式の基本から実践パターン、文字列・計算・配列・context操作を網羅。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初〜中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-regex-guide.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon javascript">🔍</div>
+                        <div>
+                            <div class="card-title">正規表現ガイド</div>
+                            <div class="card-subtitle">文字列の形で調べる</div>
+                        </div>
+                    </div>
+                    <p class="card-description">switch、change、JSONata、function に出てくる正規表現の読み方と、書く場所ごとの違いを学びます。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初〜中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-javascript-operators-guide.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon javascript">➕</div>
+                        <div>
+                            <div class="card-title">演算子</div>
+                            <div class="card-subtitle">基礎知識</div>
+                        </div>
+                    </div>
+                    <p class="card-description">算術演算子、比較演算子、論理演算子の使い方を解説します。</p>
+                    <div class="card-badges"><span class="card-badge beginner">初級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+
+                <a href="nodered-function-node3-ai-coding-tips.html" class="card">
+                    <div class="card-header">
+                        <div class="card-icon javascript">🤖</div>
+                        <div>
+                            <div class="card-title">AIを活用したFunctionノード作成術</div>
+                            <div class="card-subtitle">Tips：Function ノード向け</div>
+                        </div>
+                    </div>
+                    <p class="card-description">ChatGPT等のAIにFunctionノード用JSコードを依頼するコツと、Inject＋Debugで単体テストして結果をAIに差し戻す改善ループを解説します。</p>
+                    <div class="card-badges"><span class="card-badge intermediate">中級</span><span title="クラウドOK" data-envtag="1" style="display:inline-block;padding:1px 7px;border-radius:10px;font-size:0.95em;background:#e3f2fd;border:1px solid #90caf9;margin-left:6px;vertical-align:middle;">☁️</span></div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- フッター -->
+    <footer class="footer">
+        <div class="footer-links">
+            <a href="https://nodered.org/" target="_blank">Node-RED 公式</a>
+            <a href="https://nodered.jp/" target="_blank">Node-RED日本ユーザ会</a>
+            <a href="https://dashboard.flowfuse.com/" target="_blank">Dashboard 2.0 公式</a>
+        </div>
+        <p class="footer-updated" style="margin-bottom:8px;font-size:0.9em;opacity:0.9;">サイト最終更新: <!-- SITE_LAST_UPDATED:START -->2026-12-10<!-- SITE_LAST_UPDATED:END --> ・ <a href="updates.html" style="color:inherit;text-decoration:underline;">更新履歴を見る</a></p>
+        <p class="footer-copyright">© 2024-2025 Node-RED 学習ガイド</p>
+    </footer>
+
+    <script>
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                const navHeight = document.querySelector('.nav-bar').offsetHeight;
+                const elementPosition = element.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - navHeight - 20;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            }
+
+            // ナビボタンのアクティブ状態を更新
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // ナビが横にスクロールする幅で、ボタンをナビの中央へ動かす
+        function revealNavBtn(btn) {
+            const nav = btn.parentElement;
+            if (nav.scrollWidth <= nav.clientWidth) return;
+            const navRect = nav.getBoundingClientRect();
+            const btnRect = btn.getBoundingClientRect();
+            nav.scrollBy({
+                left: btnRect.left - navRect.left - (navRect.width - btnRect.width) / 2,
+                behavior: 'smooth'
+            });
+        }
+
+        // スクロール時にナビボタンのアクティブ状態を更新
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.section');
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const navHeight = document.querySelector('.nav-bar').offsetHeight;
+
+            // 最初のセクションに届く前は、最初のボタンをアクティブにする
+            let current = sections[0].getAttribute('id');
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - navHeight - 100;
+                if (window.pageYOffset >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navButtons.forEach(btn => {
+                const isCurrent = btn.getAttribute('onclick').includes(`'${current}'`);
+                if (isCurrent && !btn.classList.contains('active')) {
+                    revealNavBtn(btn);
+                }
+                btn.classList.toggle('active', isCurrent);
+            });
+        });
+    </script>
+</body>
+</html>

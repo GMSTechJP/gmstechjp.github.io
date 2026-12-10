@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Batchノード ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #8f0000;
+            border-bottom: 3px solid #8f0000;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #c00000;
+            margin-top: 30px;
+            border-left: 5px solid #c00000;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .arrow {
+            color: #999;
+            font-size: 20px;
+            margin: 0 10px;
+        }
+        
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+        
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        
+        .exercise {
+            background-color: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .exercise h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #e2d96e;
+            color: #333;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        details {
+            margin: 15px 0;
+        }
+        
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        summary:hover {
+            background-color: #5a6268;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #b8a830;
+            margin-top: 0;
+        }
+        
+        .mode-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .badge-count {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .badge-interval {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .badge-concat {
+            background-color: #6f42c1;
+            color: white;
+        }
+        
+        .data-flow {
+            background-color: #f0f0f0;
+            border: 2px dashed #999;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .data-flow .before {
+            background-color: #ffcccc;
+            padding: 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .data-flow .after {
+            background-color: #ccffcc;
+            padding: 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .data-flow .arrow-down {
+            display: block;
+            font-size: 24px;
+            color: #666;
+            margin: 10px 0;
+        }
+        
+        .batch-visual {
+            background-color: #e8e8e8;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .batch-visual .msg {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .batch-visual .group1 {
+            background-color: #ffcccb;
+        }
+        
+        .batch-visual .group2 {
+            background-color: #90EE90;
+        }
+        
+        .batch-visual .group3 {
+            background-color: #87CEEB;
+        }
+        
+        .batch-visual .overlap {
+            background: linear-gradient(135deg, #ffcccb 50%, #90EE90 50%);
+        }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Batchノード ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <p>このガイドでは、Node-REDの<strong>Batchノード</strong>について、初心者の方でも理解できるように詳しく説明します。</p>
+        
+        <h2>1. Batchノードとは?</h2>
+
+        <h3>「Batch」って何?</h3>
+        <p>
+            Batchノードは、<strong>連続するメッセージをグループ化して新しいメッセージシーケンスを作成する</strong>ノードです。
+            日常生活で例えると、工場のベルトコンベアで製品を箱詰めする作業のようなものです。
+        </p>
+        
+        <div class="important">
+            <p><strong>工場の箱詰めラインに例えると:</strong></p>
+            <ul>
+                <li>🏭 <strong>製品が1つずつ流れてくる</strong> = 個別のメッセージが到着</li>
+                <li>📦 <strong>5個ずつ箱に詰める</strong> = 数量ベースのグループ化（countモード）</li>
+                <li>⏱️ <strong>10秒間に届いた分を1箱に</strong> = 時間ベースのグループ化（intervalモード）</li>
+                <li>🔗 <strong>複数ラインの製品を順番に1箱に</strong> = 連結モード（concatモード）</li>
+            </ul>
+        </div>
+        
+        <h3>基本的な動作</h3>
+        <div class="node-example">
+            <span class="node node-function">Function<br><small>(送信)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-batch">Batch</span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-join">Join</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <p>
+            Batchノードは、連続するメッセージを受け取り、指定した条件で<strong>グループ化したメッセージシーケンス</strong>を出力します。
+            出力されるのはmsg.partsを持つメッセージシーケンスなので、Joinノードと組み合わせて配列にまとめることができます。
+        </p>
+        
+        <div class="data-flow">
+            <div class="before">
+                <strong>入力（30個のメッセージ）</strong><br>
+                0 → 1 → 2 → 3 → 4 → 5 → 6 → ... → 29
+            </div>
+            <span class="arrow-down">↓ Batch（5個ずつ） ↓</span>
+            <div class="after">
+                <strong>出力（6つのグループ）</strong><br>
+                [0,1,2,3,4] → [5,6,7,8,9] → ... → [25,26,27,28,29]
+            </div>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>batch ノードは、次々に届く msg を決まった件数や時間で区切り、「列」として扱えるように印を付けます。中身を 1 つにまとめるには、後ろに join ノードを置きます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin batch-basic -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="batch ノードの「メッセージ数でグループ化」で 3 件にすると、次々に届く msg を 3 件ずつの列に区切り、3 件たまった時点で、各 msg に列の情報（parts）を付けて送り出す。中身はまとめない" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mbatk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mbatr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mbatg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mbatb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mbato" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><text x="290" y="104" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">3 件たまったら、その 3 件を送り出す（中身はまとめない）</text><rect x="210.0" y="6.0" width="160" height="32" rx="6" fill="#E2D96E" stroke="#999" stroke-width="1.5"/><rect x="210.0" y="6.0" width="30" height="32" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M218.0 18 q2.5 -3.5 5 0 M227.0 18 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M220.0 24 Q225.0 30 230.0 24" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="305.0" y="25.85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">batch（3件ずつ）</text><rect x="205.0" y="17" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="365.0" y="17" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><text x="20" y="75" font-size="11" fill="#666" text-anchor="start" font-weight="normal">入ってくる</text><text x="20" y="140" font-size="11" fill="#666" text-anchor="start" font-weight="normal">出ていく</text><rect x="110.7" y="60" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="120" y="74" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">A</text><rect x="110.7" y="125" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="120" y="139" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">A</text><line x1="120" y1="80" x2="120" y2="92" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><line x1="120" y1="112" x2="120" y2="123" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><rect x="180.7" y="60" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="190" y="74" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">B</text><rect x="180.7" y="125" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="190" y="139" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">B</text><line x1="190" y1="80" x2="190" y2="92" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><line x1="190" y1="112" x2="190" y2="123" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><rect x="250.7" y="60" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="260" y="74" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">C</text><rect x="250.7" y="125" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="260" y="139" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">C</text><line x1="260" y1="80" x2="260" y2="92" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><line x1="260" y1="112" x2="260" y2="123" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><rect x="320.7" y="60" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="330" y="74" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">D</text><rect x="320.7" y="125" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="330" y="139" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">D</text><line x1="330" y1="80" x2="330" y2="92" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><line x1="330" y1="112" x2="330" y2="123" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><rect x="390.7" y="60" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="400" y="74" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">E</text><rect x="390.7" y="125" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="400" y="139" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">E</text><line x1="400" y1="80" x2="400" y2="92" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><line x1="400" y1="112" x2="400" y2="123" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><rect x="460.7" y="60" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="470" y="74" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">F</text><rect x="460.7" y="125" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="470" y="139" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">F</text><line x1="470" y1="80" x2="470" y2="92" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><line x1="470" y1="112" x2="470" y2="123" stroke="#ddd" stroke-width="1.2" marker-end="url(#mbatk)"/><path d="M100 152 v8 h180 v-8" fill="none" stroke="#ef6c00" stroke-width="2"/><text x="190.0" y="177" font-size="10" fill="#ef6c00" text-anchor="middle" font-weight="bold">列 1（parts.index 0〜2）</text><path d="M310 152 v8 h180 v-8" fill="none" stroke="#ef6c00" stroke-width="2"/><text x="400.0" y="177" font-size="10" fill="#ef6c00" text-anchor="middle" font-weight="bold">列 2（parts.index 0〜2）</text></svg>
+            <!-- comic:end -->
+            <figcaption>3 件ずつの列に区切られ、各 msg に列の情報が付く</figcaption>
+        </figure>
+
+        <h2>2. Batchノードの3つのモード</h2>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-count">数量</span> 数量ベースモード</h4>
+                <p>指定した数のメッセージをグループ化</p>
+                <div class="code-block">N個ずつまとめて
+シーケンス作成
+オーバラップ可能</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-interval">時間</span> 時間ベースモード</h4>
+                <p>指定時間内のメッセージをグループ化</p>
+                <div class="code-block">N秒間に届いた
+メッセージを1グループに</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-concat">連結</span> 連結モード</h4>
+                <p>複数のシーケンスを結合</p>
+                <div class="code-block">トピック別の
+シーケンスを順番に連結</div>
+            </div>
+        </div>
+        
+        <h3>設定項目一覧</h3>
+
+        <p>Batch ノードは上部で選んだ「モード」によって設定欄が切り替わる。まずモードを選び、続いてそのモード専用の項目を設定する。</p>
+
+        <h4>共通（モードの選択）</h4>
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>既定値</th>
+            </tr>
+            <tr>
+                <td><strong>モード</strong></td>
+                <td>グループ化のやり方を選ぶ。<strong>メッセージ数でグループ化</strong>は一定件数ごと、<strong>時間間隔でグループ化</strong>は一定秒数ごと、<strong>列の結合</strong>は複数トピックのシーケンスを指定順に連結する。</td>
+                <td>メッセージ数でグループ化</td>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>ノードに付ける表示名。指定するとフロー上のラベルになる。</td>
+                <td>（空）</td>
+            </tr>
+        </table>
+
+        <h4>「モード」＝メッセージ数でグループ化のときの項目</h4>
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>既定値</th>
+            </tr>
+            <tr>
+                <td><strong>メッセージ数</strong></td>
+                <td>1 グループにまとめるメッセージの件数。</td>
+                <td>10</td>
+            </tr>
+            <tr>
+                <td><strong>オーバラップ</strong></td>
+                <td>隣り合うグループ間で重複させるメッセージの件数。移動平均のように直前の値を引き継ぎたいときに使う。</td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td><strong>msg.partsを用いたbatch操作を許可</strong></td>
+                <td>入力に付いている msg.parts のシーケンス情報を考慮してグループ化する。</td>
+                <td>オフ</td>
+            </tr>
+        </table>
+
+        <h4>「モード」＝時間間隔でグループ化のときの項目</h4>
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>既定値</th>
+            </tr>
+            <tr>
+                <td><strong>時間間隔</strong>（秒）</td>
+                <td>1 グループにまとめる時間の長さ（秒）。</td>
+                <td>10</td>
+            </tr>
+            <tr>
+                <td><strong>メッセージを受信しない場合、空のメッセージを送信</strong></td>
+                <td>その間隔に 1 件も届かなくても、空のシーケンスを送り出す。</td>
+                <td>オフ</td>
+            </tr>
+        </table>
+
+        <h4>「モード」＝列の結合のときの項目</h4>
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>既定値</th>
+            </tr>
+            <tr>
+                <td><strong>トピック</strong></td>
+                <td>連結するシーケンスのトピックを順番に並べる。ここに書いた順序で各トピックのメッセージ列がつながる。</td>
+                <td>（空 1 件）</td>
+            </tr>
+        </table>
+        
+        <h3>オーバラップの動作</h3>
+        
+        <p>数量ベースモードでは、グループ間でメッセージを共有（オーバラップ）できます。</p>
+        
+        <div class="batch-visual">
+            <p><strong>オーバラップなし（overlap=0）:</strong></p>
+            <span class="msg group1">0</span>
+            <span class="msg group1">1</span>
+            <span class="msg group1">2</span>
+            <span class="msg group1">3</span>
+            <span class="msg group1">4</span>
+            |
+            <span class="msg group2">5</span>
+            <span class="msg group2">6</span>
+            <span class="msg group2">7</span>
+            <span class="msg group2">8</span>
+            <span class="msg group2">9</span>
+            |
+            <span class="msg group3">10</span>...
+            <br><br>
+            <p><strong>オーバラップあり（overlap=1）:</strong></p>
+            <span class="msg group1">0</span>
+            <span class="msg group1">1</span>
+            <span class="msg group1">2</span>
+            <span class="msg group1">3</span>
+            <span class="msg overlap">4</span>
+            <span class="msg group2">5</span>
+            <span class="msg group2">6</span>
+            <span class="msg group2">7</span>
+            <span class="msg overlap">8</span>
+            <span class="msg group3">9</span>...
+            <br>
+            <small>グループ1: [0,1,2,3,4] → グループ2: [4,5,6,7,8] → グループ3: [8,9,10,11,12]...</small>
+        </div>
+        
+        <div class="tip">
+            <p><strong>オーバラップの活用例:</strong></p>
+            <ul>
+                <li><strong>移動平均の計算</strong>: 直近5件のデータで平均を取り、1件ずつスライド</li>
+                <li><strong>パターン検出</strong>: 前後の文脈を含めたデータ分析</li>
+                <li><strong>異常検知</strong>: 連続したデータの変化点を検出</li>
+            </ul>
+        </div>
+        
+        <h2>3. 実用的な使用パターン</h2>
+        
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のサンプルフローJSONをコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+            <p>このサンプルフローには、以下で説明する全パターンの実例が含まれています。</p>
+        </div>
+
+        <p>サンプルフローは、Node-RED本体に同梱されている公式サンプル（「Number-based group mode」「Time-based group mode」「Concatenate mode」の3つ）を1つのタブにまとめ、名前の無かった inject ノードと debug ノードに日本語の名前を付けたものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → sequence → batch</strong> からも、元の3つを開けます。</p>
+
+        <details>
+            <summary>📋 サンプルフロー（クリックで展開）</summary>
+            <p style="margin: 10px 0; color: #666;"><small>参照元：NodeREDエディター内サンプルフロー</small></p>
+            <div class="flow-json">[
+    {
+        "id": "9bc9b0abf92b9e57",
+        "type": "tab",
+        "label": "batch",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "74853568.22b87c",
+        "type": "batch",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "count",
+        "count": "5",
+        "overlap": 0,
+        "interval": "5",
+        "allowEmptySequence": false,
+        "topics": [],
+        "x": 410,
+        "y": 260,
+        "wires": [
+            [
+                "8f4f683.99d1998"
+            ]
+        ]
+    },
+    {
+        "id": "3d208473.f31e1c",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Group 5 consecutive messages",
+        "info": "",
+        "x": 210,
+        "y": 88,
+        "wires": []
+    },
+    {
+        "id": "8f4f683.99d1998",
+        "type": "join",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "auto",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": "false",
+        "timeout": "",
+        "count": "",
+        "reduceRight": false,
+        "x": 550,
+        "y": 260,
+        "wires": [
+            [
+                "6c47ccb3.bb0184"
+            ]
+        ]
+    },
+    {
+        "id": "6c47ccb3.bb0184",
+        "type": "debug",
+        "z": "9bc9b0abf92b9e57",
+        "name": "結果: 5個ずつ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 710,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "49c2ac1.59a9354",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↑ create message sequence with 5 messages",
+        "info": "",
+        "x": 530,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "311dd6b4.5aeb7a",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↓ join sequence to array",
+        "info": "",
+        "x": 600,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "e27c55b0.18e9c8",
+        "type": "inject",
+        "z": "9bc9b0abf92b9e57",
+        "name": "実行: 5個ずつ",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 180,
+        "y": 180,
+        "wires": [
+            [
+                "9e65f29a.69ca2"
+            ]
+        ]
+    },
+    {
+        "id": "9e65f29a.69ca2",
+        "type": "function",
+        "z": "9bc9b0abf92b9e57",
+        "name": "send: 0-29",
+        "func": "for(var x = 0; x &lt; 30; x++) {\n    node.send({payload: x});\n}",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 350,
+        "y": 180,
+        "wires": [
+            [
+                "74853568.22b87c"
+            ]
+        ]
+    },
+    {
+        "id": "817acbfb.452af8",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↓ send sequence: 0-29",
+        "info": "",
+        "x": 380,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "53645699.a35c48",
+        "type": "batch",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "count",
+        "count": "5",
+        "overlap": "1",
+        "interval": "5",
+        "allowEmptySequence": false,
+        "topics": [],
+        "x": 410,
+        "y": 528,
+        "wires": [
+            [
+                "4cb873e6.f9996c"
+            ]
+        ]
+    },
+    {
+        "id": "ecff527d.d64cb",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Group 5 consecutive messages with overlap of 1 msg",
+        "info": "",
+        "x": 280,
+        "y": 356,
+        "wires": []
+    },
+    {
+        "id": "4cb873e6.f9996c",
+        "type": "join",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "auto",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": "false",
+        "timeout": "",
+        "count": "",
+        "reduceRight": false,
+        "x": 550,
+        "y": 528,
+        "wires": [
+            [
+                "51089be3.4ecbf4"
+            ]
+        ]
+    },
+    {
+        "id": "51089be3.4ecbf4",
+        "type": "debug",
+        "z": "9bc9b0abf92b9e57",
+        "name": "結果: 5個ずつ・1個重ねる",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 710,
+        "y": 528,
+        "wires": []
+    },
+    {
+        "id": "84c34533.6284a8",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↑ create message sequence with 5 messages with overlap of 1 msg",
+        "info": "",
+        "x": 600,
+        "y": 568,
+        "wires": []
+    },
+    {
+        "id": "c7241026.18245",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↓ join sequence to array",
+        "info": "",
+        "x": 600,
+        "y": 488,
+        "wires": []
+    },
+    {
+        "id": "67d24449.028eec",
+        "type": "inject",
+        "z": "9bc9b0abf92b9e57",
+        "name": "実行: 5個ずつ・1個重ねる",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 180,
+        "y": 448,
+        "wires": [
+            [
+                "5d909bfb.6faf44"
+            ]
+        ]
+    },
+    {
+        "id": "5d909bfb.6faf44",
+        "type": "function",
+        "z": "9bc9b0abf92b9e57",
+        "name": "send: 0-29",
+        "func": "for(var x = 0; x &lt; 30; x++) {\n    node.send({payload: x});\n}",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 350,
+        "y": 448,
+        "wires": [
+            [
+                "53645699.a35c48"
+            ]
+        ]
+    },
+    {
+        "id": "e7af9fbb.f30ad",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↓ send sequence: 0-29",
+        "info": "",
+        "x": 380,
+        "y": 408,
+        "wires": []
+    },
+    {
+        "id": "f4a38f7b.8d62f",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Example: Number-based Group Mode",
+        "info": "*Number-based Group mode* of batch node can be used to create new message sequences from incoming messages. Recently received *N*-messages are grouped to a sequence. Creating message sequences that has overwrap with adjacent message group is possible.\n",
+        "x": 190,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "e3a5c066.16333",
+        "type": "batch",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "interval",
+        "count": 10,
+        "overlap": 0,
+        "interval": "5",
+        "allowEmptySequence": false,
+        "topics": [],
+        "x": 390,
+        "y": 860,
+        "wires": [
+            [
+                "9223c119.c5268"
+            ]
+        ]
+    },
+    {
+        "id": "606bb329.983c9c",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Group messages received within 5s",
+        "info": "",
+        "x": 220,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "9223c119.c5268",
+        "type": "join",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "auto",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": "false",
+        "timeout": "",
+        "count": "",
+        "reduceRight": false,
+        "x": 530,
+        "y": 860,
+        "wires": [
+            [
+                "e4d07fa1.78c16"
+            ]
+        ]
+    },
+    {
+        "id": "e4d07fa1.78c16",
+        "type": "debug",
+        "z": "9bc9b0abf92b9e57",
+        "name": "結果: 5秒ごと",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 690,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "848f59e5.7528d8",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↑ create message sequence received within 5s",
+        "info": "",
+        "x": 520,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "cf1bbb5e.ba3e68",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↓ join sequence to array",
+        "info": "",
+        "x": 580,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "a1e311d5.4dca1",
+        "type": "inject",
+        "z": "9bc9b0abf92b9e57",
+        "name": "実行: 5秒ごと",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 180,
+        "y": 760,
+        "wires": [
+            [
+                "97da73f2.ae01e"
+            ]
+        ]
+    },
+    {
+        "id": "97da73f2.ae01e",
+        "type": "function",
+        "z": "9bc9b0abf92b9e57",
+        "name": "send: 0-29",
+        "func": "for(var x = 0; x &lt; 30; x++) {\n    node.send({payload: x});\n}",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 350,
+        "y": 760,
+        "wires": [
+            [
+                "2776c823.77eba8"
+            ]
+        ]
+    },
+    {
+        "id": "2776c823.77eba8",
+        "type": "delay",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "pauseType": "rate",
+        "timeout": "1",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "x": 530,
+        "y": 760,
+        "wires": [
+            [
+                "e3a5c066.16333"
+            ]
+        ]
+    },
+    {
+        "id": "93520648.6a7988",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↓ send sequence: 0-29",
+        "info": "",
+        "x": 380,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "5842d64f.9fc608",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Example: Time-based Group Mode",
+        "info": "*Time-based Group mode* of batch node can be used to create new message sequences from incoming messages received within specified time range. \n",
+        "x": 180,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "cf1fd796.197678",
+        "type": "inject",
+        "z": "9bc9b0abf92b9e57",
+        "name": "実行: 2回つなげる",
+        "topic": "SEQ",
+        "payload": "[1,2,3,4,5]",
+        "payloadType": "json",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 200,
+        "y": 1040,
+        "wires": [
+            [
+                "d1c8ddf0.99b4e"
+            ]
+        ]
+    },
+    {
+        "id": "d1c8ddf0.99b4e",
+        "type": "split",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "x": 370,
+        "y": 1040,
+        "wires": [
+            [
+                "f727a5d3.ea1a28"
+            ]
+        ]
+    },
+    {
+        "id": "f727a5d3.ea1a28",
+        "type": "batch",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "concat",
+        "count": 10,
+        "overlap": 0,
+        "interval": 10,
+        "allowEmptySequence": false,
+        "topics": [
+            {
+                "topic": "SEQ"
+            },
+            {
+                "topic": "SEQ"
+            }
+        ],
+        "x": 510,
+        "y": 1040,
+        "wires": [
+            [
+                "f4d6dba4.7e8ab8"
+            ]
+        ]
+    },
+    {
+        "id": "f4d6dba4.7e8ab8",
+        "type": "join",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "auto",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": "false",
+        "timeout": "",
+        "count": "",
+        "reduceRight": false,
+        "x": 650,
+        "y": 1040,
+        "wires": [
+            [
+                "31b81865.611788"
+            ]
+        ]
+    },
+    {
+        "id": "31b81865.611788",
+        "type": "debug",
+        "z": "9bc9b0abf92b9e57",
+        "name": "結果: 2回つなげる",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 810,
+        "y": 1040,
+        "wires": []
+    },
+    {
+        "id": "8ad6b9c.7ee8548",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Duplicate",
+        "info": "",
+        "x": 140,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "5137b2d0.f4838c",
+        "type": "inject",
+        "z": "9bc9b0abf92b9e57",
+        "name": "実行: 負→正の順につなげる",
+        "topic": "SEQ",
+        "payload": "[1,-6,-8,7,2,-3]",
+        "payloadType": "json",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 200,
+        "y": 1160,
+        "wires": [
+            [
+                "408f3032.eafc1"
+            ]
+        ]
+    },
+    {
+        "id": "408f3032.eafc1",
+        "type": "split",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "x": 370,
+        "y": 1160,
+        "wires": [
+            [
+                "dbd6e8b8.cbf2b8"
+            ]
+        ]
+    },
+    {
+        "id": "c70a7fad.9ee08",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Filter &amp; Concat",
+        "info": "",
+        "x": 160,
+        "y": 1120,
+        "wires": []
+    },
+    {
+        "id": "dbd6e8b8.cbf2b8",
+        "type": "switch",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "gt",
+                "v": "0",
+                "vt": "num"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "true",
+        "repair": true,
+        "outputs": 2,
+        "x": 430,
+        "y": 1220,
+        "wires": [
+            [
+                "c11e5c5f.876d6"
+            ],
+            [
+                "e99c703b.f404"
+            ]
+        ]
+    },
+    {
+        "id": "356c8654.2ad1aa",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↑ Duplicate SEQ",
+        "info": "",
+        "x": 540,
+        "y": 1080,
+        "wires": []
+    },
+    {
+        "id": "c11e5c5f.876d6",
+        "type": "change",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Topic←POS",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "POS",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 590,
+        "y": 1180,
+        "wires": [
+            [
+                "3412e439.eda55c"
+            ]
+        ]
+    },
+    {
+        "id": "e99c703b.f404",
+        "type": "change",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Topic←NEG",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "NEG",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 590,
+        "y": 1240,
+        "wires": [
+            [
+                "3412e439.eda55c"
+            ]
+        ]
+    },
+    {
+        "id": "3412e439.eda55c",
+        "type": "batch",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "concat",
+        "count": 10,
+        "overlap": 0,
+        "interval": 10,
+        "allowEmptySequence": false,
+        "topics": [
+            {
+                "topic": "NEG"
+            },
+            {
+                "topic": "POS"
+            }
+        ],
+        "x": 750,
+        "y": 1220,
+        "wires": [
+            [
+                "7f1ce95c.7ddbc8"
+            ]
+        ]
+    },
+    {
+        "id": "e6f01877.16d558",
+        "type": "debug",
+        "z": "9bc9b0abf92b9e57",
+        "name": "結果: 負→正の順につなげる",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 970,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "7f1ce95c.7ddbc8",
+        "type": "join",
+        "z": "9bc9b0abf92b9e57",
+        "name": "",
+        "mode": "auto",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": "false",
+        "timeout": "",
+        "count": "",
+        "reduceRight": false,
+        "x": 810,
+        "y": 1160,
+        "wires": [
+            [
+                "e6f01877.16d558"
+            ]
+        ]
+    },
+    {
+        "id": "c548f2c.641141",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "↑ Order sequence: negative→positive",
+        "info": "",
+        "x": 850,
+        "y": 1260,
+        "wires": []
+    },
+    {
+        "id": "c571b56c.ae63b8",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Filter pos/neg and make separate sequence↑ (but not a simple sort) ",
+        "info": "",
+        "x": 360,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "c851c021.a9688",
+        "type": "comment",
+        "z": "9bc9b0abf92b9e57",
+        "name": "Example: Concatenate Mode",
+        "info": "*Concatenate mode* of batch node can be used to combine input message sequences to create a new message sequence. Order of the sequences can be specified using message topic assigned to each message in a sequence.  Message sequence can be specified multiple times.\n",
+        "x": 160,
+        "y": 940,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローには、「Example:」で始まる comment ノードが3つあり、その下に、batch ノードのモードごとの例が並んでいます。例は全部で5つです。どの例も、「実行: …」という名前の inject のボタンで動かし、同じ名前の「結果: …」の debug に結果が出ます。</p>
+
+        <table>
+            <tr>
+                <th>例（inject の名前と、上にある comment の見出し）</th>
+                <th>ノードの並び</th>
+                <th>batch の設定</th>
+                <th>パターン</th>
+            </tr>
+            <tr>
+                <td><strong>実行: 5個ずつ</strong><br>Group 5 consecutive messages（続けて届いた5個をまとめる）</td>
+                <td>inject →「send: 0-29」（function）→ batch → join → debug</td>
+                <td>「モード」は「メッセージ数でグループ化」。「メッセージ数」は 5、「オーバラップ」は 0</td>
+                <td>パターン1</td>
+            </tr>
+            <tr>
+                <td><strong>実行: 5個ずつ・1個重ねる</strong><br>Group 5 consecutive messages with overlap of 1 msg（1個重ねて、5個ずつまとめる）</td>
+                <td>上と同じ</td>
+                <td>「メッセージ数」は 5、「オーバラップ」は 1</td>
+                <td>パターン2</td>
+            </tr>
+            <tr>
+                <td><strong>実行: 5秒ごと</strong><br>Group messages received within 5s（5秒の間に届いたものをまとめる）</td>
+                <td>inject →「send: 0-29」（function）→ delay → batch → join → debug</td>
+                <td>「モード」は「時間間隔でグループ化」。「時間間隔」は 5 秒</td>
+                <td>パターン3</td>
+            </tr>
+            <tr>
+                <td><strong>実行: 2回つなげる</strong><br>Duplicate（同じ列を2回つなげる）</td>
+                <td>inject → split → batch → join → debug</td>
+                <td>「モード」は「列の結合」。「トピック」は <code>SEQ</code>、<code>SEQ</code>（同じものを2回）</td>
+                <td>パターン4</td>
+            </tr>
+            <tr>
+                <td><strong>実行: 負→正の順につなげる</strong><br>Filter &amp; Concat（振り分けてから、つなげる）</td>
+                <td>inject → split → switch →「Topic←POS」または「Topic←NEG」（change）→ batch → join → debug</td>
+                <td>「モード」は「列の結合」。「トピック」は <code>NEG</code>、<code>POS</code> の順</td>
+                <td>パターン4</td>
+            </tr>
+        </table>
+
+        <p>batch の前後にあるノードは、batch の動きを見えるようにするための部品です。</p>
+        <table>
+            <tr>
+                <th>ノード</th>
+                <th>役割と、そこに置いてある理由</th>
+            </tr>
+            <tr>
+                <td>「send: 0-29」（function）</td>
+                <td>0〜29 の数を <code>msg.payload</code> に入れた msg を、30個続けて送る。batch に、続けて届く msg を渡すために置いてある</td>
+            </tr>
+            <tr>
+                <td>batch の後ろの join</td>
+                <td>batch は、まとめた msg を1つの配列にはしない。同じグループであることを示す印（<code>msg.parts</code>）を付けて、1個ずつ送り出す。join（「動作」は「自動」）が、その印を見て1つの配列にまとめる。どの msg が同じグループになったかを、debug で見やすくするために置いてある</td>
+            </tr>
+            <tr>
+                <td>delay（「実行: 5秒ごと」の例）</td>
+                <td>「メッセージの流量制限」で、1秒に1個ずつに絞る。function が一度に送った30個を、1秒おきに batch へ届ける。時間でまとめる様子が見えるようにするために置いてある</td>
+            </tr>
+            <tr>
+                <td>split（「列の結合」の2つの例）</td>
+                <td>inject が送る配列を、要素1個ずつの msg に分け、<code>msg.parts</code>（どの列の、全部で何個のうちの何番目か）を付ける。「列の結合」モードは、「トピック」に書いたトピックの msg に <code>msg.parts</code> が無いとエラーにするので、前に split が要る</td>
+            </tr>
+            <tr>
+                <td>switch と change（「実行: 負→正の順につなげる」の例）</td>
+                <td>switch が、0 より大きい数とそれ以外に分ける。change が、<code>msg.topic</code> に <code>POS</code>（正）または <code>NEG</code>（負）を入れる。switch は「メッセージ列の補正」をオンにしてあり、分けた後のそれぞれを、新しい列として数え直す。batch は、このトピックで列を見分ける</td>
+            </tr>
+        </table>
+
+        <p><strong>ボタンを押すと出るもの:</strong></p>
+        <table>
+            <tr>
+                <th>押すボタン</th>
+                <th>同じ名前の「結果: …」に出るもの</th>
+            </tr>
+            <tr>
+                <td>実行: 5個ずつ</td>
+                <td><code>[0,1,2,3,4]</code>、<code>[5,6,7,8,9]</code>、…、<code>[25,26,27,28,29]</code> の6つ</td>
+            </tr>
+            <tr>
+                <td>実行: 5個ずつ・1個重ねる</td>
+                <td><code>[0,1,2,3,4]</code>、<code>[4,5,6,7,8]</code>、<code>[8,9,10,11,12]</code>、…、<code>[24,25,26,27,28]</code> の7つ。各配列の最後の数が、次の配列の先頭にも入る。最後の <code>29</code> は、次の5個がそろわないので出てこない（重ねる分の <code>28</code> と一緒に batch の中に残り、次にボタンを押したときの先頭に入る。2回目は <code>[28,29,0,1,2]</code> から始まる）</td>
+            </tr>
+            <tr>
+                <td>実行: 5秒ごと</td>
+                <td>約30秒かけて、5秒ごとに1つずつ出る。例: <code>[0,1,2]</code>、<code>[3,4,5,6,7]</code>、…、<code>[23,24,25,26,27]</code>、<code>[28,29]</code>。最初と最後の個数は、ボタンを押すタイミングで変わる。5秒の区切りは、ボタンを押したときからではなく、デプロイしたときから数えているため</td>
+            </tr>
+            <tr>
+                <td>実行: 2回つなげる</td>
+                <td><code>[1,2,3,4,5,1,2,3,4,5]</code>。「トピック」に <code>SEQ</code> を2回書いてあるので、同じ列が2回つながる</td>
+            </tr>
+            <tr>
+                <td>実行: 負→正の順につなげる</td>
+                <td><code>[-6,-8,-3,1,7,2]</code>。入力の <code>[1,-6,-8,7,2,-3]</code> のうち、負の数の列が先、正の数の列が後になる。それぞれの列の中の順番は、入力のまま。大きさの順に並べ替えているのではない</td>
+            </tr>
+        </table>
+
+        <h3>パターン1: 数量ベースのグループ化</h3>
+        <p><strong>用途:</strong> 連続メッセージを指定数ずつグループ化</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">Function<br><small>(0-29送信)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-batch">Batch<br><small>(count=5)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-join">Join</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>動作の流れ:</strong></p>
+            <ol>
+                <li>Functionノードで0〜29の30メッセージを連続送信</li>
+                <li>Batchノードが5メッセージずつグループ化</li>
+                <li>6つのメッセージシーケンスを出力（各5メッセージ）</li>
+                <li>JoinノードでそれぞれをJSON配列に変換</li>
+            </ol>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">モード: メッセージ数でグループ化
+メッセージ数: 5
+オーバラップ: 0（重複なし）
+
+入力: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ... , 29 (30メッセージ)
+出力: [0,1,2,3,4], [5,6,7,8,9], ... , [25,26,27,28,29] (6グループ)</div>
+        
+        <h3>パターン2: オーバラップ付きグループ化</h3>
+        <p><strong>用途:</strong> 隣接グループでメッセージを共有（移動平均など）</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">Function<br><small>(0-29送信)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-batch">Batch<br><small>(count=5, overlap=1)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-join">Join</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>オーバラップの効果:</strong></p>
+            <ul>
+                <li>overlap=1の場合、各グループの最後の1メッセージが次のグループにも含まれる</li>
+                <li>30メッセージ → 7グループ（オーバラップなしなら6グループ）</li>
+            </ul>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">モード: メッセージ数でグループ化
+メッセージ数: 5
+オーバラップ: 1
+
+入力: 0, 1, 2, ..., 29 (30メッセージ)
+出力: 
+  グループ1: [0,1,2,3,4]
+  グループ2: [4,5,6,7,8]    ← 4が共有
+  グループ3: [8,9,10,11,12] ← 8が共有
+  ...
+  グループ7: [24,25,26,27,28]
+  （29 は、次の5個がそろわないので出力されない。重ねる分の 28 と一緒に batch の中に残る）</div>
+        
+        <h3>パターン3: 時間ベースのグループ化</h3>
+        <p><strong>用途:</strong> 一定時間内に届いたメッセージのまとめ</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">Function</span>
+            <span class="arrow">→</span>
+            <span class="node node-delay">Delay<br><small>(1msg/sec)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-batch">Batch<br><small>(5秒間隔)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-join">Join</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>時間ベースのポイント:</strong></p>
+            <ul>
+                <li>Delayノードで1秒に1メッセージずつ送信</li>
+                <li>Batchノードが5秒ごとにグループを出力</li>
+                <li>メッセージ数は可変（5秒間に届いた数だけ）</li>
+            </ul>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">モード: 時間間隔でグループ化
+時間間隔: 5（秒）
+メッセージを受信しない場合、空のメッセージを送信: オフ
+
+入力: 1秒間隔で 0, 1, 2, 3, ... , 29
+出力: 5秒ごとに、その間に届いた分
+  例: [0,1,2] → [3,4,5,6,7] → ... → [28,29]
+  （最初と最後の個数は、ボタンを押すタイミングで変わる）</div>
+        
+        <h3>パターン4: 列の結合（連結モード）</h3>
+        <p><strong>用途:</strong> 複数のメッセージ列を、決めた順番でつなげて1つの列にする</p>
+
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(配列)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split</span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-batch">Batch<br><small>(列の結合)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-join">Join</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+
+        <div class="tip">
+            <p><strong>動作の流れ:</strong></p>
+            <ol>
+                <li>Splitノードが配列を要素ごとの msg に分け、列の印（msg.parts）を付ける</li>
+                <li>Batchノードは、「トピック」に書いたトピックの列が、すべて最後まで届くのを待つ</li>
+                <li>そろったら、「トピック」に書いた順に列をつなげて、1つの列として送り出す</li>
+                <li>「トピック」に書いていないトピックの msg は、使われない</li>
+            </ol>
+        </div>
+
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">モード: 列の結合
+トピック: SEQ, SEQ（同じトピックを2回）
+
+入力: トピック SEQ の列 1, 2, 3, 4, 5
+出力: [1,2,3,4,5,1,2,3,4,5]
+
+モード: 列の結合
+トピック: NEG, POS
+
+入力: 1, -6, -8, 7, 2, -3（正の数に POS、それ以外に NEG のトピックを付ける）
+出力: [-6,-8,-3,1,7,2]</div>
+
+        <h2>4. 実践演習</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 基本的なグループ化<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>1〜12の数値を3つずつグループ化してください。</p>
+            <p><strong>💼 使いどころ:</strong> 大量のデータを一定件数ずつのまとまりに区切ってから後続の処理に渡す場面で使います。</p>
+            
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Split、Batch、Join、Debugノードを使用</li>
+                <li>入力: 1, 2, 3, ..., 12（12メッセージ）</li>
+                <li>出力: [1,2,3], [4,5,6], [7,8,9], [10,11,12]（4グループ）</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>Injectボタンをクリック → 4つの配列がDebugに表示</li>
+            </ul>
+            
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに4つの配列メッセージが表示される</li>
+                <li>各配列の要素数がちょうど3個になっている</li>
+                <li>4つのグループが [1,2,3]、[4,5,6]、[7,8,9]、[10,11,12] の順に出力される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: JSON型で <code>[1,2,3,4,5,6,7,8,9,10,11,12]</code></li>
+                </ul>
+                <p><strong>Splitノードの設定:</strong></p>
+                <ul>
+                    <li>既定のまま（配列は「固定長」1 で、要素を1つずつのメッセージに分割する）</li>
+                    <li>12個の配列が、1〜12の12メッセージになる</li>
+                </ul>
+                <p><strong>Batchノードの設定:</strong></p>
+                <ul>
+                    <li>モード: メッセージ数でグループ化</li>
+                    <li>メッセージ数: 3</li>
+                    <li>オーバラップ: 0</li>
+                </ul>
+                <p><strong>Joinノードの設定:</strong></p>
+                <ul>
+                    <li>動作: 自動</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "batch_node_guide_tab_1",
+        "type": "tab",
+        "label": "batch_node_guide 例2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex1_inject",
+        "type": "inject",
+        "z": "batch_node_guide_tab_1",
+        "name": "1〜12を送る",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[1,2,3,4,5,6,7,8,9,10,11,12]",
+        "payloadType": "json",
+        "x": 110,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_split",
+        "type": "split",
+        "z": "batch_node_guide_tab_1",
+        "name": "1件ずつに分割",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 260,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_batch"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_batch",
+        "type": "batch",
+        "z": "batch_node_guide_tab_1",
+        "name": "3個ずつ",
+        "mode": "count",
+        "count": 3,
+        "overlap": 0,
+        "interval": 10,
+        "allowEmptySequence": false,
+        "honourParts": false,
+        "topics": [],
+        "x": 400,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_join"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_join",
+        "type": "join",
+        "z": "batch_node_guide_tab_1",
+        "name": "配列化",
+        "mode": "auto",
+        "build": "array",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": false,
+        "timeout": "",
+        "count": "",
+        "x": 550,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_debug",
+        "type": "debug",
+        "z": "batch_node_guide_tab_1",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 690,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: 移動ウィンドウの実装<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>オーバラップを使って3要素の移動ウィンドウを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 前後のデータを一部重ねながら区切りたい、移動平均などの場面で使います。</p>
+            
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Split、Batch、Join、Debugノードを使用</li>
+                <li>入力: 1, 2, 3, 4, 5, 6（6メッセージ）</li>
+                <li>出力: [1,2,3], [2,3,4], [3,4,5], [4,5,6]（4グループ）</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>各グループが2要素ずつオーバラップする</li>
+            </ul>
+            
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに4つの配列メッセージが表示される</li>
+                <li>各配列の要素数がちょうど3個になっている</li>
+                <li>4つのグループが [1,2,3]、[2,3,4]、[3,4,5]、[4,5,6] の順に出力される（各グループが2要素オーバラップ）</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Inject・Splitノードの設定:</strong></p>
+                <ul>
+                    <li>演習1と同じく、Injectで配列 <code>[1,2,3,4,5,6]</code> を送り、Splitで6メッセージに分割する</li>
+                </ul>
+                <p><strong>Batchノードの設定:</strong></p>
+                <ul>
+                    <li>モード: メッセージ数でグループ化</li>
+                    <li>メッセージ数: 3</li>
+                    <li>オーバラップ: 2（3-1=2で1要素ずつスライド）</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "batch_node_guide_tab_2",
+        "type": "tab",
+        "label": "batch_node_guide 例3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex2_inject",
+        "type": "inject",
+        "z": "batch_node_guide_tab_2",
+        "name": "1〜6を送る",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[1,2,3,4,5,6]",
+        "payloadType": "json",
+        "x": 110,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_split",
+        "type": "split",
+        "z": "batch_node_guide_tab_2",
+        "name": "1件ずつに分割",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 260,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_batch"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_batch",
+        "type": "batch",
+        "z": "batch_node_guide_tab_2",
+        "name": "3個(overlap=2)",
+        "mode": "count",
+        "count": 3,
+        "overlap": 2,
+        "interval": 10,
+        "allowEmptySequence": false,
+        "honourParts": false,
+        "topics": [],
+        "x": 420,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_join"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_join",
+        "type": "join",
+        "z": "batch_node_guide_tab_2",
+        "name": "配列化",
+        "mode": "auto",
+        "build": "array",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": false,
+        "timeout": "",
+        "count": "",
+        "x": 570,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_debug",
+        "type": "debug",
+        "z": "batch_node_guide_tab_2",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 710,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: 時間ベースの集約<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>2秒ごとにメッセージをまとめてください。</p>
+            <p><strong>💼 使いどころ:</strong> 届いたメッセージを一定時間ごとにまとめてから後続の処理に渡す場面で使います。</p>
+            
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Split、Delay、Batch、Join、Debugノードを使用</li>
+                <li>入力: 0.5秒間隔で10メッセージ</li>
+                <li>出力: 2秒間に届いたメッセージを配列化</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>約4メッセージずつのグループが複数出力される</li>
+            </ul>
+            
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに複数の配列メッセージが2秒ごとに表示される</li>
+                <li>各配列に約4個のメッセージが含まれている（2秒間に0.5秒間隔で4メッセージ到着）</li>
+                <li>10個のメッセージが複数のグループに分けてまとめられ、合計で出力される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Inject・Splitノードの設定:</strong></p>
+                <ul>
+                    <li>Injectで配列 <code>[0,1,2,3,4,5,6,7,8,9]</code> を送り、Splitで10メッセージに分割する。分割したメッセージは一度に流れるので、次のDelayで間隔をあける</li>
+                </ul>
+                <p><strong>Delayノードの設定:</strong></p>
+                <ul>
+                    <li>レート制限モード</li>
+                    <li>2メッセージ/秒（0.5秒間隔）</li>
+                </ul>
+                <p><strong>Batchノードの設定:</strong></p>
+                <ul>
+                    <li>モード: 時間間隔でグループ化</li>
+                    <li>時間間隔: 2（秒）</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "batch_node_guide_tab_3",
+        "type": "tab",
+        "label": "batch_node_guide 例4",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex3_inject",
+        "type": "inject",
+        "z": "batch_node_guide_tab_3",
+        "name": "0〜9を送る",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[0,1,2,3,4,5,6,7,8,9]",
+        "payloadType": "json",
+        "x": 90,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_split",
+        "type": "split",
+        "z": "batch_node_guide_tab_3",
+        "name": "1件ずつに分割",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 220,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_delay"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_delay",
+        "type": "delay",
+        "z": "batch_node_guide_tab_3",
+        "name": "2msg/sec",
+        "pauseType": "rate",
+        "timeout": "1",
+        "timeoutUnits": "seconds",
+        "rate": "2",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "x": 360,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_batch"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_batch",
+        "type": "batch",
+        "z": "batch_node_guide_tab_3",
+        "name": "2秒間隔",
+        "mode": "interval",
+        "count": 10,
+        "overlap": 0,
+        "interval": 2,
+        "allowEmptySequence": false,
+        "honourParts": false,
+        "topics": [],
+        "x": 500,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_join"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_join",
+        "type": "join",
+        "z": "batch_node_guide_tab_3",
+        "name": "配列化",
+        "mode": "auto",
+        "build": "array",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": false,
+        "timeout": "",
+        "count": "",
+        "x": 630,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_debug",
+        "type": "debug",
+        "z": "batch_node_guide_tab_3",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 770,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: センサーデータの移動平均<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>センサー値の3点移動平均を計算してください。</p>
+            <p><strong>💼 使いどころ:</strong> センサーなどの計測値の変動を、直近3点の平均でならして確認する場面で使います。</p>
+            
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Template、Split、Batch、Join、Change、Debugノードを使用</li>
+                <li>入力: [10, 20, 30, 40, 50]</li>
+                <li>出力: 各3点の平均値（20, 30, 40）</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>3点ずつのウィンドウで平均を計算</li>
+                <li>(10+20+30)/3=20, (20+30+40)/3=30, (30+40+50)/3=40</li>
+            </ul>
+            
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに3つの数値メッセージが表示される</li>
+                <li>3つの移動平均値が 20、30、40 になっている（(10+20+30)/3=20、(20+30+40)/3=30、(30+40+50)/3=40）</li>
+                <li>各出力が数値型であり、3点ウィンドウの平均値を正しく計算している</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Templateノードの設定:</strong></p>
+                <ul>
+                    <li>形式: JSON</li>
+                    <li>テンプレート: [10, 20, 30, 40, 50]</li>
+                </ul>
+                <p><strong>Splitノードの設定:</strong></p>
+                <ul>
+                    <li>配列を個別メッセージに分割</li>
+                </ul>
+                <p><strong>Batchノードの設定:</strong></p>
+                <ul>
+                    <li>モード: メッセージ数でグループ化</li>
+                    <li>メッセージ数: 3</li>
+                    <li>オーバラップ: 2</li>
+                </ul>
+                <p><strong>Joinノードの設定:</strong></p>
+                <ul>
+                    <li>動作: 自動（配列に結合）</li>
+                </ul>
+                <p><strong>Changeノード（平均計算）の設定:</strong></p>
+                <ul>
+                    <li>「値の代入」で <code>msg.payload</code> に「JSONata式」型の <code>$average(payload)</code> を設定する</li>
+                    <li><code>$average()</code> は配列の平均値を返す JSONata の関数</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "batch_node_guide_tab_4",
+        "type": "tab",
+        "label": "batch_node_guide 例5",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex4_inject",
+        "type": "inject",
+        "z": "batch_node_guide_tab_4",
+        "name": "実行",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 90,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_template"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_template",
+        "type": "template",
+        "z": "batch_node_guide_tab_4",
+        "name": "センサー値",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "json",
+        "syntax": "plain",
+        "template": "[10, 20, 30, 40, 50]",
+        "output": "json",
+        "x": 220,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_split",
+        "type": "split",
+        "z": "batch_node_guide_tab_4",
+        "name": "分割",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 350,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_batch"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_batch",
+        "type": "batch",
+        "z": "batch_node_guide_tab_4",
+        "name": "3点ウィンドウ",
+        "mode": "count",
+        "count": 3,
+        "overlap": 2,
+        "interval": 10,
+        "allowEmptySequence": false,
+        "honourParts": false,
+        "topics": [],
+        "x": 480,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_join"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_join",
+        "type": "join",
+        "z": "batch_node_guide_tab_4",
+        "name": "配列化",
+        "mode": "auto",
+        "build": "array",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "accumulate": false,
+        "timeout": "",
+        "count": "",
+        "x": 610,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_avg"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_avg",
+        "type": "change",
+        "z": "batch_node_guide_tab_4",
+        "name": "平均計算",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$average(payload)",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 740,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_debug",
+        "type": "debug",
+        "z": "batch_node_guide_tab_4",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 870,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+        
+        <h2>5. まとめ</h2>
+        
+        <div class="important">
+            <h3>Batchノードの重要ポイント</h3>
+            <ul>
+                <li><strong>3つのモード</strong>: 数量ベース、時間ベース、連結モード</li>
+                <li><strong>数量ベース</strong>: N個ずつグループ化、オーバラップ設定可能</li>
+                <li><strong>時間ベース</strong>: 指定秒数ごとにグループを出力</li>
+                <li><strong>連結モード</strong>: トピック別シーケンスを順番に結合</li>
+                <li><strong>Joinとの連携</strong>: 出力シーケンスをJoinで配列化するのが一般的</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <h3>よくある間違い</h3>
+            <ul>
+                <li><strong>Joinノードの忘れ</strong>: Batchの出力はシーケンス、配列にするにはJoinが必要</li>
+                <li><strong>オーバラップの計算ミス</strong>: overlap = count - スライド幅</li>
+                <li><strong>時間モードでのタイミング</strong>: 時間の区切りは、最初の msg が届いたときからではなく、デプロイしたときから数える。最初のグループの個数は、msg が届くタイミングで変わる</li>
+                <li><strong>連結モードのトピック未設定</strong>: msg.topicが設定されていないと動作しない。msg.parts（split などが付ける列の印）も要る</li>
+                <li><strong>空シーケンスの扱い</strong>: 時間モードでメッセージがない場合の動作を確認</li>
+            </ul>
+        </div>
+        
+        <div class="tip">
+            <h3>次のステップ</h3>
+            <p>Batchノードをマスターしたら、以下のノードも学んでみましょう:</p>
+            <ul>
+                <li><strong>Splitノード</strong>: 配列を個別メッセージに分割</li>
+                <li><strong>Joinノード</strong>: メッセージシーケンスを結合</li>
+                <li><strong>Sortノード</strong>: メッセージシーケンスを並べ替え</li>
+            </ul>
+        </div>
+        
+        <h2>6. トラブルシューティング</h2>
+        
+        <h3>よくある問題と解決方法</h3>
+        
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>グループが出力されない</td>
+                <td>メッセージ数が足りない</td>
+                <td>count数以上のメッセージを送信するか、時間モードを使用</td>
+            </tr>
+            <tr>
+                <td>配列にならない</td>
+                <td>Joinノードがない</td>
+                <td>Batchの後にJoinノードを追加</td>
+            </tr>
+            <tr>
+                <td>オーバラップが想定と違う</td>
+                <td>オーバラップ値の理解ミス</td>
+                <td>overlap = count - 移動幅 で計算</td>
+            </tr>
+            <tr>
+                <td>連結モードが動かない</td>
+                <td>msg.topicが未設定、または msg.parts が無い</td>
+                <td>Changeノードでtopicを設定する。前に Split ノードを置いて、msg.parts の付いた列にする</td>
+            </tr>
+            <tr>
+                <td>時間モードで空グループ</td>
+                <td>空シーケンスを許可がON</td>
+                <td>必要に応じて設定を変更</td>
+            </tr>
+            <tr>
+                <td>グループサイズが不均一</td>
+                <td>時間モード使用中</td>
+                <td>数量モードに変更するか、想定内として対応</td>
+            </tr>
+        </table>
+        
+        <h2>7. 実務での活用例</h2>
+        
+        <h3>ケース1: センサーデータの移動平均</h3>
+        <div class="code-block">温度センサーから1秒ごとにデータ受信
+↓
+Batch（count=5, overlap=4）
+↓
+5点移動平均ウィンドウ
+↓
+Join → Change（平均計算: JSONata の $average）
+↓
+ノイズを除去した温度値</div>
+        
+        <h3>ケース2: ログの定期バッチ処理</h3>
+        <div class="code-block">アプリケーションログが随時到着
+↓
+Batch（interval=60秒）
+↓
+1分間のログをまとめる
+↓
+Join → データベースに一括保存</div>
+        
+        <h3>ケース3: APIレート制限対策</h3>
+        <div class="code-block">大量のAPIリクエスト
+↓
+Batch（count=10）
+↓
+10件ずつまとめる
+↓
+バルクAPIで一括送信
+↓
+API呼び出し回数を1/10に削減</div>
+        
+        <h3>ケース4: IoTデバイスからのデータ集約</h3>
+        <div class="code-block">複数センサーからのデータ（異なるtopic）
+↓
+Batch（concat mode: temp, humidity, pressure）
+↓
+センサー種別ごとに順序付けて結合
+↓
+統合レポート生成</div>
+        
+        <h2>8. 追加リソース</h2>
+        
+        <ul>
+            <li><a href="https://nodered.org/docs/user-guide/messages" target="_blank">Node-RED公式ドキュメント: メッセージの操作</a></li>
+            <li><a href="https://nodered.org/docs/user-guide/nodes#batch" target="_blank">Node-RED公式ドキュメント: Batchノード</a></li>
+            <li><a href="https://cookbook.nodered.org/" target="_blank">Node-RED Cookbook</a></li>
+        </ul>
+        
+        <hr>
+        
+        <p style="text-align: center; color: #999; margin-top: 40px;">
+            <small>このガイドが役に立ちましたら、実際のプロジェクトで練習してみてください!<br>
+            Batchノードはデータ集約や移動平均計算に使えます。</small><br>
+            <small>参照元：NodeREDエディター内サンプルフロー</small>
+        </p>
+    </div>
+    
+    <script>
+        // ページ読み込み時にコピーボタンを追加
+        document.addEventListener('DOMContentLoaded', function() {
+            // .flow-jsonにコピーボタンを追加
+            var codeBlocks = document.querySelectorAll('.flow-json');
+            
+            codeBlocks.forEach(function(block) {
+                // コピーボタンを作成
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                
+                // クリックイベントを追加
+                button.addEventListener('click', function() {
+                    // コードブロックのテキストを取得（ボタンテキストを除外）
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    
+                    // クリップボードにコピー
+                    navigator.clipboard.writeText(code).then(function() {
+                        // 成功時の視覚的フィードバック
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        
+                        // 2秒後に元に戻す
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(function(err) {
+                        console.error('コピーに失敗しました:', err);
+                        button.textContent = 'エラー';
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                        }, 2000);
+                    });
+                });
+                
+                // ボタンをコードブロックに追加
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

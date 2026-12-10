@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED XML ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .compare-box { display: flex; gap: 20px; flex-wrap: wrap; }
+        .compare-item { flex: 1; min-width: 300px; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+        .compare-item h4 { margin-top: 0; color: #1976d2; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+            .compare-item { flex-basis: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED XML ノード ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. 設定詳細</a></li>
+                <li><a href="#section3">3. 変換ルール</a></li>
+                <li><a href="#section4">4. 実用的な使用パターン</a></li>                <li><a href="#section5">5. 演習問題</a></li>
+                <li><a href="#section6">6. まとめ</a></li>
+                <li><a href="#section7">7. 実務活用例</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">1. 概要</h2>
+        
+        <p><strong>XML ノード</strong>は、XML文字列とJavaScriptオブジェクトを相互変換するノードです。XML形式のデータを扱うAPIやファイルとの連携に使用します。</p>
+        
+        <p><strong>翻訳者に例えると</strong>：XML ノードは2つの言語（XML形式とJavaScriptオブジェクト形式）を相互に翻訳する通訳者のようなものです。どちらの形式でデータを受け取っても、もう一方の形式に変換してくれます。</p>
+        
+        <div class="node-example">
+            <span class="node node-template">XML文字列</span>
+            <span class="arrow">→</span>
+            <span class="node node-xml">XML</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">オブジェクト</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>ポイント:</strong></p>
+            <ul>
+                <li>入力がXML文字列 → オブジェクトに変換</li>
+                <li>入力がオブジェクト → XML文字列に変換</li>
+                <li>自動で変換方向を判定</li>
+                <li>属性やテキストノードも適切に処理</li>
+            </ul>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>xml ノードは、XML 形式の文字列とオブジェクトを相互に変換します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin xml-basic -->
+            <svg class="comic" viewBox="0 0 560 180" role="img" aria-label="xml ノードは、XML 文字列をオブジェクトに変換する。要素の属性は $ に、要素の文字は _ に入る（既定）。オブジェクトを渡すと XML 文字列に戻す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mxmlk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mxmlr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mxmlg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mxmlb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mxmlo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="8" y="25" width="191.6" height="56" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><rect x="8" y="25" width="191.6" height="18" rx="5" fill="#90a4ae"/><rect x="8" y="37" width="191.6" height="6" fill="#90a4ae"/><text x="16" y="38" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">入ってくる msg</text><text x="16" y="58" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload:</text><text x="16" y="75" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">'&lt;temp unit="C"&gt;25&lt;/temp&gt;'</text><path d="M199.6 53.0 C207.3 53.0 207.3 53.0 215.0 53.0" fill="none" stroke="#999" stroke-width="2"/><rect x="220.0" y="33.0" width="100" height="40" rx="6" fill="#DEBD5C" stroke="#999" stroke-width="1.5"/><rect x="220.0" y="33.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M228.0 49.0 q2.5 -3.5 5 0 M237.0 49.0 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M230.0 55.0 Q235.0 61.0 240.0 55.0" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="285.0" y="57.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">xml</text><rect x="215.0" y="48.0" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="315.0" y="48.0" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M325.0 53.0 C337.5 53.0 337.5 87.0 350 87.0" fill="none" stroke="#999" stroke-width="2"/><rect x="350" y="25" width="145.4" height="124" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="350" y="25" width="145.4" height="18" rx="5" fill="#7cb342"/><rect x="350" y="37" width="145.4" height="6" fill="#7cb342"/><text x="358" y="38" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><text x="358" y="58" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: {</text><text x="358" y="75" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">  temp: {</text><rect x="354" y="80" width="137.4" height="16" rx="3" fill="#fff59d"/><text x="358" y="92" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">    $: {unit: "C"},</text><rect x="354" y="97" width="137.4" height="16" rx="3" fill="#fff59d"/><text x="358" y="109" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">    _: "25"</text><text x="358" y="126" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">  }</text><text x="358" y="143" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">}</text><text x="270" y="118" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">属性は $、文字は _ に入る</text></svg>
+            <!-- comic:end -->
+            <figcaption>属性は $、要素の文字は _ という名前のプロパティに入る</figcaption>
+        </figure>
+
+        <h2 id="section2">2. 設定詳細</h2>
+        
+        <p>XML ノードの設定はごく少ない。指定したプロパティの値を見て、文字列なら XML をオブジェクトへ、オブジェクトなら XML へと、変換の向きを自動で切り替える。設定項目は「どのデータを変換するか」と「XML をオブジェクトにするときの表現」の 2 つに分かれる。</p>
+
+        <h3>基本</h3>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>プロパティ</strong></td><td>変換の対象にする <code>msg</code> のプロパティ。この値が文字列なら XML からオブジェクトへ、オブジェクトなら XML へ変換する。</td><td><code>msg.payload</code></td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上の表示名。動作には影響しない。</td><td>（空）</td></tr>
+        </table>
+
+        <h3>XMLからオブジェクトへ変換</h3>
+        <p>次の 2 つは、入力が XML 文字列のとき（XML からオブジェクトへ変換するとき）にだけ働く。XML の属性と要素のテキストを、オブジェクトのどのキーに入れるかを決める。逆向き（オブジェクトから XML）では使われない。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>XMLタグ属性を次のプロパティ名として表現</strong></td><td>要素の属性（<code>&lt;book id="1"&gt;</code> の <code>id</code>）をまとめて格納する子オブジェクトのキー名。既定の <code>$</code> なら <code>{ "book": { "$": { "id": "1" } } }</code> のように属性が <code>$</code> の下に入る。</td><td><code>$</code>（空欄時）</td></tr>
+            <tr><td><strong>文字列を参照するための接頭辞</strong></td><td>属性や子要素を持つ要素について、その要素自身のテキストを格納するキー名。既定の <code>_</code> なら <code>&lt;tag a="1"&gt;text&lt;/tag&gt;</code> が <code>{ "$": { "a": "1" }, "_": "text" }</code> になる。</td><td><code>_</code>（空欄時）</td></tr>
+        </table>
+
+        <div class="tip">
+            <p><strong>補足（上級者向け）:</strong> 変換の細かな挙動は <code>msg.options</code> に xml2js のオプションを渡して調整できる。属性とテキストのキー名はエディターの設定が優先され、空欄のときに <code>msg.options.attrkey</code> / <code>msg.options.charkey</code> や既定値が使われる。オブジェクトから XML を組み立てるときは <code>msg.options.renderOpts</code>（整形など）が反映される。</p>
+        </div>
+        
+        <h2 id="section3">3. 変換ルール</h2>
+        
+        <h3>XML → オブジェクト変換</h3>
+        <div class="compare-box">
+            <div class="compare-item">
+                <h4>入力（XML）</h4>
+                <div class="code-block">&lt;person id="1"&gt;
+  &lt;name&gt;田中太郎&lt;/name&gt;
+  &lt;age&gt;30&lt;/age&gt;
+&lt;/person&gt;</div>
+            </div>
+            <div class="compare-item">
+                <h4>出力（オブジェクト）</h4>
+                <div class="code-block">{
+  "person": {
+    "$": { "id": "1" },
+    "name": ["田中太郎"],
+    "age": ["30"]
+  }
+}</div>
+            </div>
+        </div>
+        
+        <h3>オブジェクト → XML変換</h3>
+        <div class="compare-box">
+            <div class="compare-item">
+                <h4>入力（オブジェクト）</h4>
+                <div class="code-block">{
+  "book": {
+    "$": { "isbn": "123" },
+    "title": "Node-RED入門",
+    "price": 2000
+  }
+}</div>
+            </div>
+            <div class="compare-item">
+                <h4>出力（XML）</h4>
+                <div class="code-block">&lt;?xml version="1.0"?&gt;
+&lt;book isbn="123"&gt;
+  &lt;title&gt;Node-RED入門&lt;/title&gt;
+  &lt;price&gt;2000&lt;/price&gt;
+&lt;/book&gt;</div>
+            </div>
+        </div>
+        
+        <h3>属性とテキストの表現</h3>
+        <table>
+            <tr><th>XML要素</th><th>オブジェクト表現</th></tr>
+            <tr><td>属性 <code>&lt;tag attr="value"&gt;</code></td><td><code>{ "$": { "attr": "value" } }</code></td></tr>
+            <tr><td>テキスト <code>&lt;tag&gt;text&lt;/tag&gt;</code></td><td><code>{ "tag": ["text"] }</code> または <code>{ "_": "text" }</code></td></tr>
+            <tr><td>属性+テキスト</td><td><code>{ "$": { "attr": "v" }, "_": "text" }</code></td></tr>
+        </table>
+        
+        <h2 id="section4">4. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のフローJSON（公式サンプルフロー、または応用フロー）をコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル3つ（「Convert JavaScript object to XML」「Convert XML to JavaScript object」「Control conversion using options property」）を1つのタブにまとめ、名前の無かった inject ノードと debug ノードに日本語の名前を付けたものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → parser → xml</strong> からも、元のフローを開けます。</p>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "3aeea029449df3be",
+        "type": "tab",
+        "label": "xml",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "82f1bd0b.43474",
+        "type": "xml",
+        "z": "3aeea029449df3be",
+        "name": "",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 530,
+        "y": 180,
+        "wires": [
+            [
+                "1cd4ad02.9a5423"
+            ]
+        ]
+    },
+    {
+        "id": "84222b92.d65d18",
+        "type": "inject",
+        "z": "3aeea029449df3be",
+        "name": "例1: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 180,
+        "wires": [
+            [
+                "cdd1c154.3a655"
+            ]
+        ]
+    },
+    {
+        "id": "7b014430.dfd94c",
+        "type": "comment",
+        "z": "3aeea029449df3be",
+        "name": "Convert JavaScript object to XML",
+        "info": "XML node can convert JavaScript object to XML string.",
+        "x": 240,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "1cd4ad02.9a5423",
+        "type": "debug",
+        "z": "3aeea029449df3be",
+        "name": "例1: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 690,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "cdd1c154.3a655",
+        "type": "template",
+        "z": "3aeea029449df3be",
+        "name": "JS object",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "json",
+        "syntax": "plain",
+        "template": "{\n    \"kind\": \"Apple\",\n    \"price\": 100,\n    \"origin\": \"Canada\"\n}",
+        "output": "json",
+        "x": 360,
+        "y": 180,
+        "wires": [
+            [
+                "82f1bd0b.43474"
+            ]
+        ]
+    },
+    {
+        "id": "93e423a9.a407d",
+        "type": "xml",
+        "z": "3aeea029449df3be",
+        "name": "",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 530,
+        "y": 360,
+        "wires": [
+            [
+                "2d0dde7e.a50082"
+            ]
+        ]
+    },
+    {
+        "id": "ba1dab90.8d1da8",
+        "type": "inject",
+        "z": "3aeea029449df3be",
+        "name": "例2: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 360,
+        "wires": [
+            [
+                "16617f26.14ced1"
+            ]
+        ]
+    },
+    {
+        "id": "a9f97b00.57d658",
+        "type": "comment",
+        "z": "3aeea029449df3be",
+        "name": "Convert XML to JavaScript object",
+        "info": "XML node can convert XML string to JavaScript object.",
+        "x": 240,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "2d0dde7e.a50082",
+        "type": "debug",
+        "z": "3aeea029449df3be",
+        "name": "例2: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 690,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "16617f26.14ced1",
+        "type": "template",
+        "z": "3aeea029449df3be",
+        "name": "XML string",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "plain",
+        "template": "&lt;?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n&lt;fruit id=\"100\">\n    &lt;kind>Apple&lt;/kind>\n    &lt;price>100&lt;/price>\n    &lt;origin>Canada&lt;/origin>\n&lt;/fruit>",
+        "output": "str",
+        "x": 370,
+        "y": 360,
+        "wires": [
+            [
+                "93e423a9.a407d"
+            ]
+        ]
+    },
+    {
+        "id": "581bd648.636628",
+        "type": "xml",
+        "z": "3aeea029449df3be",
+        "name": "",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 710,
+        "y": 540,
+        "wires": [
+            [
+                "b74237dc.1e5028"
+            ]
+        ]
+    },
+    {
+        "id": "d0899f9b.f1ac6",
+        "type": "inject",
+        "z": "3aeea029449df3be",
+        "name": "例3: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 540,
+        "wires": [
+            [
+                "f04ffb9a.68edb8"
+            ]
+        ]
+    },
+    {
+        "id": "8a214c05.dc61f",
+        "type": "comment",
+        "z": "3aeea029449df3be",
+        "name": "Control conversion using options property",
+        "info": "XML node can control conversion by setting `options` property (defined by [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js/blob/master/README.md#options)) in input message.",
+        "x": 260,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "b74237dc.1e5028",
+        "type": "debug",
+        "z": "3aeea029449df3be",
+        "name": "例3: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 870,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "f04ffb9a.68edb8",
+        "type": "template",
+        "z": "3aeea029449df3be",
+        "name": "XML string",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "plain",
+        "template": "&lt;?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n&lt;fruit id=\"100\">\n    &lt;kind>Apple&lt;/kind>\n    &lt;price>100&lt;/price>\n    &lt;origin>Canada&lt;/origin>\n&lt;/fruit>",
+        "output": "str",
+        "x": 370,
+        "y": 540,
+        "wires": [
+            [
+                "fedf79.5889c088"
+            ]
+        ]
+    },
+    {
+        "id": "fedf79.5889c088",
+        "type": "change",
+        "z": "3aeea029449df3be",
+        "name": "set options",
+        "rules": [
+            {
+                "t": "set",
+                "p": "options",
+                "pt": "msg",
+                "to": "{\"explicitArray\":false}",
+                "tot": "json"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 550,
+        "y": 540,
+        "wires": [
+            [
+                "581bd648.636628"
+            ]
+        ]
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローには、公式サンプルの3つの例が、上から順に並んでいます。それぞれの先頭に、英語の comment ノードがあります。どの例も、「例N: 実行」（inject）のボタンで動かし、「例N: 結果」（debug）に結果が出ます。inject が送る値（時刻）は使われません。変換するデータは、次の template ノードに書いてあります。</p>
+
+        <table>
+            <tr>
+                <th>例</th>
+                <th>comment ノードの見出し（意味）</th>
+                <th>ノードの並びと設定</th>
+                <th>「例N: 結果」に出るもの</th>
+            </tr>
+            <tr>
+                <td><strong>例1</strong></td>
+                <td>Convert JavaScript object to XML（JavaScript のオブジェクトを XML に変換する）</td>
+                <td>「例1: 実行」→「JS object」（template）→ xml →「例1: 結果」。template は「出力形式」が「JSON」で、書いてある JSON をオブジェクトにして <code>msg.payload</code> に入れる</td>
+                <td><code>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;&lt;root&gt;&lt;kind&gt;Apple&lt;/kind&gt;&lt;price&gt;100&lt;/price&gt;&lt;origin&gt;Canada&lt;/origin&gt;&lt;/root&gt;</code></td>
+            </tr>
+            <tr>
+                <td><strong>例2</strong></td>
+                <td>Convert XML to JavaScript object（XML を JavaScript のオブジェクトに変換する）</td>
+                <td>「例2: 実行」→「XML string」（template）→ xml →「例2: 結果」。template は「出力形式」が「平文」で、XML の文字列をそのまま <code>msg.payload</code> に入れる</td>
+                <td><code>{"fruit":{"$":{"id":"100"},"kind":["Apple"],"price":["100"],"origin":["Canada"]}}</code></td>
+            </tr>
+            <tr>
+                <td><strong>例3</strong></td>
+                <td>Control conversion using options property（options プロパティで変換を調整する）</td>
+                <td>「例3: 実行」→「XML string」（template）→「set options」（change）→ xml →「例3: 結果」。XML は例2と同じ。change が <code>msg.options</code> に <code>{"explicitArray":false}</code> を入れる</td>
+                <td><code>{"fruit":{"$":{"id":"100"},"kind":"Apple","price":"100","origin":"Canada"}}</code></td>
+            </tr>
+        </table>
+
+        <p>3つの xml ノードは、どれも設定が既定のままです。xml ノードは、届いた <code>msg.payload</code> がオブジェクトなら XML の文字列に、文字列ならオブジェクトに変換します。結果を見比べて、次の点を確かめてください。</p>
+        <ul>
+            <li><strong>例1:</strong> いちばん外側の <code>&lt;root&gt;</code> は、xml ノードが付けたものです。元のオブジェクトの最上位に、キーが3つ（kind、price、origin）あるためです。最上位のキーが1つだけのときは、そのキーが外側の要素の名前になります（下の応用フローの2つ目の部分）。</li>
+            <li><strong>例2:</strong> 属性の <code>id="100"</code> は、<code>$</code> の中に入ります。子要素の値は、1つしかなくても <code>["Apple"]</code> のように配列になります。数も、<code>"100"</code> のように文字列になります。値を取り出すときは <code>msg.payload.fruit.kind[0]</code> のように <code>[0]</code> が要ります。</li>
+            <li><strong>例3:</strong> 例2と同じ XML ですが、子要素が配列になりません（<code>"kind":"Apple"</code>）。<code>msg.options</code> は、xml ノードが変換に使っているライブラリ（xml2js）に渡す設定です。<code>explicitArray</code> を <code>false</code> にすると、同じ名前の子要素が1つのときは配列にしません。</li>
+        </ul>
+
+        <h3>応用（サイト独自）: 属性のある XML と、値の取り出し</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。属性や入れ子のある XML を変換する部分と、変換した結果から値を取り出す部分があり、下のパターン1〜3の実例になっています。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "xml_sample_tab",
+        "type": "tab",
+        "label": "XML サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "xml_comment1",
+        "type": "comment",
+        "z": "xml_sample_tab",
+        "name": "━━━ XML → オブジェクト変換 ━━━",
+        "info": "",
+        "x": 180,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "xml_inject1",
+        "type": "inject",
+        "z": "xml_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 100,
+        "wires": [["xml_template1"]]
+    },
+    {
+        "id": "xml_template1",
+        "type": "template",
+        "z": "xml_sample_tab",
+        "name": "XML文字列",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "text",
+        "syntax": "plain",
+        "template": "&lt;?xml version=\"1.0\" encoding=\"UTF-8\"?>\n&lt;catalog>\n  &lt;book id=\"001\">\n    &lt;title>Node-RED入門&lt;/title>\n    &lt;author>山田太郎&lt;/author>\n    &lt;price currency=\"JPY\">2500&lt;/price>\n  &lt;/book>\n  &lt;book id=\"002\">\n    &lt;title>IoT実践ガイド&lt;/title>\n    &lt;author>鈴木花子&lt;/author>\n    &lt;price currency=\"JPY\">3000&lt;/price>\n  &lt;/book>\n&lt;/catalog>",
+        "output": "str",
+        "x": 290,
+        "y": 100,
+        "wires": [["xml_parse"]]
+    },
+    {
+        "id": "xml_parse",
+        "type": "xml",
+        "z": "xml_sample_tab",
+        "name": "XML→Obj",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 450,
+        "y": 100,
+        "wires": [["xml_debug1"]]
+    },
+    {
+        "id": "xml_debug1",
+        "type": "debug",
+        "z": "xml_sample_tab",
+        "name": "オブジェクト出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 620,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "xml_comment2",
+        "type": "comment",
+        "z": "xml_sample_tab",
+        "name": "━━━ オブジェクト → XML変換 ━━━",
+        "info": "",
+        "x": 180,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "xml_inject2",
+        "type": "inject",
+        "z": "xml_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 240,
+        "wires": [["xml_func1"]]
+    },
+    {
+        "id": "xml_func1",
+        "type": "function",
+        "z": "xml_sample_tab",
+        "name": "オブジェクト生成",
+        "func": "msg.payload = {\n    \"order\": {\n        \"$\": { \"id\": \"ORD-001\" },\n        \"customer\": \"田中商店\",\n        \"items\": {\n            \"item\": [\n                { \"name\": \"商品A\", \"qty\": \"2\" },\n                { \"name\": \"商品B\", \"qty\": \"1\" }\n            ]\n        },\n        \"total\": \"5000\"\n    }\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 240,
+        "wires": [["xml_build"]]
+    },
+    {
+        "id": "xml_build",
+        "type": "xml",
+        "z": "xml_sample_tab",
+        "name": "Obj→XML",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 470,
+        "y": 240,
+        "wires": [["xml_debug2"]]
+    },
+    {
+        "id": "xml_debug2",
+        "type": "debug",
+        "z": "xml_sample_tab",
+        "name": "XML出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 620,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "xml_comment3",
+        "type": "comment",
+        "z": "xml_sample_tab",
+        "name": "━━━ データ抽出の例 ━━━",
+        "info": "",
+        "x": 160,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "xml_inject3",
+        "type": "inject",
+        "z": "xml_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 380,
+        "wires": [["xml_template2"]]
+    },
+    {
+        "id": "xml_template2",
+        "type": "template",
+        "z": "xml_sample_tab",
+        "name": "センサーXML",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "text",
+        "syntax": "plain",
+        "template": "&lt;sensors>\n  &lt;sensor id=\"temp01\" type=\"temperature\">\n    &lt;value unit=\"celsius\">25.5&lt;/value>\n    &lt;timestamp>2024-01-15T10:30:00&lt;/timestamp>\n  &lt;/sensor>\n  &lt;sensor id=\"hum01\" type=\"humidity\">\n    &lt;value unit=\"percent\">60&lt;/value>\n    &lt;timestamp>2024-01-15T10:30:00&lt;/timestamp>\n  &lt;/sensor>\n&lt;/sensors>",
+        "output": "str",
+        "x": 290,
+        "y": 380,
+        "wires": [["xml_parse2"]]
+    },
+    {
+        "id": "xml_parse2",
+        "type": "xml",
+        "z": "xml_sample_tab",
+        "name": "XML→Obj",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 450,
+        "y": 380,
+        "wires": [["xml_func2"]]
+    },
+    {
+        "id": "xml_func2",
+        "type": "function",
+        "z": "xml_sample_tab",
+        "name": "温度抽出",
+        "func": "// センサーデータから温度を抽出\nconst sensors = msg.payload.sensors.sensor;\nconst tempSensor = sensors.find(s => s.$.type === \"temperature\");\n\nmsg.payload = {\n    sensorId: tempSensor.$.id,\n    value: parseFloat(tempSensor.value[0]._),\n    unit: tempSensor.value[0].$.unit,\n    timestamp: tempSensor.timestamp[0]\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 380,
+        "wires": [["xml_debug3"]]
+    },
+    {
+        "id": "xml_debug3",
+        "type": "debug",
+        "z": "xml_sample_tab",
+        "name": "温度データ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.value",
+        "statusType": "msg",
+        "x": 770,
+        "y": 380,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>応用フローは、3つの部分に分かれています。各部分の先頭にある comment ノードの名前が、下の表の「部分」に当たります。3つの inject はどれも「実行」という同じ名前なので、comment ノードのすぐ下の行にあるものを押してください。</p>
+
+        <table>
+            <tr>
+                <th>部分</th>
+                <th>ノードの並び</th>
+                <th>見どころと、debug に出るもの</th>
+                <th>パターン</th>
+            </tr>
+            <tr>
+                <td><strong>XML → オブジェクト変換</strong></td>
+                <td>「実行」（inject）→「XML文字列」（template）→「XML→Obj」（xml）→「オブジェクト出力」（debug）</td>
+                <td>本（book）が2冊入ったカタログの XML を変換する。同じ名前の要素が2つあるので、<code>catalog.book</code> は2要素の配列になる。属性のある <code>&lt;price currency="JPY"&gt;2500&lt;/price&gt;</code> は、<code>{"_":"2500","$":{"currency":"JPY"}}</code> のように、中の文字が <code>_</code> に、属性が <code>$</code> に分かれる</td>
+                <td>パターン1</td>
+            </tr>
+            <tr>
+                <td><strong>オブジェクト → XML変換</strong></td>
+                <td>「実行」（inject）→「オブジェクト生成」（function）→「Obj→XML」（xml）→「XML出力」（debug）</td>
+                <td>function が、注文のオブジェクトを <code>msg.payload</code> に入れる。<code>"$": { "id": "ORD-001" }</code> と書いた部分が属性になり、配列の <code>item</code> は同じ名前の要素の繰り返しになる。出力は <code>&lt;order id="ORD-001"&gt;&lt;customer&gt;田中商店&lt;/customer&gt;&lt;items&gt;&lt;item&gt;…&lt;/item&gt;&lt;item&gt;…&lt;/item&gt;&lt;/items&gt;&lt;total&gt;5000&lt;/total&gt;&lt;/order&gt;</code>（先頭に XML 宣言が付く）。最上位のキーが <code>order</code> の1つだけなので、<code>&lt;root&gt;</code> は付かない</td>
+                <td>パターン2</td>
+            </tr>
+            <tr>
+                <td><strong>データ抽出の例</strong></td>
+                <td>「実行」（inject）→「センサーXML」（template）→「XML→Obj」（xml）→「温度抽出」（function）→「温度データ」（debug）</td>
+                <td>センサー2台分の XML をオブジェクトにしてから、function で <code>type</code> 属性が <code>temperature</code> のセンサーを探し、ID・値・単位・時刻を取り出す。出力は <code>{"sensorId":"temp01","value":25.5,"unit":"celsius","timestamp":"2024-01-15T10:30:00"}</code>。コードの <code>value[0]._</code> や <code>timestamp[0]</code> に <code>[0]</code> が要るのは、子要素が配列になるため（公式サンプルの例2）</td>
+                <td>パターン3</td>
+            </tr>
+        </table>
+
+        
+        <h3>パターン1: XML → オブジェクト変換</h3>
+        <p>応用フローの「XML → オブジェクト変換」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-template">XML文字列</span>
+            <span class="arrow">→</span>
+            <span class="node node-xml">XML→Obj</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">オブジェクト</span>
+        </div>
+        <p><strong>用途:</strong> XML形式のデータをオブジェクトに変換</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>属性は <code>$</code> プロパティに格納される</li>
+            <li>テキスト内容は <code>_</code> プロパティに格納される</li>
+        </ul>
+        
+        <h3>パターン2: オブジェクト → XML変換</h3>
+        <p>応用フローの「オブジェクト → XML変換」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-function">オブジェクト生成</span>
+            <span class="arrow">→</span>
+            <span class="node node-xml">Obj→XML</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">XML文字列</span>
+        </div>
+        <p><strong>用途:</strong> オブジェクトのデータをXML形式の文字列に変換</p>
+        <p><strong>ポイント:</strong> 属性をつける場合は <code>$</code> プロパティを使用</p>
+        
+        <h3>パターン3: データ抽出の例</h3>
+        <p>応用フローの「データ抽出の例」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-template">センサーXML</span>
+            <span class="arrow">→</span>
+            <span class="node node-xml">XML→Obj</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">温度抽出</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">温度データ</span>
+        </div>
+        <p><strong>用途:</strong> XMLに含まれる特定の項目だけを抽出</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li><code>find()</code> で特定の要素を検索</li>
+            <li>属性アクセス: <code>element.$.type</code></li>
+            <li>テキスト値: <code>element.value[0]._</code></li>
+        </ul>
+        
+        <h2 id="section5">5. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 基本的なXML変換 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> シンプルなXML文字列をオブジェクトに変換してください。</p>
+            <p><strong>💼 使いどころ:</strong> XML形式のデータをオブジェクトとして扱い、含まれる値を取り出す場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに表示されるpayloadがオブジェクト型（Object）になっている</li>
+                <li><code>msg.payload.user</code> プロパティが存在し、その中に <code>name</code> と <code>email</code> が含まれている</li>
+                <li>各値が配列として格納されている（例: <code>msg.payload.user.name[0] === "山田太郎"</code>）</li>
+                <li>XMLパース中にエラーが発生していない</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Template ノードでXML文字列を作成し、XML ノードで変換します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 100, "wires": [["ex1_template"]]},
+    {"id": "ex1_template", "type": "template", "z": "ex1_tab", "name": "XML", "field": "payload", "fieldType": "msg", "format": "text", "syntax": "plain", "template": "&lt;user>&lt;name>山田太郎&lt;/name>&lt;email>yamada@example.com&lt;/email>&lt;/user>", "output": "str", "x": 270, "y": 100, "wires": [["ex1_xml"]]},
+    {"id": "ex1_xml", "type": "xml", "z": "ex1_tab", "name": "XML→Obj", "property": "payload", "attr": "", "chr": "", "x": 410, "y": 100, "wires": [["ex1_debug"]]},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "結果", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 550, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: オブジェクトからXML生成 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> JavaScriptオブジェクトからXML文字列を生成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 商品情報などのオブジェクトをXML形式の文字列に変換する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに表示されるpayloadが文字列型（string）になっている</li>
+                <li>出力文字列が有効なXML形式になっており、<code>&lt;product&gt;</code> タグを含んでいる</li>
+                <li><code>&lt;name&gt;ノートPC&lt;/name&gt;</code>、<code>&lt;price&gt;98000&lt;/price&gt;</code>、<code>&lt;stock&gt;15&lt;/stock&gt;</code> が含まれている</li>
+                <li>オブジェクトからXMLへの変換が正常に完了し、エラーが発生していない</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Change ノードで JSON 値型を使ってオブジェクトを設定し、XML ノードで変換します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 100, "wires": [["ex2_change"]]},
+    {"id": "ex2_change", "type": "change", "z": "ex2_tab", "name": "オブジェクト", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"product\":{\"name\":\"ノートPC\",\"price\":\"98000\",\"stock\":\"15\"}}", "tot": "json"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 280, "y": 100, "wires": [["ex2_xml"]]},
+    {"id": "ex2_xml", "type": "xml", "z": "ex2_tab", "name": "Obj→XML", "property": "payload", "attr": "", "chr": "", "x": 430, "y": 100, "wires": [["ex2_debug"]]},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "XML出力", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 580, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: 属性付きXMLの処理 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> 属性を持つXMLを解析し、属性値を取得してください。</p>
+            <p><strong>💼 使いどころ:</strong> XMLタグの属性に入っている商品IDや通貨などの値を取り出す場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルにオブジェクト型のpayloadが表示される</li>
+                <li><code>id</code> プロパティに <code>"ITM001"</code>、<code>category</code> プロパティに <code>"electronics"</code> が入っている</li>
+                <li><code>name</code> プロパティに <code>"スマートフォン"</code>、<code>price</code> プロパティに <code>"50000"</code>、<code>currency</code> プロパティに <code>"JPY"</code> が入っている</li>
+                <li>属性値（<code>$</code> プロパティ）が正しく抽出されている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>属性は <code>$</code> プロパティに格納されます。Change ノードの JSONata 式を使って、ネストしたプロパティから値を抽出できます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_inject", "type": "inject", "z": "ex3_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 100, "wires": [["ex3_template"]]},
+    {"id": "ex3_template", "type": "template", "z": "ex3_tab", "name": "属性付きXML", "field": "payload", "fieldType": "msg", "format": "text", "syntax": "plain", "template": "&lt;item id=\"ITM001\" category=\"electronics\">\n  &lt;name>スマートフォン&lt;/name>\n  &lt;price currency=\"JPY\">50000&lt;/price>\n&lt;/item>", "output": "str", "x": 290, "y": 100, "wires": [["ex3_xml"]]},
+    {"id": "ex3_xml", "type": "xml", "z": "ex3_tab", "name": "XML→Obj", "property": "payload", "attr": "", "chr": "", "x": 450, "y": 100, "wires": [["ex3_change"]]},
+    {"id": "ex3_change", "type": "change", "z": "ex3_tab", "name": "属性抽出", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\n    \"id\": payload.item.`$`.id,\n    \"category\": payload.item.`$`.category,\n    \"name\": payload.item.name[0],\n    \"price\": payload.item.price[0].`_`,\n    \"currency\": payload.item.price[0].`$`.currency\n}", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 600, "y": 100, "wires": [["ex3_debug"]]},
+    {"id": "ex3_debug", "type": "debug", "z": "ex3_tab", "name": "抽出結果", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 750, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 属性付きXMLの生成 <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>課題:</strong> 属性を持つXMLをオブジェクトから生成してください。</p>
+            <p><strong>💼 使いどころ:</strong> ステータスコードやユーザーIDなど、属性を持つデータをXML形式で出力する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに文字列型（string）のXMLが出力される</li>
+                <li><code>&lt;response status="success" code="200"&gt;</code> のようにルート要素に属性が付与されている</li>
+                <li><code>&lt;user id="U001"&gt;</code> のようにネストした要素にも属性が付与されている</li>
+                <li>生成されたXMLが有効なXML形式になっており、ブラウザのXMLパーサーでエラーなく読み込める</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>属性を設定するには <code>"$": { "attrName": "value" }</code> 形式でオブジェクトを作成します。オブジェクトは、Inject ノードの <code>msg.payload</code> に「JSON」型で直接書けます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_inject", "type": "inject", "z": "ex4_tab", "name": "実行（属性付きObj）", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 100, "wires": [["ex4_xml"]], "payload": "{\"response\":{\"$\":{\"status\":\"success\",\"code\":\"200\"},\"data\":{\"user\":{\"$\":{\"id\":\"U001\"},\"name\":\"テストユーザー\"}}}}", "payloadType": "json"},
+    {"id": "ex4_xml", "type": "xml", "z": "ex4_tab", "name": "Obj→XML", "property": "payload", "attr": "", "chr": "", "x": 330, "y": 100, "wires": [["ex4_debug"]]},
+    {"id": "ex4_debug", "type": "debug", "z": "ex4_tab", "name": "XML出力", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 490, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section6">6. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>重要ポイント:</strong></p>
+            <ul>
+                <li>XML文字列 ↔ オブジェクトの相互変換</li>
+                <li>属性は <code>$</code> プロパティで表現</li>
+                <li>テキストコンテンツは <code>_</code> または配列で表現</li>
+                <li>入力形式を自動判定して変換方向を決定</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>不正なXMLはエラーになる（事前にCatch設置を推奨）</li>
+                <li>要素の順序は保持されない場合がある</li>
+                <li>名前空間を持つXMLは追加の考慮が必要</li>
+            </ul>
+        </div>
+        
+        <h2 id="section7">7. 実務活用例</h2>
+        
+        <h3>ケース1: SOAP API連携</h3>
+        <p>SOAP Webサービスとの通信でXMLリクエスト/レスポンスを処理。</p>
+        
+        <h3>ケース2: 設定ファイル管理</h3>
+        <p>XML形式の設定ファイルを読み込み、設定値をフローで使用。</p>
+        
+        <h3>ケース3: レガシーシステム連携</h3>
+        <p>XML形式でデータ交換を行う古いシステムとの連携。</p>
+        
+        <h3>ケース4: RSS/Atomフィード処理</h3>
+        <p>RSSフィードを解析して最新記事を取得・表示。</p>
+        
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/" target="_blank">📚 Node-RED 公式ドキュメント</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>
