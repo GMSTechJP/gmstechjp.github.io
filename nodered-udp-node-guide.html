@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED UDP ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        h4 { color: #666; margin-top: 20px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        .sys-map { background-color: #2d3133; padding: 20px 15px; border-radius: 5px; margin: 12px 0; display: flex; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: 6px; overflow-x: auto; }
+        .sys-actor { flex: 0 0 auto; border: 2px solid #78909c; border-radius: 6px; padding: 12px 14px; text-align: center; background-color: #37474f; max-width: 215px; }
+        .sys-name { font-weight: bold; font-size: 14px; color: #eceff1; }
+        .sys-role { font-size: 11px; line-height: 1.7; margin-top: 5px; color: #b0bec5; }
+        .sys-build { border-color: #ffca28; border-width: 3px; background-color: #3f3722; }
+        .sys-badge { display: inline-block; background-color: #ffca28; color: #3e2723; font-size: 11px; font-weight: bold; padding: 2px 10px; border-radius: 10px; margin-bottom: 6px; }
+        .sys-link { flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px; padding: 0 4px; font-family: 'Courier New', Consolas, monospace; font-size: 11px; white-space: nowrap; text-align: center; }
+        .sys-req { color: #4fc3f7; }
+        .sys-res { color: #a6e22e; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .node-compare { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .node-card { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; flex: 1; min-width: 280px; }
+        .node-card h4 { margin-top: 0; color: #b92d5d; }
+        .compare-table { margin: 20px 0; }
+        .compare-table th { background-color: #5468d4; }
+        .diagram-box { background: #2d3133; color: white; padding: 20px; border-radius: 8px; font-family: monospace; margin: 15px 0; text-align: center; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+            /* カードは1列に並べ、本文の幅に収める */
+            .node-card { flex-basis: 100%; min-width: 0; }
+            /* 折り返せない文字列（IP アドレスなど）のある表も、枠内だけ横にスクロールさせる */
+            .table-scroll { overflow-x: auto; }
+            .table-scroll table { min-width: 520px; }
+        }
+        @media (max-width: 640px) {
+            .container { overflow-wrap: break-word; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📨 Node-RED UDP ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#fff3e0;color:#e65100;border:1px solid #ffcc80;">⚠️ クラウド可（自分専用ポート）</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <div class="tip">
+            🧭 <strong>通信が初めての方へ：</strong> サーバー／クライアント、ポート、プロトコルの全体像は <a href="nodered-network-basics-guide.html">通信の基礎（ネットワーク入門）</a> でまとめて解説しています。先に読むと本ガイドが理解しやすくなります。
+        </div>
+
+        <div class="warning">
+            📨 <strong>共有クラウドサーバーで学ぶ方へ：</strong> UDP In は受信用にサーバー全体で1つのポートを開きます。<strong>サンプルの番号（8000 等）はそのまま使わず、自分専用の番号に</strong>変えてください。さらに <strong>ブロードキャスト／マルチキャスト</strong>（一斉送信）は、クラウドのネットワークでは基本的に届きません。これらの演習は <a href="nodered-learning-environment-guide.html">ローカルPC / ラズパイ（実LAN）</a> で試してください（→ <a href="nodered-learning-environment-guide.html">学習環境ガイド</a>）。
+        </div>
+        
+        <div class="toc">
+            <h3>📚 目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. UDP vs TCP の違い</a></li>
+                <li><a href="#section3">3. UDP In ノード</a></li>
+                <li><a href="#section4">4. UDP Out ノード</a></li>
+                <li><a href="#section5">5. 実用的な使用パターン</a></li>                <li><a href="#section6">6. 演習問題</a></li>
+                <li><a href="#section7">7. まとめ</a></li>
+                <li><a href="#section8">8. トラブルシューティング</a></li>
+                <li><a href="#section9">9. 実務活用例</a></li>
+                <li><a href="#section10">10. 用語集（コネクションレス・MTU・ユニキャスト/マルチキャスト/ブロードキャスト・チェックサム）</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">📖 1. 概要</h2>
+        
+        <p>UDP（User Datagram Protocol）は、<strong>コネクションレスの軽量プロトコル</strong>です。TCPと異なり、接続の確立や再送制御を行わないため、高速で軽量な通信が可能です。</p>
+        
+        <p>📮 <strong>郵便に例えると</strong>：UDPは「はがき」のようなものです。送ったら終わり。届いたかどうかの確認はしません。一方TCPは「書留郵便」で、相手に届いたことを確認します。</p>
+        
+        <h3>UDPの特徴</h3>
+        <ul>
+            <li><strong><a href="#term-connectionless">コネクションレス</a></strong>：接続確立なしに即座に送信</li>
+            <li><strong>軽量・高速</strong>：オーバーヘッドが少ない</li>
+            <li><strong>信頼性なし</strong>：パケット損失や順序逆転の可能性</li>
+            <li><strong><a href="#term-cast">ブロードキャスト</a>可能</strong>：同じネットワーク（サブネット）の全機器に一斉送信</li>
+            <li><strong><a href="#term-cast">マルチキャスト</a>対応</strong>：特定グループに送信</li>
+        </ul>
+        
+        <div class="node-compare">
+            <div class="node-card">
+                <h4>📥 UDP In</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-udp-in">UDP In</span>
+                </div>
+                <p><strong>役割:</strong> 指定ポートでUDPパケットを受信</p>
+            </div>
+            
+            <div class="node-card">
+                <h4>📤 UDP Out</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-udp-out">UDP Out</span>
+                </div>
+                <p><strong>役割:</strong> UDPパケットを送信（ユニキャスト/ブロードキャスト）</p>
+            </div>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>udp out ノードは msg.payload を相手の IP アドレスとポートへ送り、udp in ノードは自分のポートに届いたデータを msg にして送り出します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin udp-basic -->
+            <svg class="comic" viewBox="0 0 560 170" role="img" aria-label="udp out ノードは msg.payload を指定した IP アドレスとポートへ送りっぱなしで送り、相手の udp in ノードは受け取ったデータを Buffer の msg.payload にして送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mudpk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mudpr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mudpg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mudpb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mudpo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="1.1000000000000014" y="50" width="97.8" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="50" y="64" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: "ON"</text><path d="M90 60 C100.0 60 100.0 60 110.0 60" fill="none" stroke="#999" stroke-width="2"/><rect x="115.0" y="40.0" width="90" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="115.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M123.0 56 q2.5 -3.5 5 0 M132.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M125.0 62 Q130.0 68 135.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="175.0" y="64.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">udp out</text><rect x="110.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="340.0" y="40.0" width="120" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="340.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M348.0 56 q2.5 -3.5 5 0 M357.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M350.0 62 Q355.0 68 360.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="415.0" y="63.85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">udp in :5000</text><rect x="455.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><line x1="205" y1="60" x2="334" y2="60" stroke="#c2185b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mudpk)"/><text x="270" y="48" font-size="10" fill="#c2185b" text-anchor="middle" font-weight="bold">192.168.1.20:5000 へ</text><text x="270" y="80" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">届いたかは確かめない</text><path d="M465.0 60 C472.5 60 472.5 100 480 100" fill="none" stroke="#999" stroke-width="2"/><rect x="330" y="100" width="171.8" height="39" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="330" y="100" width="171.8" height="18" rx="5" fill="#7cb342"/><rect x="330" y="112" width="171.8" height="6" fill="#7cb342"/><text x="338" y="113" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="334" y="121" width="163.8" height="16" rx="3" fill="#fff59d"/><text x="338" y="133" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: &lt;Buffer 4f 4e&gt;</text></svg>
+            <!-- comic:end -->
+            <figcaption>送りっぱなしのデータが、受け側の udp in から Buffer の payload で出てくる</figcaption>
+        </figure>
+
+        <h2 id="section2">⚖️ 2. UDP vs TCP の違い</h2>
+        
+        <table class="compare-table">
+            <tr>
+                <th>特性</th>
+                <th>UDP</th>
+                <th>TCP</th>
+            </tr>
+            <tr>
+                <td><strong>接続</strong></td>
+                <td>コネクションレス（接続不要）</td>
+                <td>コネクション型（接続確立必要）</td>
+            </tr>
+            <tr>
+                <td><strong>信頼性</strong></td>
+                <td>なし（パケットロスあり得る）</td>
+                <td>あり（再送制御）</td>
+            </tr>
+            <tr>
+                <td><strong>順序保証</strong></td>
+                <td>なし</td>
+                <td>あり</td>
+            </tr>
+            <tr>
+                <td><strong>速度</strong></td>
+                <td>高速</td>
+                <td>比較的遅い</td>
+            </tr>
+            <tr>
+                <td><strong>オーバーヘッド</strong></td>
+                <td>小さい（8バイト）</td>
+                <td>大きい（20バイト〜）</td>
+            </tr>
+            <tr>
+                <td><strong>ブロードキャスト</strong></td>
+                <td>可能</td>
+                <td>不可</td>
+            </tr>
+            <tr>
+                <td><strong>用途例</strong></td>
+                <td>DNS、動画配信、ゲーム、センサーデータ</td>
+                <td>Web、メール、ファイル転送</td>
+            </tr>
+        </table>
+        
+        <div class="tip">
+            <p><strong>💡 使い分けのポイント:</strong></p>
+            <ul>
+                <li><strong>UDP を選ぶ場合</strong>：リアルタイム性重視、多少のデータロスが許容できる、ブロードキャストしたい</li>
+                <li><strong>TCP を選ぶ場合</strong>：確実にデータを届けたい、順序が重要、双方向のやり取りが必要</li>
+            </ul>
+        </div>
+        
+        <h2 id="section3">⚙️ 3. UDP In ノード</h2>
+        
+        <h3>設定項目</h3>
+        <p>各項目は Node-RED エディターの表示ラベルに対応します。「待ち受け」で「マルチキャストメッセージ」を選ぶと、「グループ」と「ローカルIP」の欄が現れます。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr>
+                <td><strong>待ち受け</strong></td>
+                <td>受信方法を選びます。「UDPメッセージ」は単一ポートで通常のUDPを受信します。「マルチキャストメッセージ」はマルチキャストグループに参加して受信します。</td>
+                <td>UDPメッセージ</td>
+            </tr>
+            <tr>
+                <td><strong>グループ</strong></td>
+                <td>参加するマルチキャストグループのアドレス。「待ち受け」が「マルチキャストメッセージ」のときだけ表示されます。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>ローカルIP</strong></td>
+                <td>マルチキャスト受信に使うローカルインターフェイスのアドレス。NIC（＝ネットワークカード。Wi-Fi/有線LANなど、通信の出入り口となる機器）が複数あるときに受信側を指定します。空欄なら既定のインターフェイスを使います。「待ち受け」が「マルチキャストメッセージ」のときだけ表示されます。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>ポート</strong></td>
+                <td>待ち受けるポート番号。必須項目です。</td>
+                <td>（必須・既定なし）</td>
+            </tr>
+            <tr>
+                <td><strong>種類</strong></td>
+                <td>ポート欄の右にあり、IPのバージョンを ipv4 と ipv6 から選びます。</td>
+                <td>ipv4</td>
+            </tr>
+            <tr>
+                <td><strong>出力</strong></td>
+                <td>受信データを <code>msg.payload</code> に格納する形式。「バイナリバッファ」（Buffer）、「文字列」（UTF-8文字列）、「Base64文字列」から選びます。</td>
+                <td>バイナリバッファ</td>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディター上のノード表示名。省略するとポート番号が表示されます。</td>
+                <td>（空）</td>
+            </tr>
+        </table>
+
+        <h3 id="buffer-vs-string">🔢 Buffer と文字列の違い</h3>
+        <p>上の図で、送り手は文字の <code>"ON"</code> を送っています。ところが受け側の debug には <code>&lt;Buffer 4f 4e&gt;</code> と表示されます。中身は同じものです。<code>4f</code> が「O」、<code>4e</code> が「N」の文字コードを16進で表しています。</p>
+        <ul>
+            <li><strong>Buffer（バイナリバッファ）</strong>：文字に読み替える前の、バイト（0〜255の数）の並びのまま保持したもの</li>
+            <li><strong>文字列</strong>：そのバイトの並びを、文字コード（「文字列」を選んだときは UTF-8）で文字に読み替えたもの</li>
+        </ul>
+
+        <h4>なぜ Buffer で届くのか</h4>
+        <p>UDP が運ぶのはバイトの並びだけです。送られたデータが文字なのか、数値なのか、文字ならどの文字コードなのかという情報は、データに付いてきません。そのため UDP In ノードは、受け取ったバイトを読み替えずに、そのまま Buffer として渡します。</p>
+
+        <h4>なぜ既定が「バイナリバッファ」なのか</h4>
+        <p>「文字列」を選ぶと、ノードは届いたバイトを UTF-8 の文字として読み替えます。この読み替えは、次の場合にデータを壊します。Buffer のままなら、どちらの場合も1バイトも失われません。</p>
+        <ul>
+            <li><strong>文字ではないデータ（バイナリ）</strong>：数値を文字に直さずに、数のままバイトにして送るデータです（下の例）。UTF-8 として読めないバイトは「�」に置き換わり、元に戻せません</li>
+            <li><strong>UTF-8 ではない文字</strong>：古い機器には Shift_JIS で日本語を送るものがあります。UTF-8 として読むと文字化けします</li>
+        </ul>
+        <p>バイナリの例として、温度 25.3℃ を送る2つの方法を比べます。センサーや計測機器の多くは小数を扱わず、10倍した整数の 253 にして送ります（<a href="nodered-plc-register-guide.html#s6">スケーリング</a>）。</p>
+        <table>
+            <tr><th>送り方</th><th>送るバイト</th><th>「文字列」で受けると</th></tr>
+            <tr><td>文字で送る</td><td><code>32 35 2e 33</code>（「2」「5」「.」「3」の4文字）</td><td><code>"25.3"</code> と正しく読める</td></tr>
+            <tr><td>数のまま送る（253 を2バイトで）</td><td><code>00 fd</code>（253 は16進で <code>fd</code>）</td><td>画面に出ない文字（<code>00</code>）と「�」になる。バイトに戻しても <code>00 ef bf bd</code> になり、253 は取り出せない</td></tr>
+        </table>
+        <p>数のまま送る方法は、0〜65535 のどの値でも2バイトで送れるため、機器どうしの通信でよく使われます。<code>00 fd</code> は文字として読むためのバイトではありません。Buffer のまま受けて、<a href="nodered-buffer-parser-node-guide.html">buffer-parser ノード</a>などで数として読み取ります。</p>
+        <p>相手が UTF-8 のテキスト（<code>"ON"</code> のようなコマンドや、JSON の文字列など）を送ってくると分かっているときは、「文字列」を選びます。UDP は送った1回分（データグラム）を1つの msg にして、まとめて文字列に読み替えます。そのため、<a href="nodered-tcp-node-guide.html#buffer-vs-string">TCP の「文字列」</a>で起こる、文字の途中で切れて化ける問題は起こりません。</p>
+        <p>バイトと文字コードの関係（1文字が何バイトになるか など）は、<a href="nodered-variable-types-guide.html#binary">変数ガイド Part 1「6. バイナリデータとBuffer」</a>で詳しく扱っています。</p>
+
+        <h3>受信時の msg プロパティ</h3>
+        <table>
+            <tr><th>プロパティ</th><th>説明</th></tr>
+            <tr><td><strong>msg.payload</strong></td><td>受信データ（String または Buffer）</td></tr>
+            <tr><td><strong>msg.ip</strong></td><td>送信元IPアドレス</td></tr>
+            <tr><td><strong>msg.port</strong></td><td>送信元ポート番号（送った側の<a href="#two-ports">ローカルポート</a>の番号）</td></tr>
+        </table>
+        
+        <h2 id="section4">⚙️ 4. UDP Out ノード</h2>
+        
+        <h3>送信先の設定方法</h3>
+        <table>
+            <tr><th>設定方法</th><th>説明</th></tr>
+            <tr>
+                <td><strong>ノードで固定</strong></td>
+                <td>Address と Port をノード設定で指定</td>
+            </tr>
+            <tr>
+                <td><strong>メッセージで動的指定</strong></td>
+                <td>msg.ip と msg.port で送信先を指定</td>
+            </tr>
+        </table>
+        
+        <h3>設定項目</h3>
+        <p>各項目は Node-RED エディターの表示ラベルに対応します。「送信」が「マルチキャストメッセージ」のときだけ「ローカルIP」の欄が現れ、「アドレス」のラベルは「グループ」に変わります。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr>
+                <td><strong>送信</strong></td>
+                <td>送信方法を選びます。「UDPメッセージ」は通常の単一宛先送信、「ブロードキャストメッセージ」は同一サブネットへの一斉送信、「マルチキャストメッセージ」はグループ宛て送信です。</td>
+                <td>UDPメッセージ</td>
+            </tr>
+            <tr>
+                <td><strong>ポート</strong></td>
+                <td>「送信」の右にある欄で、データの送り先（相手）のポート番号を入れます。相手の UDP In が待ち受けている番号です。空にすると <code>msg.port</code> の番号へ送ります。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>アドレス</strong></td>
+                <td>宛先IPアドレス。ブロードキャスト時はブロードキャストアドレス（例 <code>192.168.1.255</code>）、マルチキャスト時はラベルが「グループ」に変わりグループアドレスを入れます。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>ipv4 / ipv6</strong>（アドレスの右のドロップダウン）</td>
+                <td>IPのバージョンを選びます。UDP In の「種類」にあたる欄ですが、UDP Out のこの欄には名前がありません。</td>
+                <td>ipv4</td>
+            </tr>
+            <tr>
+                <td><strong>ローカルIP</strong></td>
+                <td>マルチキャスト送信に使うローカルインターフェイス。「送信」が「マルチキャストメッセージ」のときだけ表示されます。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>ローカルポート</strong>（アドレスの下のドロップダウン）</td>
+                <td>データの送り元（自分）のポート番号を決めます。「ローカルポートをランダムに使用」は番号を自動で決め、「ローカルポートを使用」は右の欄に入れた番号に固定します。上の「ポート」との違いは<a href="#two-ports">図で説明します</a>。</td>
+                <td>ローカルポートをランダムに使用</td>
+            </tr>
+            <tr>
+                <td><strong>Base64形式のペイロードを復号</strong></td>
+                <td>チェックを入れると、Base64文字列の <code>msg.payload</code> をバイナリに復号してから送信します。</td>
+                <td>オフ</td>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディター上のノード表示名。</td>
+                <td>（空）</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            💡 <strong>サブネット</strong>＝同じネットワークに属する IP アドレスの集まりです。CIDR 表記の「/24」はその範囲を表し、たとえば <code>192.168.1.0/24</code> なら <code>192.168.1.0</code>〜<code>192.168.1.255</code> の 256 台分が同じサブネットになります。ブロードキャストが届くのは、この同一サブネット内までです。
+        </div>
+
+        <div class="tip">
+            <p><strong>💡 ブロードキャストアドレスの例（補足）:</strong> 上の表の「アドレス」欄にブロードキャスト送信を選んだ場合の具体例です。</p>
+            <div class="code-block">// サブネットブロードキャスト（指定したサブネットの全機器へ）
+192.168.1.255   ← サブネット 192.168.1.0/24 の場合
+
+// 限定ブロードキャスト（自分が接続しているサブネットの全機器へ）
+255.255.255.255</div>
+        </div>
+
+        <h3 id="two-ports">「ポート」と「ローカルポート」の違い</h3>
+        <p>UDP Out の画面には、ポート番号を決める場所が2つあります。「送信」の右の「ポート」は<strong>相手</strong>の番号で、アドレスの下のドロップダウンで決める「ローカルポート」は<strong>自分</strong>の番号です。手紙にたとえると、「アドレス」と「ポート」が宛先、「ローカルポート」が差出人にあたります。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin udp-ports-fields -->
+            <svg class="comic" viewBox="0 0 560 196" role="img" aria-label="udp out の編集画面のうち、アドレスとポートは封筒の宛先にあたり、アドレスの下のドロップダウンで決めるローカルポートは差出人にあたる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mudpfk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mudpfr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mudpfg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mudpfb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mudpfo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><text x="10" y="20" font-size="12" fill="#37474f" text-anchor="start" font-weight="bold">udp out の編集画面</text><text x="10" y="50" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">送信</text><rect x="60" y="35" width="112" height="22" rx="3" fill="#fff" stroke="#bbb" stroke-width="1.5"/><text x="66" y="50" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">UDPメッセージ ▾</text><text x="178" y="50" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">ポート</text><rect x="214" y="35" width="50" height="22" rx="3" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/><text x="220" y="50" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">1881</text><text x="10" y="84" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">アドレス</text><rect x="60" y="69" width="130" height="22" rx="3" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/><text x="66" y="84" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">localhost</text><rect x="196" y="69" width="68" height="22" rx="3" fill="#fff" stroke="#bbb" stroke-width="1.5"/><text x="202" y="84" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">ipv4 ▾</text><rect x="60" y="103" width="204" height="22" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="66" y="118" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">ローカルポートをランダムに使用 ▾</text><text x="162" y="140" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">または</text><rect x="60" y="147" width="150" height="22" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="66" y="162" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">ローカルポートを使用 ▾</text><rect x="214" y="147" width="50" height="22" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="220" y="162" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">9005</text><path d="M270 35 H276 V91 H270" fill="none" stroke="#ef6c00" stroke-width="2"/><path d="M270 103 H276 V169 H270" fill="none" stroke="#1976d2" stroke-width="2"/><line x1="276" y1="63" x2="338" y2="63" stroke="#ef6c00" stroke-width="2" marker-end="url(#mudpfo)"/><line x1="276" y1="136" x2="338" y2="136" stroke="#1976d2" stroke-width="2" marker-end="url(#mudpfb)"/><text x="332" y="20" font-size="12" fill="#37474f" text-anchor="start" font-weight="bold">送り出すデータ（封筒にたとえる）</text><rect x="332" y="30" width="220" height="158" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="340" y="38" width="204" height="50" rx="3" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/><text x="348" y="57" font-size="11" fill="#bf360c" text-anchor="start" font-weight="bold">宛先（送り先）</text><text x="348" y="77" font-size="12" fill="#37474f" text-anchor="start" font-weight="normal">localhost の 1881 番</text><rect x="340" y="111" width="204" height="50" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/><text x="348" y="130" font-size="11" fill="#1976d2" text-anchor="start" font-weight="bold">差出人（送り元）</text><text x="348" y="150" font-size="12" fill="#37474f" text-anchor="start" font-weight="normal">自動の番号、または 9005 番</text><text x="348" y="178" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">中身：msg.payload</text></svg>
+            <!-- comic:end -->
+            <figcaption>「ポート」は宛先に、ローカルポートは差出人に書かれる</figcaption>
+        </figure>
+        <p>ポート番号は、PC ごとに別々に持っている番号です。データは相手の PC の「ポート」の番号へ届き、自分の「ローカルポート」の番号は差出人として一緒に届きます。受けた UDP In は、この差出人の番号を <code>msg.port</code> に入れます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin udp-ports-where -->
+            <svg class="comic" viewBox="0 0 560 200" role="img" aria-label="ローカルポートは自分の PC の番号で、ポートは相手の PC の番号である。データは相手のポートに届き、自分のローカルポートの番号が相手の udp in の msg.port に入る" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mudpwk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mudpwr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mudpwg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mudpwb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mudpwo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><text x="105" y="22" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">自分の PC</text><text x="455" y="22" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">相手の PC</text><rect x="10" y="30" width="190" height="100" rx="8" fill="#f5f5f5" stroke="#90a4ae" stroke-width="1.5"/><rect x="360" y="30" width="190" height="100" rx="8" fill="#f5f5f5" stroke="#90a4ae" stroke-width="1.5"/><rect x="40.0" y="60.0" width="110" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="40.0" y="60.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M48.0 76 q2.5 -3.5 5 0 M57.0 76 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M50.0 82 Q55.0 88 60.0 82" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="110.0" y="84.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">udp out</text><rect x="35.0" y="75" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="407.0" y="60.0" width="122" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="407.0" y="60.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M415.0 76 q2.5 -3.5 5 0 M424.0 76 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M417.0 82 Q422.0 88 427.0 82" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="483.0" y="83.85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">udp in :1881</text><rect x="524.0" y="75" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M150 80 C166.5 80 166.5 80 183 80" fill="none" stroke="#999" stroke-width="2"/><path d="M370 80 C388.5 80 388.5 80 407 80" fill="none" stroke="#999" stroke-width="2"/><rect x="183" y="62" width="40" height="36" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/><text x="203.0" y="84.0" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">9005</text><rect x="337" y="62" width="40" height="36" rx="3" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/><text x="357.0" y="84.0" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">1881</text><line x1="223" y1="80" x2="335" y2="80" stroke="#37474f" stroke-width="2" marker-end="url(#mudpwk)"/><rect x="235.5" y="48" width="89.0" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="280" y="62" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">9005 → 1881</text><text x="203" y="150" font-size="12" fill="#1976d2" text-anchor="middle" font-weight="bold">ローカルポート</text><text x="203" y="167" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">自分の出入り口の番号</text><text x="357" y="150" font-size="12" fill="#bf360c" text-anchor="middle" font-weight="bold">ポート</text><text x="357" y="167" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">相手の入口の番号</text><rect x="420" y="138" width="120" height="39" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="420" y="138" width="120" height="18" rx="5" fill="#7cb342"/><rect x="420" y="150" width="120" height="6" fill="#7cb342"/><text x="428" y="151" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">届いた msg</text><rect x="424" y="159" width="112" height="16" rx="3" fill="#fff59d"/><text x="428" y="171" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">port: 9005</text></svg>
+            <!-- comic:end -->
+            <figcaption>相手の udp in の msg.port に入るのは、自分のローカルポートの番号</figcaption>
+        </figure>
+        <p>データを送るだけなら、差出人の番号は決めなくても届くので、既定の「ローカルポートをランダムに使用」のままで構いません。番号を決める必要があるのは、返信を受け取るときです。相手は差出人の番号（<code>msg.port</code>）へ返信するので、自分の UDP In が待ち受けている番号を差出人にしておきます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin udp-ports-reply -->
+            <svg class="comic" viewBox="0 0 560 290" role="img" aria-label="ローカルポートがランダムのときは、相手が自動の番号へ返信するので udp in :9005 に届かない。ローカルポートを 9005 にすると、相手が 9005 番へ返信するので udp in :9005 に届く" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mudprk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mudprr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mudprg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mudprb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mudpro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><text x="10" y="16" font-size="12" fill="#c62828" text-anchor="start" font-weight="bold">「ローカルポートをランダムに使用」のとき：返信は udp in に届かない</text><rect x="10" y="26" width="180" height="104" rx="8" fill="#f5f5f5" stroke="#90a4ae" stroke-width="1.5"/><text x="90" y="42" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">自分の Node-RED</text><rect x="28.0" y="50.0" width="120" height="28" rx="5" fill="#C0DEED" stroke="#999" stroke-width="2"/><text x="88" y="67.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">udp out</text><rect x="28.0" y="92.0" width="120" height="28" rx="5" fill="#C0DEED" stroke="#999" stroke-width="2"/><text x="88" y="109.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">udp in :9005</text><path d="M148 64 C158.0 64 158.0 64 168 64" fill="none" stroke="#999" stroke-width="2"/><path d="M148 106 C158.0 106 158.0 106 168 106" fill="none" stroke="#999" stroke-width="2"/><rect x="168" y="50" width="44" height="28" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/><text x="190.0" y="68.0" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">59196</text><rect x="168" y="92" width="44" height="28" rx="3" fill="#fff" stroke="#90a4ae" stroke-width="2"/><text x="190.0" y="110.0" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">9005</text><rect x="468" y="61" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="472" y="65" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="486" y="93" width="8" height="5" fill="#37474f"/><rect x="478" y="98" width="24" height="3" rx="1" fill="#37474f"/><circle cx="484" cy="73" r="2.2" fill="#37474f"/><circle cx="496" cy="73" r="2.2" fill="#37474f"/><line x1="485" y1="82" x2="495" y2="82" stroke="#37474f" stroke-width="2"/><text x="490" y="115" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">相手</text><text x="490" y="132" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">msg.port: 59196</text><line x1="212" y1="58" x2="460" y2="58" stroke="#37474f" stroke-width="2" marker-end="url(#mudprk)"/><text x="336" y="50" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">差出人 59196、宛先 1881</text><line x1="460" y1="72" x2="214" y2="72" stroke="#c62828" stroke-width="2" marker-end="url(#mudprr)"/><line x1="240" y1="66" x2="252" y2="78" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><line x1="240" y1="78" x2="252" y2="66" stroke="#c62828" stroke-width="3" stroke-linecap="round"/><text x="336" y="88" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">59196 番へ返信</text><text x="222" y="112" font-size="11" fill="#c62828" text-anchor="start" font-weight="bold">受け取るノードがなく、udp in には届かない</text><line x1="10" y1="144" x2="550" y2="144" stroke="#ddd" stroke-width="1" stroke-linecap="round"/><text x="10" y="164" font-size="12" fill="#2e7d32" text-anchor="start" font-weight="bold">「ローカルポートを使用」に 9005 を入れたとき：返信が udp in に届く</text><rect x="10" y="174" width="180" height="104" rx="8" fill="#f5f5f5" stroke="#90a4ae" stroke-width="1.5"/><text x="90" y="190" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">自分の Node-RED</text><rect x="28.0" y="198.0" width="120" height="28" rx="5" fill="#C0DEED" stroke="#999" stroke-width="2"/><text x="88" y="215.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">udp out</text><rect x="28.0" y="240.0" width="120" height="28" rx="5" fill="#C0DEED" stroke="#999" stroke-width="2"/><text x="88" y="257.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">udp in :9005</text><path d="M148 212 C158.0 212 158.0 212 168 212" fill="none" stroke="#999" stroke-width="2"/><path d="M148 254 C158.0 254 158.0 254 168 254" fill="none" stroke="#999" stroke-width="2"/><rect x="168" y="196" width="44" height="74" rx="3" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/><text x="190.0" y="237.0" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">9005</text><rect x="468" y="209" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="472" y="213" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="486" y="241" width="8" height="5" fill="#37474f"/><rect x="478" y="246" width="24" height="3" rx="1" fill="#37474f"/><circle cx="484" cy="221" r="2.2" fill="#37474f"/><circle cx="496" cy="221" r="2.2" fill="#37474f"/><line x1="485" y1="230" x2="495" y2="230" stroke="#37474f" stroke-width="2"/><text x="490" y="263" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">相手</text><text x="490" y="280" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">msg.port: 9005</text><line x1="212" y1="206" x2="460" y2="206" stroke="#37474f" stroke-width="2" marker-end="url(#mudprk)"/><text x="336" y="198" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">差出人 9005、宛先 1881</text><line x1="460" y1="254" x2="214" y2="254" stroke="#2e7d32" stroke-width="2" marker-end="url(#mudprg)"/><text x="336" y="246" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">9005 番へ返信</text><text x="336" y="271" font-size="11" fill="#2e7d32" text-anchor="middle" font-weight="bold">udp in :9005 が受け取る</text></svg>
+            <!-- comic:end -->
+            <figcaption>差出人を udp in の番号にしておくと、返信が udp in に届く</figcaption>
+        </figure>
+        <table>
+            <tr><th></th><th>ポート</th><th>ローカルポート</th></tr>
+            <tr>
+                <td><strong>何の番号か</strong></td>
+                <td>送り先（相手）の番号</td>
+                <td>送り元（自分）の番号</td>
+            </tr>
+            <tr>
+                <td><strong>空のとき</strong></td>
+                <td><code>msg.port</code> の番号へ送る。<code>msg.port</code> も無いと、警告を出して送らない</td>
+                <td>番号を自動で決める（例外は下の補足を参照）</td>
+            </tr>
+            <tr>
+                <td><strong>msg で変えられるか</strong></td>
+                <td>欄が空のときだけ <code>msg.port</code> で指定できる</td>
+                <td>変えられない。画面の注釈にある <code>msg.port</code> は、送り先の番号のこと</td>
+            </tr>
+            <tr>
+                <td><strong>設定が要るとき</strong></td>
+                <td>常に（欄か <code>msg.port</code> のどちらか）</td>
+                <td>返信を UDP In で受けたいとき（演習5のBさん）と、受けたのと同じ番号から返信したいとき（<a href="#pattern-echo">パターン4</a>、演習2）</td>
+            </tr>
+        </table>
+        <div class="tip">
+            <p><strong>ドロップダウンの細かい動き（Node-RED 5.0.7 で確認）:</strong></p>
+            <ul>
+                <li>「ランダム」の番号は、送るたびには変わりません。デプロイでノードが作り直されるまで、同じ番号を使います。</li>
+                <li>同じ Node-RED の中に、「ポート」と同じ番号の UDP In があると、UDP Out はそのソケットを使い回します。このときはランダムのままでも、差出人はその番号になります。たとえば公式サンプル（localhost の 1881 番へ送り、UDP In :1881 で受ける）では、<code>msg.port</code> は 1881 です。</li>
+                <li>「ローカルポートを使用」を選んで右の欄を空のまま閉じると、ランダムと同じ扱いになり、開き直すと表示も「ローカルポートをランダムに使用」に戻ります。</li>
+                <li>「送信」がブロードキャストかマルチキャストのときは、「ローカルポートをランダムに使用」の文字が「指定したポートを使用」に変わります。文字が変わるだけで、番号は自動で決まります。</li>
+            </ul>
+        </div>
+
+        <h3>送信時に設定できる msg プロパティ</h3>
+        <table>
+            <tr><th>プロパティ</th><th>説明</th></tr>
+            <tr><td><strong>msg.payload</strong></td><td>送信データ（String または Buffer）</td></tr>
+            <tr><td><strong>msg.ip</strong></td><td>送信先IPアドレス（動的指定時）</td></tr>
+            <tr><td><strong>msg.port</strong></td><td>送信先ポート（動的指定時）</td></tr>
+        </table>
+        
+        <h2 id="section5">🔧 5. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>📥 サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のサンプルフローJSONをコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+                <li>エディタ右上の<strong>「デプロイ」ボタンをクリック</strong>（クリックするまでフローは動きません）</li>
+            </ol>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル（「Transfer data using UDP protocol」）を1つのタブにしたもので、ノード名を日本語で付けています。エディタの <strong>メニュー → 読み込み → サンプル → node-red → network → udp</strong> からも同じものを開けます。</p>
+        <p>UDP Out が localhost の 1881 番へ「Hello, World!」を送り、同じ 1881 番で待ち受ける UDP In が受け取ります。inject「Hello, World! を送る」のボタンを押すと、debug サイドバーに「受信データ」として <code>Hello, World!</code> が表示されます。共有クラウドで試すときは、1881 を自分専用の番号に変えます（UDP In と UDP Out の2か所）。</p>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "udp_examples_tab",
+        "type": "tab",
+        "label": "udp",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "73279b5.5151664",
+        "type": "udp in",
+        "z": "udp_examples_tab",
+        "name": "UDP In :1881",
+        "iface": "",
+        "port": "1881",
+        "ipv": "udp4",
+        "multicast": "false",
+        "group": "",
+        "datatype": "utf8",
+        "x": 220,
+        "y": 220,
+        "wires": [["d98b60d3.7331e"]]
+    },
+    {
+        "id": "fb19b98f.d5aa58",
+        "type": "udp out",
+        "z": "udp_examples_tab",
+        "name": "UDP Out localhost:1881",
+        "addr": "localhost",
+        "iface": "",
+        "port": "1881",
+        "ipv": "udp4",
+        "outport": "",
+        "base64": false,
+        "multicast": "false",
+        "x": 410,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "33f18897.35d5b8",
+        "type": "inject",
+        "z": "udp_examples_tab",
+        "name": "Hello, World! を送る",
+        "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "x": 230,
+        "y": 160,
+        "wires": [["fb19b98f.d5aa58"]]
+    },
+    {
+        "id": "d98b60d3.7331e",
+        "type": "debug",
+        "z": "udp_examples_tab",
+        "name": "受信データ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 370,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "f86495aa.8a9848",
+        "type": "comment",
+        "z": "udp_examples_tab",
+        "name": "Transfer data using UDP protocol",
+        "info": "`UDP in` node can be used to receive data from `UDP out` node using UDP protocol.",
+        "x": 230,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h3>応用（サイト独自）: 実用パターン集</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。受信、ユニキャスト送信、ブロードキャスト送信、JSON データの送受信、送り元への返信（エコー）、定期的なセンサーデータ送信を1つのタブにまとめたもので、以下で説明する使用パターンの実例になっています。どの部分にも inject があり、Node-RED の中だけで試せます。定期送信の inject「3秒ごと」だけは無効の状態で読み込まれるので、デプロイしただけでは送信しません。試し方は<a href="#pattern-periodic">パターン5</a>にあります。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "udp_sample_tab",
+        "type": "tab",
+        "label": "UDP サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "udp_comment1",
+        "type": "comment",
+        "z": "udp_sample_tab",
+        "name": "━━━ 1. 受信（ポート8000） ━━━",
+        "info": "ポート8000で UDP のデータを待ち受ける。\n送り元のアドレスとポートは msg.ip と msg.port に入る。\n2 のユニキャスト送信、3 のブロードキャスト送信、または nc（127.0.0.1 の 8000 番）から送って試す。",
+        "x": 200,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "udp_in_basic",
+        "type": "udp in",
+        "z": "udp_sample_tab",
+        "name": "UDP In :8000",
+        "iface": "",
+        "port": "8000",
+        "ipv": "udp4",
+        "multicast": "false",
+        "group": "",
+        "datatype": "utf8",
+        "x": 170,
+        "y": 100,
+        "wires": [["udp_debug_received", "udp_change_info"]]
+    },
+    {
+        "id": "udp_debug_received",
+        "type": "debug",
+        "z": "udp_sample_tab",
+        "name": "受信データ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "ip",
+        "statusType": "msg",
+        "x": 400,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "udp_change_info",
+        "type": "change",
+        "z": "udp_sample_tab",
+        "name": "送信元情報をまとめる",
+        "rules": [{"t": "set", "p": "senderInfo", "pt": "msg", "to": "{\"ip\": ip, \"port\": port, \"data\": payload, \"timestamp\": $now()}", "tot": "jsonata"}],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 410,
+        "y": 140,
+        "wires": [["udp_debug_info"]]
+    },
+    {
+        "id": "udp_debug_info",
+        "type": "debug",
+        "z": "udp_sample_tab",
+        "name": "送信元情報",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "senderInfo",
+        "targetType": "msg",
+        "x": 640,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "udp_comment2",
+        "type": "comment",
+        "z": "udp_sample_tab",
+        "name": "━━━ 2. ユニキャスト送信 ━━━",
+        "info": "1 の UDP In（localhost の 8000 番）へ1回送る。",
+        "x": 180,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "udp_inject_unicast",
+        "type": "inject",
+        "z": "udp_sample_tab",
+        "name": "ユニキャスト送信",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Hello UDP!",
+        "payloadType": "str",
+        "x": 170,
+        "y": 240,
+        "wires": [["udp_out_unicast"]]
+    },
+    {
+        "id": "udp_out_unicast",
+        "type": "udp out",
+        "z": "udp_sample_tab",
+        "name": "UDP Out (localhost:8000)",
+        "addr": "localhost",
+        "iface": "",
+        "port": "8000",
+        "ipv": "udp4",
+        "outport": "",
+        "base64": false,
+        "multicast": "false",
+        "x": 420,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "udp_comment3",
+        "type": "comment",
+        "z": "udp_sample_tab",
+        "name": "━━━ 3. ブロードキャスト送信 ━━━",
+        "info": "同じネットワーク（サブネット）の全員の 8000 番へ一斉に送る。\n自分の 1 の UDP In にも届く（送り元は自分の PC の LAN の IP アドレスになる）。",
+        "x": 190,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "udp_inject_broadcast",
+        "type": "inject",
+        "z": "udp_sample_tab",
+        "name": "ブロードキャスト送信",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "BROADCAST: Hello everyone!",
+        "payloadType": "str",
+        "x": 180,
+        "y": 340,
+        "wires": [["udp_out_broadcast"]]
+    },
+    {
+        "id": "udp_out_broadcast",
+        "type": "udp out",
+        "z": "udp_sample_tab",
+        "name": "UDP Broadcast",
+        "addr": "255.255.255.255",
+        "iface": "",
+        "port": "8000",
+        "ipv": "udp4",
+        "outport": "",
+        "base64": false,
+        "multicast": "broad",
+        "x": 420,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "udp_comment4",
+        "type": "comment",
+        "z": "udp_sample_tab",
+        "name": "━━━ 4. JSON データの送受信（ポート8001） ━━━",
+        "info": "UDP で送れるのは文字（バイト）だけなので、オブジェクトは JSON の文字列にして送り、受け取った側で json ノードを使ってオブジェクトに戻す。\nchange ノードで、受け取った時刻と送り元を足す。\nJSON として読めない文字が届くと、json ノードがエラーを出す。catch ノードでそのエラーを受け取る。",
+        "x": 240,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "udp_in_json",
+        "type": "udp in",
+        "z": "udp_sample_tab",
+        "name": "UDP In :8001 (JSON)",
+        "iface": "",
+        "port": "8001",
+        "ipv": "udp4",
+        "multicast": "false",
+        "group": "",
+        "datatype": "utf8",
+        "x": 190,
+        "y": 460,
+        "wires": [["udp_json_parse"]]
+    },
+    {
+        "id": "udp_json_parse",
+        "type": "json",
+        "z": "udp_sample_tab",
+        "name": "文字列→オブジェクト",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 410,
+        "y": 460,
+        "wires": [["udp_change_json"]]
+    },
+    {
+        "id": "udp_change_json",
+        "type": "change",
+        "z": "udp_sample_tab",
+        "name": "受信時刻と送信元を足す",
+        "rules": [{"t": "set", "p": "payload.receivedAt", "pt": "msg", "to": "$now()", "tot": "jsonata"}, {"t": "set", "p": "payload.from", "pt": "msg", "to": "ip", "tot": "jsonata"}],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 640,
+        "y": 460,
+        "wires": [["udp_debug_json"]]
+    },
+    {
+        "id": "udp_debug_json",
+        "type": "debug",
+        "z": "udp_sample_tab",
+        "name": "JSON データ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 860,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "udp_catch_json",
+        "type": "catch",
+        "z": "udp_sample_tab",
+        "name": "JSON として読めない",
+        "scope": ["udp_json_parse"],
+        "uncaught": false,
+        "x": 400,
+        "y": 500,
+        "wires": [["udp_debug_json_error"]]
+    },
+    {
+        "id": "udp_debug_json_error",
+        "type": "debug",
+        "z": "udp_sample_tab",
+        "name": "JSON として読めなかったもの",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 650,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "udp_inject_json",
+        "type": "inject",
+        "z": "udp_sample_tab",
+        "name": "JSON送信",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"sensor\":\"temp\",\"value\":25.5,\"unit\":\"C\"}",
+        "payloadType": "str",
+        "x": 170,
+        "y": 540,
+        "wires": [["udp_out_json"]]
+    },
+    {
+        "id": "udp_inject_json_bad",
+        "type": "inject",
+        "z": "udp_sample_tab",
+        "name": "JSONでない文字を送る",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "hello",
+        "payloadType": "str",
+        "x": 180,
+        "y": 580,
+        "wires": [["udp_out_json"]]
+    },
+    {
+        "id": "udp_out_json",
+        "type": "udp out",
+        "z": "udp_sample_tab",
+        "name": "UDP Out :8001",
+        "addr": "localhost",
+        "iface": "",
+        "port": "8001",
+        "ipv": "udp4",
+        "outport": "",
+        "base64": false,
+        "multicast": "false",
+        "x": 420,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "udp_comment5",
+        "type": "comment",
+        "z": "udp_sample_tab",
+        "name": "━━━ 5. 受信元への返信（エコー）（ポート8002） ━━━",
+        "info": "受け取った文字に [ECHO] を付けて、送り元へ返す。\nUDP Out のアドレスとポートを空にすると、msg.ip と msg.port（送り元）へ送る。\nローカルポートを UDP In と同じ 8002 にして、受けたのと同じポートから返す。\n試し方: 「エコーを頼む」を押すと、8012 番から 8002 番へ送り、8012 番で返信を受ける。",
+        "x": 250,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "udp_in_echo",
+        "type": "udp in",
+        "z": "udp_sample_tab",
+        "name": "UDP In :8002",
+        "iface": "",
+        "port": "8002",
+        "ipv": "udp4",
+        "multicast": "false",
+        "group": "",
+        "datatype": "utf8",
+        "x": 170,
+        "y": 700,
+        "wires": [["udp_change_echo"]]
+    },
+    {
+        "id": "udp_change_echo",
+        "type": "change",
+        "z": "udp_sample_tab",
+        "name": "[ECHO] を付ける",
+        "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "\"[ECHO] \" &amp; payload", "tot": "jsonata"}],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 380,
+        "y": 700,
+        "wires": [["udp_out_echo", "udp_debug_echo"]]
+    },
+    {
+        "id": "udp_out_echo",
+        "type": "udp out",
+        "z": "udp_sample_tab",
+        "name": "UDP Reply (msg.ip/port)",
+        "addr": "",
+        "iface": "",
+        "port": "",
+        "ipv": "udp4",
+        "outport": "8002",
+        "base64": false,
+        "multicast": "false",
+        "x": 630,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "udp_debug_echo",
+        "type": "debug",
+        "z": "udp_sample_tab",
+        "name": "エコー送信",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "ip",
+        "statusType": "msg",
+        "x": 610,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "udp_inject_echo",
+        "type": "inject",
+        "z": "udp_sample_tab",
+        "name": "エコーを頼む",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Hello",
+        "payloadType": "str",
+        "x": 160,
+        "y": 800,
+        "wires": [["udp_out_echo_client"]]
+    },
+    {
+        "id": "udp_out_echo_client",
+        "type": "udp out",
+        "z": "udp_sample_tab",
+        "name": "8012番から localhost:8002 へ",
+        "addr": "localhost",
+        "iface": "",
+        "port": "8002",
+        "ipv": "udp4",
+        "outport": "8012",
+        "base64": false,
+        "multicast": "false",
+        "x": 410,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "udp_in_echo_reply",
+        "type": "udp in",
+        "z": "udp_sample_tab",
+        "name": "UDP In :8012（返信を受ける）",
+        "iface": "",
+        "port": "8012",
+        "ipv": "udp4",
+        "multicast": "false",
+        "group": "",
+        "datatype": "utf8",
+        "x": 210,
+        "y": 840,
+        "wires": [["udp_debug_echo_reply"]]
+    },
+    {
+        "id": "udp_debug_echo_reply",
+        "type": "debug",
+        "z": "udp_sample_tab",
+        "name": "クライアント側: エコーの返信",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 480,
+        "y": 840,
+        "wires": []
+    },
+    {
+        "id": "udp_comment6",
+        "type": "comment",
+        "z": "udp_sample_tab",
+        "name": "━━━ 6. 定期的なセンサーデータ送信（ポート8003） ━━━",
+        "info": "3秒ごとに、センサーの値に見立てた乱数を JSON の文字列にして、自分の PC（localhost）の 8003 番へ送る。\n同じタブの UDP In :8003 が受け取る。\n定期実行の inject はデプロイした時点で送信を始めるため、「3秒ごと」は無効の状態で読み込まれる。試すときは有効にしてデプロイし、終わったら無効に戻す。",
+        "x": 260,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "udp_comment6_note",
+        "type": "comment",
+        "z": "udp_sample_tab",
+        "name": "「3秒ごと」は最初は無効。有効にしてデプロイすると送信を始める",
+        "info": "",
+        "x": 280,
+        "y": 930,
+        "wires": []
+    },
+    {
+        "id": "udp_inject_periodic",
+        "type": "inject",
+        "z": "udp_sample_tab",
+        "d": true,
+        "name": "3秒ごと",
+        "props": [{"p": "payload"}],
+        "repeat": "3",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 960,
+        "wires": [["udp_change_sensor"]]
+    },
+    {
+        "id": "udp_change_sensor",
+        "type": "change",
+        "z": "udp_sample_tab",
+        "name": "センサーデータを作る",
+        "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "$string({\"deviceId\": \"sensor-001\", \"temperature\": $round(20 + $random() * 10, 1), \"humidity\": $floor(40 + $random() * 40), \"timestamp\": $now()})", "tot": "jsonata"}],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 360,
+        "y": 960,
+        "wires": [["udp_out_sensor", "udp_debug_sensor"]]
+    },
+    {
+        "id": "udp_out_sensor",
+        "type": "udp out",
+        "z": "udp_sample_tab",
+        "name": "UDP Out (localhost:8003)",
+        "addr": "localhost",
+        "iface": "",
+        "port": "8003",
+        "ipv": "udp4",
+        "outport": "",
+        "base64": false,
+        "multicast": "false",
+        "x": 600,
+        "y": 960,
+        "wires": []
+    },
+    {
+        "id": "udp_debug_sensor",
+        "type": "debug",
+        "z": "udp_sample_tab",
+        "name": "送信データ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"送信\"",
+        "statusType": "jsonata",
+        "x": 580,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "udp_in_sensor",
+        "type": "udp in",
+        "z": "udp_sample_tab",
+        "name": "UDP In :8003",
+        "iface": "",
+        "port": "8003",
+        "ipv": "udp4",
+        "multicast": "false",
+        "group": "",
+        "datatype": "utf8",
+        "x": 170,
+        "y": 1060,
+        "wires": [["udp_debug_sensor_received"]]
+    },
+    {
+        "id": "udp_debug_sensor_received",
+        "type": "debug",
+        "z": "udp_sample_tab",
+        "name": "受信側: センサーデータ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 400,
+        "y": 1060,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <div class="warning">
+            <p><strong>⚠️ 動作確認方法:</strong></p>
+            <p>サンプルフローをデプロイしたら、UDPでデータを送受信してみて動作を確認できます。初心者の方は、まず「Node-RED内」の方法から試すのがおすすめです。</p>
+            <ul>
+                <li><strong>Node-RED内（追加ツール不要）:</strong> 公式サンプルフローと応用フローの inject のボタンを押すと、UDP Out が自分自身の UDP In へ送り、届いたものが debug サイドバーに表示されます（無効にしてある「3秒ごと」を除きます）。</li>
+                <li><strong>Mac・Linux: netcat（nc）:</strong> ターミナルからUDP通信を手軽に試せるコマンドラインツールです。Mac と多くの Linux に入っています。</li>
+                <li><strong>Windows: PowerShell:</strong> Windows には nc が入っていません。PowerShell に下の関数を貼り付けると、何もインストールせずに送信と返信の確認ができます。コマンドプロンプトでは使えません。</li>
+                <li><strong>socat:</strong> netcatより高機能な通信テストツールです。netcatでうまく送受信できない場合の代替として使えます。</li>
+                <li><strong>Python（任意）:</strong> Pythonのsocketモジュールでテスト用スクリプトを自作する方法です。プログラミング経験がある場合に。</li>
+            </ul>
+        </div>
+        
+        <h3 id="test-nc">Mac・Linux: netcat でのテスト例</h3>
+        <p>ターミナルを開いて以下のコマンドを実行すると、応用フローのUDP Inへ送れます。<code>[Node-REDのホスト]</code> は、お使いのNode-REDエディタを開いているアドレスに置き換えてください（ローカル環境なら <code>127.0.0.1</code>）。</p>
+        <div class="code-block"># UDP送信（「UDP In :8000」へ。届いた内容は debug サイドバーで確かめる）
+echo "Hello UDP" | nc -u -w1 [Node-REDのホスト] 8000
+
+# 返信を受ける（「UDP In :8002」のエコーが [ECHO] Hello を返す）
+echo "Hello" | nc -u -w1 [Node-REDのホスト] 8002</div>
+        <ul>
+            <li><strong>localhost ではなく 127.0.0.1 と書く:</strong> nc は <code>localhost</code> を IPv6 の <code>::1</code> として送ることがあります。UDP In は既定で IPv4 で待ち受けるため、届きません。UDP には接続がないので、届かなくてもエラーは出ません</li>
+            <li><strong><code>-w1</code>:</strong> Mac の nc では、1秒間何も届かなければ nc を終わらせます。付けないと、返信が来たあとも nc が終わらないので、Ctrl+C で止めます。Linux の nc は種類によってオプションの意味が違い、<code>-w1</code> を付けても終わらないことがあります。そのときも Ctrl+C で止めます</li>
+            <li><strong>Node-RED が待ち受けているポートを nc で待ち受けない:</strong> たとえば <code>nc -ul 8000</code> は、「UDP In :8000」と同じポートを取り合います。起動できないか、起動できても届いたデータは Node-RED 側に渡り、nc には表示されません</li>
+        </ul>
+
+        <h3 id="test-powershell">Windows: PowerShell でのテスト例</h3>
+        <p>スタートメニューで「PowerShell」と検索して開きます。次の関数をコピーして PowerShell の画面に貼り付け、Enter キーを押します。画面に何も表示されなければ、関数を作れています。関数は PowerShell の画面を閉じるまで使えるので、開き直したときはもう一度貼り付けます。</p>
+        <div class="code-block" data-copy="true">function Send-UdpText {
+    param([int]$Port, [string]$Text, [switch]$Wait, [string]$HostName = "127.0.0.1")
+    # UDP で Text の末尾に改行を付けて1回送る（nc に echo で渡したときと同じ）
+    # 送り先の既定は 127.0.0.1（Node-RED の UDP In の既定は ipv4 のため）
+    $udp = New-Object System.Net.Sockets.UdpClient
+    try {
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($Text + "`n")
+        [void]$udp.Send($bytes, $bytes.Length, $HostName, $Port)
+        if ($Wait) {
+            # -Wait を付けたときは、3秒まで返信を待って、UTF-8 の文字列にして表示する
+            $udp.Client.ReceiveTimeout = 3000
+            $remote = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Any, 0)
+            $reply = $udp.Receive([ref]$remote)
+            [System.Text.Encoding]::UTF8.GetString($reply)
+        }
+    } finally {
+        $udp.Close()
+    }
+}</div>
+        <p>使い方は <code>Send-UdpText ポート番号 "送る文字"</code> です。応用フローの「UDP In :8000」へは、次のように送ります。</p>
+        <div class="code-block">Send-UdpText 8000 "Hello UDP"</div>
+        <p>Node-RED が別のパソコン（Raspberry Pi など）で動いているときは、最後に <code>-HostName</code> で送り先の IPv4 アドレスを指定します。指定しないと、PowerShell を開いているパソコン自身（127.0.0.1）へ送ります。</p>
+        <div class="code-block">Send-UdpText 8000 "Hello UDP" -HostName 192.168.1.20</div>
+        <p>UDP は送りっぱなしなので、送るだけのときは PowerShell の画面に何も表示されません。届いたかは、Node-RED の debug サイドバーで確かめます。返信を待つときは、最後に <code>-Wait</code> を付けます（例: <code>Send-UdpText 8002 "Hello" -Wait</code>）。<code>-Wait</code> を付けたときの表示の意味は次のとおりです。</p>
+        <table>
+            <tr><th>表示</th><th>意味</th></tr>
+            <tr><td>返信の文字</td><td>成功。送った文字が届き、返信が戻った</td></tr>
+            <tr><td>「既存の接続はリモート ホストに強制的に切断されました」を含む赤いエラー</td><td>そのポートで待ち受けているものが無い。フローをデプロイしたか、ポート番号が合っているかを確かめる</td></tr>
+            <tr><td>「一定の時間を過ぎても正しく応答しなかった」を含む赤いエラー</td><td>3秒以内に返信が無かった。返信する側の UDP Out のアドレスとポートが空欄（msg.ip と msg.port を使う）になっているかを確かめる</td></tr>
+            <tr><td>「言語モード」を含む赤いエラー（「この言語モードでは、コア型のみがサポートされています」など）</td><td>会社のパソコンなどで、PowerShell の機能が制限されている。演習に付けた「動作確認用フロー」で確かめる</td></tr>
+        </table>
+        <p>エラーの文言は、Windows の言語の設定によって英語で表示されることがあります（待ち受け無し: <code>forcibly closed</code>、時間切れ: <code>failed to respond</code>、制限: <code>Only core types are supported in this language mode</code>）。</p>
+        
+        
+        <h3>使用パターン</h3>
+        <p>応用フローの6つの部分を、パターンごとに紹介します。</p>
+
+        <h3>パターン1: 基本UDP送受信</h3>
+        <p><strong>用途:</strong> UDPメッセージの送受信</p>
+        <p>応用フローの「1. 受信（ポート8000）」「2. ユニキャスト送信」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">ユニキャスト送信</span>
+            <span class="arrow">→</span>
+            <span class="node node-udp-out">UDP Out (localhost:8000)</span>
+        </div>
+        <div class="node-example">
+            <span class="node node-udp-in">UDP In :8000</span>
+            <span class="branch">
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-debug">受信データ</span>
+                </span>
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-change">送信元情報をまとめる</span>
+                    <span class="arrow">→</span>
+                    <span class="node node-debug">送信元情報</span>
+                </span>
+            </span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>UDP In: 受信時に msg.ip, msg.port が設定される</li>
+            <li>UDP Out: 宛先アドレスとポートを指定</li>
+            <li>change ノードの JSONata <code>{"ip": ip, "port": port, "data": payload, "timestamp": $now()}</code> で、送り元の情報を1つのオブジェクトにまとめる</li>
+        </ul>
+
+        <h3>パターン2: ブロードキャスト送信</h3>
+        <p><strong>用途:</strong> 同一ネットワークへの一斉送信</p>
+        <p>応用フローの「3. ブロードキャスト送信」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">ブロードキャスト送信</span>
+            <span class="arrow">→</span>
+            <span class="node node-udp-out">UDP Broadcast</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>アドレス: 255.255.255.255 または サブネットのブロードキャスト（192.168.1.255）</li>
+            <li>同じサブネットの全デバイスにデータを一斉配信</li>
+            <li>送った自分の「UDP In :8000」にも届く。送り元（msg.ip）は 127.0.0.1 ではなく、自分の PC の LAN の IP アドレスになる</li>
+        </ul>
+
+        <h3>パターン3: JSONデータの送受信</h3>
+        <p><strong>用途:</strong> JSON形式データの送受信</p>
+        <p>応用フローの「4. JSON データの送受信（ポート8001）」を参照してください。</p>
+        <p>送る側:</p>
+        <div class="node-example">
+            <span class="node node-inject">JSON送信</span>
+            <span class="arrow">→</span>
+            <span class="node node-udp-out">UDP Out :8001</span>
+        </div>
+        <p>受ける側:</p>
+        <div class="node-example">
+            <span class="node node-udp-in">UDP In :8001 (JSON)</span>
+            <span class="arrow">→</span>
+            <span class="node node-json">文字列→オブジェクト</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">受信時刻と送信元を足す</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">JSON データ</span>
+        </div>
+        <p>受ける側（JSON として読めなかったとき）:</p>
+        <div class="node-example">
+            <span class="node node-catch">JSON として読めない</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">JSON として読めなかったもの</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>UDP で送れるのは文字（バイト）だけなので、オブジェクトは JSON の文字列にして送る。サンプルの inject は、JSON の文字列 <code>{"sensor":"temp","value":25.5,"unit":"C"}</code> を種類「文字列」で送る</li>
+            <li>受信時: json ノードでオブジェクトに戻す</li>
+            <li>JSON として読めない文字が届くと、json ノードがエラーを出す。catch ノードでそのエラーを受け取る（「JSONでない文字を送る」のボタンで試せる）</li>
+        </ul>
+
+        <h3 id="pattern-echo">パターン4: 受信元への返信（エコー）</h3>
+        <p><strong>用途:</strong> 受信した送信元へのエコー返信</p>
+        <p>応用フローの「5. 受信元への返信（エコー）（ポート8002）」を参照してください。</p>
+        <p>返信する側:</p>
+        <div class="node-example">
+            <span class="node node-udp-in">UDP In :8002</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">[ECHO] を付ける</span>
+            <span class="branch">
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-udp-out">UDP Reply (msg.ip/port)</span>
+                </span>
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-debug">エコー送信</span>
+                </span>
+            </span>
+        </div>
+        <p>試す側（8012 番から送り、8012 番で返信を受ける）:</p>
+        <div class="node-example">
+            <span class="node node-inject">エコーを頼む</span>
+            <span class="arrow">→</span>
+            <span class="node node-udp-out">8012番から localhost:8002 へ</span>
+        </div>
+        <div class="node-example">
+            <span class="node node-udp-in">UDP In :8012（返信を受ける）</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">クライアント側: エコーの返信</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>UDP Out のアドレス/ポートを空にすると msg.ip, msg.port を使用</li>
+            <li>受信したパケットの送信元に返信可能。UDP In が付けた msg.ip と msg.port は、change ノードを通っても残る</li>
+            <li>UDP Out の「ローカルポート」（アドレスの下のドロップダウン）を「ローカルポートを使用」にして、UDP In と同じ番号を入れると、返信を受けたのと同じポートから送る。既定の「ローカルポートをランダムに使用」では、送り元のポートが自動で決まり、UDP In の待ち受けポートとは別になる。返信を受ける側（nc や多くの機器）は、送った先と同じポートからの返信しか受け取らないことが多い</li>
+            <li>試す側も同じ考え方で、送る UDP Out のローカルポートを 8012 にし、8012 番の UDP In で返信を受ける（<a href="#two-ports">図で説明しています</a>）</li>
+        </ul>
+        <div class="warning">
+            <p><strong>⚠️ 同じポートの UDP In と UDP Out は、1つのソケットを使い回す</strong></p>
+            <p>UDP Out の「ローカルポートを使用」に UDP In と同じ番号を入れると、UDP Out は UDP In のソケットをそのまま使います。デプロイの種類を「変更したノード」にしていて、どちらか片方だけを変えてデプロイすると、片方だけが作り直され、UDP In が受信しなくなったり、返信が送られなくなったりします。デプロイボタンの右の ▼ で「全て」か「変更したフロー」を選んでデプロイします（Node-RED の既定は「全て」）。止まってしまったときは、同じメニューの「フローを再起動」で戻ります。</p>
+        </div>
+
+        <h3 id="pattern-periodic">パターン5: 定期的なセンサーデータ送信</h3>
+        <p><strong>用途:</strong> センサーデータの定期送信</p>
+        <p>応用フローの「6. 定期的なセンサーデータ送信（ポート8003）」を参照してください。</p>
+        <div class="warning">
+            <p><strong>⚠️ inject「3秒ごと」は、無効の状態で読み込まれます</strong></p>
+            <p>繰り返しを設定した inject は、デプロイした時点で動き始め、ボタンを押さなくても送り続けます。Node-RED を再起動しても再開し、止めるまで送信が続きます。そのため、このサンプルでは inject を無効にしてあります。試し方は次のとおりです。</p>
+            <ol>
+                <li>「3秒ごと」をダブルクリックし、編集画面の左下にある「無効」のボタンを押して「有効」に切り替え、「完了」を押す</li>
+                <li>デプロイする。debug サイドバーに「送信データ」と「受信側: センサーデータ」が3秒ごとに表示される</li>
+                <li>試し終わったら、同じ手順で「無効」に戻してデプロイする</li>
+            </ol>
+            <p>無効のままボタンを押すと、「ノードのアクションは無効になっています」と通知され、送信されません。</p>
+        </div>
+        <div class="tip">
+            💡 送り先は自分の PC（localhost）です。ブロードキャストで定期的に送ると、社内 LAN などの同じサブネットの全機器へ届き続けるため、このサンプルでは使いません。ブロードキャストは、1回ずつ送れる「3. ブロードキャスト送信」で試せます。
+        </div>
+        <div class="node-example">
+            <span class="node node-inject">3秒ごと<br><small>(最初は無効)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-change">センサーデータを作る</span>
+            <span class="branch">
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-udp-out">UDP Out (localhost:8003)</span>
+                </span>
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-debug">送信データ</span>
+                </span>
+            </span>
+        </div>
+        <div class="node-example">
+            <span class="node node-udp-in">UDP In :8003</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">受信側: センサーデータ</span>
+        </div>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>Inject の repeat 設定で定期実行</li>
+            <li>change ノードの JSONata で乱数の値を作り、<code>$string(...)</code> で JSON の文字列にして localhost へ送る</li>
+            <li>同じタブの「UDP In :8003」が受け取る。ほかの PC へ送るときは、UDP Out のアドレスを相手の IP アドレスに変え、相手の Node-RED に 8003 番の UDP In を置く</li>
+        </ul>
+
+        <h2 id="section6">📝 6. 演習問題</h2>
+        
+        <p><small>💡 以下の演習例に出てくる <code>localhost</code> はローカル環境での例です。共有クラウド環境などでは、ご利用のNode-REDエディタを開いているアドレスに置き換えてください。</small></p>
+        <p>演習1・2の成功の条件では、手元の端末から送って確かめる手順があります。Mac・Linux では <code>nc</code> を（送り先は <code>localhost</code> ではなく <code>127.0.0.1</code>。理由は<a href="#test-nc">netcat でのテスト例</a>）、Windows では PowerShell の <code>Send-UdpText</code> を使います（<a href="#test-powershell">Windows: PowerShell でのテスト例</a>で関数を作っておきます）。演習2でどちらも使えないときは、「🧪 動作確認用フロー」を自分のフローと一緒にデプロイして確かめます。</p>
+        <p>演習1〜4は1台のNode-REDの中で完結します。演習5は2人1組で、社内LANにある相手のNode-REDと通信します。</p>
+
+        <div class="exercise">
+            <h3>演習1: UDPメッセージの送受信 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>📋 課題:</strong> ポート9000でUDPパケットを受信し、デバッグサイドバーに表示してください。同時に、送信ノードでテストメッセージを送れるようにしてください。</p>
+            <p><strong>💼 使いどころ:</strong> 指定したポートに他の機器からデータが正しく届くかを確認する場面で使います。</p>
+            
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED（送信側）</div>
+                    <div class="sys-role">localhost:9000 へ<br>テストメッセージを送る<br>（同じNode-RED内）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">ポート9000 へ テストメッセージ &rarr;</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED（受信側）</div>
+                    <div class="sys-role">9000番で待ち受け<br>Debugに表示する<br>（同じNode-RED内）</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>UDP In: ポート 9000 で待ち受け</li>
+                <li>UDP Out: localhost:9000 にテストメッセージ送信</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>Inject ボタンを押すとデバッグパネルに「Hello UDP!」が表示される</li>
+                <li>デバッグパネルのノードステータスに送信元のIPアドレスが表示される</li>
+                <li><code>echo "test" | nc -u -w1 127.0.0.1 9000</code>（Windows の PowerShell では <code>Send-UdpText 9000 "test"</code>）を実行してもデバッグパネルに受信データが表示される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>UDP In ノード:</strong></p>
+                <ul>
+                    <li>待ち受け: UDPメッセージ</li>
+                    <li>ポート: 9000</li>
+                    <li>出力: 文字列</li>
+                </ul>
+                <p><strong>UDP Out ノード:</strong></p>
+                <ul>
+                    <li>アドレス: localhost</li>
+                    <li>ポート: 9000</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "udp_ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "udp_ex1_udp_in", "type": "udp in", "z": "udp_ex1_tab", "name": "UDP In :9000", "iface": "", "port": "9000", "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "x": 170, "y": 100, "wires": [["udp_ex1_debug"]]},
+    {"id": "udp_ex1_debug", "type": "debug", "z": "udp_ex1_tab", "name": "受信データ", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "ip", "statusType": "msg", "x": 390, "y": 100, "wires": []},
+    {"id": "udp_ex1_inject", "type": "inject", "z": "udp_ex1_tab", "name": "テスト送信", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "Hello UDP!", "payloadType": "str", "x": 170, "y": 180, "wires": [["udp_ex1_udp_out"]]},
+    {"id": "udp_ex1_udp_out", "type": "udp out", "z": "udp_ex1_tab", "name": "UDP Out", "addr": "localhost", "iface": "", "port": "9000", "ipv": "udp4", "outport": "", "base64": false, "multicast": "false", "x": 380, "y": 180, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: 送信元への返信 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>📋 課題:</strong> 受信したデータに「[REPLY]」を付けて、送信元に返信してください。</p>
+            <p><strong>💼 使いどころ:</strong> 送信元まで正しく届いているかを、内容を変えた返信で確認する場面で使います。</p>
+            
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">送信元</div>
+                    <div class="sys-role">nc / PowerShell など<br>（ガイドのコマンドを使う）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">ポート9001 へ "Hello" &rarr;</div>
+                    <div class="sys-res">&larr; [REPLY] Hello</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">受信側<br>9001番で待ち受け<br>送信元へ返信する</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ポート: 9001</li>
+                <li>受信: <code>Hello</code></li>
+                <li>返信: <code>[REPLY] Hello</code></li>
+                <li>返信の送り元のポート: 9001（受けたのと同じポートから送り返す）</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li><code>echo "Hello" | nc -u -w1 127.0.0.1 9001</code>（Windows の PowerShell では <code>Send-UdpText 9001 "Hello" -Wait</code>）を実行すると「[REPLY] Hello」が返ってくる</li>
+                <li>異なるメッセージを送っても、常に「[REPLY] 」が先頭に付いて返ってくる</li>
+                <li>返信が送信元の IP アドレスとポートに対して送られている（送信元に届く）</li>
+            </ul>
+            <details>
+                <summary>🧪 動作確認用フロー（nc も PowerShell も使えないとき）</summary>
+                <p>自作のフロー（または解答例フロー）と一緒にデプロイし、inject のボタンを押します。UDP Out ノードが送り元のポートを 9011 番にして localhost:9001 へ送り、9011 番に戻ってきた返信を debug サイドバーに「クライアント側: 返信」として表示します。確かめるためのフローで、演習で作るものではありません。送り先は UDP Out ノードの「アドレス」と「ポート」、送り元のポートは、アドレスの下の欄が「ローカルポートを使用」と 9011 になっていることで確かめられます。</p>
+                <div class="flow-json">[
+    {"id": "udpchk2_tab", "type": "tab", "label": "演習2 動作確認", "disabled": false, "info": "", "env": []},
+    {"id": "udpchk2_comment", "type": "comment", "z": "udpchk2_tab", "name": "9011番から localhost:9001 の自作のフローへ送り、9011番で返信を受ける", "info": "", "x": 290, "y": 40, "wires": []},
+    {"id": "udpchk2_udp_in", "type": "udp in", "z": "udpchk2_tab", "name": "UDP In :9011（返信を受ける）", "iface": "", "port": "9011", "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "x": 200, "y": 160, "wires": [["udpchk2_debug"]]},
+    {"id": "udpchk2_debug", "type": "debug", "z": "udpchk2_tab", "name": "クライアント側: 返信", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "statusVal": "", "statusType": "auto", "x": 460, "y": 160, "wires": []},
+    {"id": "udpchk2_inject", "type": "inject", "z": "udpchk2_tab", "name": "Hello を送る", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "Hello", "payloadType": "str", "x": 150, "y": 100, "wires": [["udpchk2_udp_out"]]},
+    {"id": "udpchk2_udp_out", "type": "udp out", "z": "udpchk2_tab", "name": "9011番から localhost:9001 へ", "addr": "localhost", "iface": "", "port": "9001", "ipv": "udp4", "outport": "9011", "base64": false, "multicast": "false", "x": 410, "y": 100, "wires": []}
+]</div>
+            </details>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Change ノード:</strong></p>
+                <div class="code-block">// msg.payload に「[REPLY] 」を先頭に付ける
+// ルール: msg.payload を「値の代入」で設定
+// 型: JSONata式
+// 式: "[REPLY] " & msg.payload
+// ※ msg.ip と msg.port はそのまま保持される</div>
+                <p><strong>UDP Out ノード:</strong></p>
+                <ul>
+                    <li>アドレス: 空欄（msg.ip を使用）</li>
+                    <li>ポート: 空欄（msg.port を使用）</li>
+                    <li>ローカルポート（アドレスの下のドロップダウン）: 「ローカルポートを使用」にして、右の欄に 9001（受けたのと同じポートから返信する。nc は、送った先と同じポートからの返信しか表示しない。既定の「ローカルポートをランダムに使用」のままだと、PowerShell と動作確認用フローには返信が届くが、nc には表示されない）</li>
+                </ul>
+                <p>UDP In と UDP Out が同じ 9001 番のソケットを使うため、片方だけを変えて「変更したノード」でデプロイすると止まります（<a href="#pattern-echo">パターン4</a>の注意を参照）。</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "udp_ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "udp_ex2_udp_in", "type": "udp in", "z": "udp_ex2_tab", "name": "UDP In :9001", "iface": "", "port": "9001", "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "x": 170, "y": 100, "wires": [["udp_ex2_change"]]},
+    {"id": "udp_ex2_change", "type": "change", "z": "udp_ex2_tab", "name": "返信作成", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "\"[REPLY] \" &amp; msg.payload", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 370, "y": 100, "wires": [["udp_ex2_udp_out"]]},
+    {"id": "udp_ex2_udp_out", "type": "udp out", "z": "udp_ex2_tab", "name": "UDP Reply", "addr": "", "iface": "", "port": "", "ipv": "udp4", "outport": "9001", "base64": false, "multicast": "false", "x": 560, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: 複数デバイスからのデータ集約 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>📋 課題:</strong> 複数のデバイス（シミュレート）からJSONデータを受信し、デバイスIDごとに最新値を保持してください。</p>
+            <p><strong>💼 使いどころ:</strong> 複数の機器から届くデータを、機器IDごとの最新値に整理して保持する場面で使います。</p>
+            
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED（デバイス役）</div>
+                    <div class="sys-role">dev-001 と dev-002 の<br>データを送る<br>（同じNode-RED内）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">ポート9002 へ {"deviceId":..,"value":..} &rarr;</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED（集約側）</div>
+                    <div class="sys-role">9002番で待ち受け<br>デバイスIDごとに<br>最新値を保持する</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>ポート: 9002</li>
+                <li>受信データ: <code>{"deviceId":"dev-001","value":25}</code></li>
+                <li>デバイスごとの最新値を flow コンテキストに保存</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>「dev-001」ボタンと「dev-002」ボタンをそれぞれ押すとデバッグパネルに最新のデバイス一覧が表示される</li>
+                <li>データ集約ノードのステータスに「N devices」（N=登録済みデバイス数）が表示される</li>
+                <li>同じデバイスIDで複数回送信すると、一覧では重複せず最新値に更新される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>デバイスIDごとの一覧を flow コンテキストに積み上げ、登録数をステータスに出すため、解答例は Function ノード1つで書いています。処理の意味はコメントで説明しています。</p>
+                <p><strong>Function ノード:</strong></p>
+                <div class="code-block">try {
+    // 受信した文字列（JSON形式）をオブジェクトに変換する
+    const data = JSON.parse(msg.payload);
+    // flowコンテキストから、これまでのデバイス一覧を読み出す（無ければ空のオブジェクト）
+    const devices = flow.get('devices') || {};
+
+    // デバイスIDをキーにして最新値で上書きする。同じIDは重複せず更新される
+    devices[data.deviceId] = {
+        value: data.value,
+        lastSeen: new Date().toISOString(),
+        ip: msg.ip  // 送信元のIPアドレス（UDP In が付ける）
+    };
+
+    // 一覧を flowコンテキストへ書き戻し、Debug で見られるよう msg.devices にも入れる
+    flow.set('devices', devices);
+    msg.devices = devices;
+
+    // ノードの下のステータスに登録済みデバイス数を表示する
+    node.status({fill: "green", shape: "dot", text: Object.keys(devices).length + " devices"});
+} catch(e) {
+    // JSONとして読めなかったときは、エラー内容を msg.error に入れて赤いステータスを出す
+    msg.error = e.message;
+    node.status({fill: "red", shape: "ring", text: "Error"});
+}
+return msg;</div>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "udp_ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "udp_ex3_udp_in", "type": "udp in", "z": "udp_ex3_tab", "name": "UDP In :9002", "iface": "", "port": "9002", "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "x": 170, "y": 100, "wires": [["udp_ex3_func"]]},
+    {"id": "udp_ex3_func", "type": "function", "z": "udp_ex3_tab", "name": "データ集約", "func": "try {\n    // 受信した文字列（JSON形式）をオブジェクトに変換する\n    const data = JSON.parse(msg.payload);\n    // flowコンテキストから、これまでのデバイス一覧を読み出す（無ければ空のオブジェクト）\n    const devices = flow.get('devices') || {};\n\n    // デバイスIDをキーにして最新値で上書きする。同じIDは重複せず更新される\n    devices[data.deviceId] = {\n        value: data.value,\n        lastSeen: new Date().toISOString(),\n        ip: msg.ip  // 送信元のIPアドレス（UDP In が付ける）\n    };\n\n    // 一覧を flowコンテキストへ書き戻し、Debug で見られるよう msg.devices にも入れる\n    flow.set('devices', devices);\n    msg.devices = devices;\n\n    // ノードの下のステータスに登録済みデバイス数を表示する\n    node.status({fill: \"green\", shape: \"dot\", text: Object.keys(devices).length + \" devices\"});\n} catch(e) {\n    // JSONとして読めなかったときは、エラー内容を msg.error に入れて赤いステータスを出す\n    msg.error = e.message;\n    node.status({fill: \"red\", shape: \"ring\", text: \"Error\"});\n}\nreturn msg;", "outputs": 1, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [], "x": 370, "y": 100, "wires": [["udp_ex3_debug"]]},
+    {"id": "udp_ex3_debug", "type": "debug", "z": "udp_ex3_tab", "name": "デバイス一覧", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "devices", "targetType": "msg", "x": 570, "y": 100, "wires": []},
+    {"id": "udp_ex3_inject1", "type": "inject", "z": "udp_ex3_tab", "name": "dev-001", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "{\"deviceId\":\"dev-001\",\"value\":25}", "payloadType": "str", "x": 160, "y": 200, "wires": [["udp_ex3_udp_out"]]},
+    {"id": "udp_ex3_inject2", "type": "inject", "z": "udp_ex3_tab", "name": "dev-002", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "{\"deviceId\":\"dev-002\",\"value\":30}", "payloadType": "str", "x": 160, "y": 240, "wires": [["udp_ex3_udp_out"]]},
+    {"id": "udp_ex3_udp_out", "type": "udp out", "z": "udp_ex3_tab", "name": "UDP Out", "addr": "localhost", "iface": "", "port": "9002", "ipv": "udp4", "outport": "", "base64": false, "multicast": "false", "x": 360, "y": 220, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: ブロードキャストによるデバイス発見 <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>📋 課題:</strong> 「DISCOVER」ブロードキャストを送信し、応答したデバイスを一覧表示するシステムを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> ブロードキャストで問い合わせを送り、応答した機器を一覧にして把握する場面で使います。</p>
+            
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED（発見側）</div>
+                    <div class="sys-role">DISCOVER を<br>ブロードキャストし<br>応答を集めて一覧にする</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">ポート9003 へ DISCOVER をブロードキャスト &rarr;</div>
+                    <div class="sys-res">&larr; 自デバイスの情報</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED（デバイス側）</div>
+                    <div class="sys-role">DISCOVER を受け取り<br>自分の情報を返す<br>（同じNode-RED内）</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>発見側: ポート9003にブロードキャスト「DISCOVER」を送信</li>
+                <li>デバイス側: 「DISCOVER」受信時に自デバイス情報を返信</li>
+                <li>発見側: 応答を収集して一覧表示</li>
+                <li>発見側とデバイス側は、それぞれの UDP In（どちらも 9003 番）から始まる別々の流れにする</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>「DISCOVER送信」ボタンを押すと自デバイスからの応答がデバッグパネルに表示される</li>
+                <li>受信した応答メッセージに <code>deviceId</code> やデバイス情報が含まれている</li>
+                <li>デバイス側は「DISCOVER」にだけ返信し、発見側は応答（「DISCOVER」以外）だけを発見リストに加える</li>
+                <li>ボタンを押すたびに発見リストがリセットされ、再収集が行われる</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>「発見側」と「デバイス側」を、同じタブの中に別々の流れとして作ります。実際には別々の機器で動く処理なので、UDP In もそれぞれに置きます（どちらも 9003 番）。Node-RED の中では、同じ番号の UDP In を複数置けます。1つの受信口を共有し、9003 番に届いたデータは、どちらの UDP In からも出てきます。このため、それぞれの UDP In の直後に Switch ノードを置き、自分の役割に関係するデータだけを通します。デプロイすると Node-RED のログに「udp: 既に9003番ポートが使用されています」と出ますが、受信口を共有していることの知らせで、エラーではありません。</p>
+                <p><strong>DISCOVER の送信:</strong> UDP Out の「送信」で「ブロードキャストメッセージ」を選び、ポートに 9003、アドレスに <code>255.255.255.255</code> を入れます。「送信」が「UDPメッセージ」のままだと、ブロードキャストのアドレスへは送れません。</p>
+                <p><strong>デバイス側:</strong> Switch ノードで「DISCOVER」だけを通し（デバイス側の UDP In には、自分が返した応答も届きます）、自デバイス情報を返信します。Change ノードで <code>msg.payload</code> に情報のオブジェクトを組み立て、JSON ノード（「常にJSON文字列に変換」）で文字列にしてから UDP Out に渡します。UDP Out はオブジェクトをそのままでは送れません（<code>[object Object]</code> という文字列になります）。返信先は、受信した msg に入っている <code>msg.ip</code> と <code>msg.port</code> です。ブロードキャストの UDP Out は、同じ 9003 番の UDP In の受信口を使って送るので、<code>msg.port</code> は 9003 になり、返信は発見側の UDP In に届きます。</p>
+                <p><strong>発見側:</strong> Switch ノードで「DISCOVER」以外だけを通し（発見側の UDP In には、自分がブロードキャストした「DISCOVER」も届きます）、応答を収集してリスト化します。収集は、JSON の解析・種類の確認・flow コンテキストへの追加・ステータス表示を1か所で行うため、解答例では Function ノードで書き、処理の意味をコメントで説明しています。</p>
+                <p><strong>リストのリセット:</strong> DISCOVER を送るときに、Change ノードの「値の代入」で <code>flow.discoveredDevices</code> に「JSON」型の <code>{}</code>（空のオブジェクト）を入れます。</p>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "udp_ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "udp_ex4_comment1", "type": "comment", "z": "udp_ex4_tab", "name": "【発見側（DISCOVER送信と応答収集）】", "info": "DISCOVER をブロードキャストし、デバイスからの応答を集めて一覧にする。\n発見側の UDP In には、自分が送った DISCOVER も届くので、switch で DISCOVER 以外だけを通す。", "x": 220, "y": 40, "wires": []},
+    {"id": "udp_ex4_inject_discover", "type": "inject", "z": "udp_ex4_tab", "name": "DISCOVER送信", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "DISCOVER", "payloadType": "str", "x": 180, "y": 100, "wires": [["udp_ex4_change_clear", "udp_ex4_udp_broadcast"]]},
+    {"id": "udp_ex4_change_clear", "type": "change", "z": "udp_ex4_tab", "name": "リストクリア", "rules": [{"t": "set", "p": "discoveredDevices", "pt": "flow", "to": "{}", "tot": "json"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 390, "y": 100, "wires": [[]]},
+    {"id": "udp_ex4_udp_broadcast", "type": "udp out", "z": "udp_ex4_tab", "name": "Broadcast :9003", "addr": "255.255.255.255", "iface": "", "port": "9003", "ipv": "udp4", "outport": "", "base64": false, "multicast": "broad", "x": 400, "y": 140, "wires": []},
+    {"id": "udp_ex4_udp_in_collect", "type": "udp in", "z": "udp_ex4_tab", "name": "UDP In :9003（発見側）", "iface": "", "port": "9003", "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "x": 200, "y": 220, "wires": [["udp_ex4_switch_collect"]]},
+    {"id": "udp_ex4_switch_collect", "type": "switch", "z": "udp_ex4_tab", "name": "DISCOVER以外を通す", "property": "payload", "propertyType": "msg", "rules": [{"t": "neq", "v": "DISCOVER", "vt": "str"}], "checkall": "true", "repair": false, "outputs": 1, "x": 450, "y": 220, "wires": [["udp_ex4_func_collect"]]},
+    {"id": "udp_ex4_func_collect", "type": "function", "z": "udp_ex4_tab", "name": "応答収集", "func": "try {\n    // 受信した文字列（JSON形式）をオブジェクトに変換する\n    const data = JSON.parse(msg.payload);\n    // デバイスからの応答（DEVICE_INFO）だけを集める\n    if (data.type === \"DEVICE_INFO\") {\n        // これまでに見つかったデバイスの一覧を読み出し、デバイスIDをキーに追加する\n        const devices = flow.get('discoveredDevices') || {};\n        devices[data.deviceId] = {\n            name: data.name,\n            ip: msg.ip,  // 応答してきたデバイスのIPアドレス\n            timestamp: data.timestamp\n        };\n        flow.set('discoveredDevices', devices);\n        msg.devices = devices;\n        // 見つかった台数をステータスに表示する\n        node.status({fill: \"green\", shape: \"dot\", text: Object.keys(devices).length + \" found\"});\n        return msg;\n    }\n} catch(e) {\n    // JSONとして読めないデータは無視する\n}\n// DEVICE_INFO 以外は下流へ流さない\nreturn null;", "outputs": 1, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [], "x": 660, "y": 220, "wires": [["udp_ex4_debug"]]},
+    {"id": "udp_ex4_debug", "type": "debug", "z": "udp_ex4_tab", "name": "発見デバイス", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "devices", "targetType": "msg", "x": 850, "y": 220, "wires": []},
+    {"id": "udp_ex4_comment2", "type": "comment", "z": "udp_ex4_tab", "name": "【デバイス側（応答）】", "info": "DISCOVER を受け取ったら、自分の情報を送り元へ返す。\n実際には発見側とは別の機器で動く処理。この演習では同じ Node-RED の中に置く。", "x": 160, "y": 320, "wires": []},
+    {"id": "udp_ex4_udp_in", "type": "udp in", "z": "udp_ex4_tab", "name": "UDP In :9003（デバイス側）", "iface": "", "port": "9003", "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "x": 210, "y": 380, "wires": [["udp_ex4_switch"]]},
+    {"id": "udp_ex4_switch", "type": "switch", "z": "udp_ex4_tab", "name": "DISCOVERだけ通す", "property": "payload", "propertyType": "msg", "rules": [{"t": "eq", "v": "DISCOVER", "vt": "str"}], "checkall": "true", "repair": false, "outputs": 1, "x": 450, "y": 380, "wires": [["udp_ex4_change_info"]]},
+    {"id": "udp_ex4_change_info", "type": "change", "z": "udp_ex4_tab", "name": "デバイス情報を作る", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"type\":\"DEVICE_INFO\",\"deviceId\":\"\",\"name\":\"Node-RED Device\"}", "tot": "json"}, {"t": "set", "p": "payload.deviceId", "pt": "msg", "to": "\"my-device-\" &amp; $floor($random() * 1000)", "tot": "jsonata"}, {"t": "set", "p": "payload.timestamp", "pt": "msg", "to": "iso", "tot": "date"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 670, "y": 380, "wires": [["udp_ex4_json_info"]]},
+    {"id": "udp_ex4_json_info", "type": "json", "z": "udp_ex4_tab", "name": "JSON文字列に変換", "property": "payload", "action": "str", "pretty": false, "x": 880, "y": 380, "wires": [["udp_ex4_udp_reply"]]},
+    {"id": "udp_ex4_udp_reply", "type": "udp out", "z": "udp_ex4_tab", "name": "Reply", "addr": "", "iface": "", "port": "", "ipv": "udp4", "outport": "", "base64": false, "multicast": "false", "x": 1070, "y": 380, "wires": []}
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習5: 2人でUDP通信する（社内LAN） <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>📋 課題:</strong> 2人1組になり、片方が受けて返信する側、もう片方が送って返信を受ける側を作って、社内LAN越しにUDPで通信してください。ここまでの演習は1台のNode-REDの中で完結していましたが、この演習では相手のNode-REDへ、実際にネットワークを越えて送ります。</p>
+            <p><strong>💼 使いどころ:</strong> 別の機器（センサーや装置、別のパソコンで動くNode-REDなど）へUDPでデータを送り、その機器からの返事を受け取る場面で使います。</p>
+
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">Bさんが作る</span></div>
+                    <div class="sys-name">Bさんの Node-RED</div>
+                    <div class="sys-role">送る側<br>9005番から相手の9004番へ送り<br>9005番で返信を待ち受ける</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">(AさんのIP):9004 へ "こんにちは、Bです" &rarr;</div>
+                    <div class="sys-res">&larr; (BさんのIP):9005 へ "Aさんが受け取りました: こんにちは、Bです"</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">Aさんが作る</span></div>
+                    <div class="sys-name">Aさんの Node-RED</div>
+                    <div class="sys-role">受けて返信する側<br>9004番で待ち受け<br>送ってきた相手へ返信する</div>
+                </div>
+            </div>
+            <p>UDP には接続がありません。TCP のように、送った接続の上で返信が戻ってくるわけではないので、返信を受け取るには、Bさんも自分のポート（9005番）で待ち受けておきます。</p>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>受けて返信する担当（Aさん）: UDP In でポート 9004 を待ち受ける。受け取った文字の前に「（自分の名前）が受け取りました: 」を付け、送ってきた相手（<code>msg.ip</code> と <code>msg.port</code>）へ UDP Out で返す。返信は、受けたのと同じ 9004 番から送る（演習2と同じ）</li>
+                <li>Aさんは、受け取った文字と、送ってきた相手のIPアドレス（<code>msg.ip</code>）をデバッグパネルで確かめられるようにする</li>
+                <li>送る担当（Bさん）: Inject でトリガーし、UDP Out で（AさんのIPアドレス）のポート 9004 へ送る。送り元のポートは 9005 にする</li>
+                <li>Bさんは UDP In でポート 9005 を待ち受け、届いた返信を Debug に表示する</li>
+                <li>通信できたら、Aさんが自分のタブ（「演習5 受けて返信する側」）を無効にしてデプロイし、Bさんがもう一度送って、何が起きるかを確かめる</li>
+                <li>最後に役割を入れ替え、両方を体験する</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>Bさんのデバッグパネルに、「Aさんが受け取りました: こんにちは、Bです」のように、Aさんの名前が付いた返信が表示される</li>
+                <li>Aさんのデバッグパネルに Bさんが送った文字が表示され、debug ノードの下に BさんのIPアドレスが表示される</li>
+                <li>Aさんのタブを無効にしたあと Bさんが送ると、Bさんの画面にはエラーが出ず、返信も来ない（AさんのPCはLANにつながったまま、タブを無効にしただけの場合）。UDP は届いたかを確かめないので、送った側は相手が受け取ったかどうかを知らないことを説明できる</li>
+                <li>役割を入れ替えても同じように通信できる</li>
+            </ul>
+
+            <div class="warning">
+                <strong>⚠️ 注意:</strong> この演習で開くポートには、認証も暗号化もありません。IPアドレスとポート番号を知っていれば、同じLANにいる誰でも送れます。Aさんのフローは、届いたものに返信するため、送り元を偽ったデータにも返信してしまいます。社内LANでの学習に限って行い、終わったら両方のフローを削除するか無効にしてデプロイし、ポートを閉じてください。
+            </div>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>自分のIPアドレスの調べ方:</strong> Windows は <code>ipconfig</code> の「IPv4 アドレス」、ラズパイ・Linux は <code>hostname -I</code>。Mac の <code>hostname</code> には <code>-I</code> が無いため、「システム設定」の「ネットワーク」で、使っている接続（Wi-Fi など）の「詳細」を開き、「TCP/IP」の「IPアドレス」を見ます。詳しくは<a href="nodered-local-pi-exercise-guide.html#common">ローカル/ラズパイ演習ガイドの共通の準備</a>を参照してください。</p>
+                <p><strong>待ち受けるアドレスの設定は不要:</strong> UDP In は、アドレスを限らずにポートを開きます。そのため設定を変えなくても、他のPCから届きます。</p>
+                <p><strong>ファイアウォール:</strong> Windows では Defender ファイアウォールが受信をブロックすることがあります。初回の待ち受け時に出る許可ダイアログで許可するか、受信するポートを許可してください（<a href="nodered-local-pi-exercise-guide.html#win">Windows編</a>）。UDP では、Aさん（9004番）だけでなく、返信を受けるBさん（9005番）も受信側になります。</p>
+                <p><strong>受けて返信する担当（Aさん）のノード:</strong></p>
+                <ul>
+                    <li>UDP In: ポート 9004、出力「文字列」</li>
+                    <li>Change: <code>msg.payload</code> を「値の代入」で設定し、型は JSONata 式、式は <code>"Aさんが受け取りました: " &amp; msg.payload</code>。<code>msg.ip</code> と <code>msg.port</code> はそのまま残る</li>
+                    <li>UDP Out: アドレスとポートは空欄（<code>msg.ip</code> と <code>msg.port</code> を使う）。アドレスの下のドロップダウンを「ローカルポートを使用」にして、右の欄に 9004</li>
+                    <li>Debug: 「ノードステータス」に <code>msg.ip</code> を表示すると、送ってきた相手のIPアドレスがノードの下に出る</li>
+                </ul>
+                <p><strong>送る担当（Bさん）のノード:</strong></p>
+                <ul>
+                    <li>UDP Out: アドレス（AさんのIPアドレス）、ポート 9004。アドレスの下のドロップダウンを「ローカルポートを使用」にして、右の欄に 9005</li>
+                    <li>UDP In: ポート 9005、出力「文字列」</li>
+                </ul>
+                <p>Bさんの UDP Out の送り元を 9005 にするのは、Aさんの返信の宛先（<code>msg.port</code>）が 9005 になるようにするためです。既定の「ローカルポートをランダムに使用」のままだと、送り元のポートが自動で決まり、返信はBさんの UDP In（9005番）に届きません。</p>
+                <p>どちらの PC でも、同じ番号の UDP In と UDP Out は1つのソケットを使います。片方だけを変えて「変更したノード」でデプロイすると止まります（<a href="#pattern-echo">パターン4</a>の注意を参照）。</p>
+                <p><strong>つながらないときの切り分け順:</strong></p>
+                <ol>
+                    <li>Aさん自身が、自分のPCから送って返信を得られるか。Mac・Linux では <code>echo "Hello" | nc -u -w1 127.0.0.1 9004</code>、Windows の PowerShell では <code>Send-UdpText 9004 "Hello" -Wait</code>。返信が得られなければAさんのフロー側の問題（デプロイ忘れ、ポート番号の違い、UDP Out のアドレスとポートが空欄でない、ローカルポートが 9004 でない）。</li>
+                    <li>Bさんが自分のPCから、Aさんへ送って返信を得られるか。Mac・Linux では <code>echo "Hello" | nc -u -w1 （AさんのIP） 9004</code>、Windows の PowerShell では <code>Send-UdpText 9004 "Hello" -HostName （AさんのIP） -Wait</code>。返信が得られなければ、ネットワークかAさん側のファイアウォールの問題。PowerShell の表示の意味は<a href="#test-powershell">Windows: PowerShell でのテスト例</a>の表を参照してください。</li>
+                    <li>端末からは返信が得られるのに、Bさんの Node-RED にだけ届かないなら、Bさんの UDP Out のローカルポートが 9005 になっているか、UDP In が 9005 番か、Bさん側のファイアウォールが 9005 番の受信を止めていないかを確かめる。Aさんのデバッグパネルに届いていれば、行きの経路は通じている。</li>
+                </ol>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー（受けて返信する担当・Aさん）</summary>
+                <p>「返信を作る」Change ノードの式にある「Aさん」を、自分の名前に書き換えてください。</p>
+                <div class="flow-json">[
+    {"id": "udp_ex5s_tab", "type": "tab", "label": "演習5 受けて返信する側"},
+    {"id": "udp_ex5s_udp_in", "type": "udp in", "z": "udp_ex5s_tab", "name": "UDP In :9004", "iface": "", "port": "9004", "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "x": 170, "y": 100, "wires": [["udp_ex5s_change", "udp_ex5s_debug"]]},
+    {"id": "udp_ex5s_change", "type": "change", "z": "udp_ex5s_tab", "name": "返信を作る", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "\"Aさんが受け取りました: \" &amp; msg.payload", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 370, "y": 100, "wires": [["udp_ex5s_udp_out"]]},
+    {"id": "udp_ex5s_udp_out", "type": "udp out", "z": "udp_ex5s_tab", "name": "9004番から返信", "addr": "", "iface": "", "port": "", "ipv": "udp4", "outport": "9004", "base64": false, "multicast": "false", "x": 580, "y": 100, "wires": []},
+    {"id": "udp_ex5s_debug", "type": "debug", "z": "udp_ex5s_tab", "name": "受けた側: 受信", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "ip", "statusType": "msg", "x": 380, "y": 140, "wires": []}
+]</div>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー（送る担当・Bさん）</summary>
+                <p>UDP Out ノードの「アドレス」を、Aさんから聞いたIPアドレスに書き換えてください（下の例は <code>192.168.1.10</code>）。送る文字は Inject ノードの <code>msg.payload</code> で変えられます。</p>
+                <div class="flow-json">[
+    {"id": "udp_ex5c_tab", "type": "tab", "label": "演習5 送る側"},
+    {"id": "udp_ex5c_inject", "type": "inject", "z": "udp_ex5c_tab", "name": "送る", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "こんにちは、Bです", "payloadType": "str", "x": 150, "y": 100, "wires": [["udp_ex5c_udp_out"]]},
+    {"id": "udp_ex5c_udp_out", "type": "udp out", "z": "udp_ex5c_tab", "name": "9005番から相手の9004番へ", "addr": "192.168.1.10", "iface": "", "port": "9004", "ipv": "udp4", "outport": "9005", "base64": false, "multicast": "false", "x": 380, "y": 100, "wires": []},
+    {"id": "udp_ex5c_udp_in", "type": "udp in", "z": "udp_ex5c_tab", "name": "UDP In :9005（返信を受ける）", "iface": "", "port": "9005", "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "x": 200, "y": 160, "wires": [["udp_ex5c_debug"]]},
+    {"id": "udp_ex5c_debug", "type": "debug", "z": "udp_ex5c_tab", "name": "送った側: 相手の返信", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "statusVal": "", "statusType": "auto", "x": 470, "y": 160, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section7">✅ 7. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>🎯 重要ポイント:</strong></p>
+            <ul>
+                <li><strong>コネクションレス</strong>：接続確立不要で即座に送信可能</li>
+                <li><strong>信頼性なし</strong>：パケットロスや順序逆転の可能性があることを考慮</li>
+                <li><strong>ブロードキャスト</strong>：255.255.255.255 または サブネットのブロードキャストアドレス（例 192.168.1.255）</li>
+                <li><strong>返信</strong>：msg.ip と msg.port を使って送信元に返信可能</li>
+                <li><strong>用途</strong>：センサーデータ、発見プロトコル、リアルタイム通信</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>⚠️ 注意事項:</strong></p>
+            <ul>
+                <li><strong>信頼性が必要な場合はTCPを使用</strong></li>
+                <li><strong>ブロードキャスト</strong>は同一サブネット内でのみ有効</li>
+                <li><strong>ファイアウォール</strong>設定でUDPポートを開放</li>
+                <li><strong>パケットサイズ</strong>：<a href="#term-mtu">MTU</a>（通常1500バイト）を超えると分割される</li>
+            </ul>
+        </div>
+        
+        <h2 id="section8">🔧 8. トラブルシューティング</h2>
+        
+        <table>
+            <tr><th>症状</th><th>原因</th><th>解決方法</th></tr>
+            <tr><td>データが届かない</td><td>ファイアウォール/ポート未開放</td><td>FW設定確認、別ポート試行</td></tr>
+            <tr><td>ブロードキャストが届かない</td><td>異なるサブネット/ルーター越え</td><td>同一サブネット内で使用</td></tr>
+            <tr><td>データが途中で切れる</td><td><a href="#term-mtu">MTU</a> 超過</td><td>データサイズを小さくする（安全圏は 1472 バイト以下）</td></tr>
+            <tr><td>文字化け</td><td>エンコーディング不一致</td><td>UTF-8で統一</td></tr>
+            <tr><td>返信が届かない</td><td>msg.ip/port が未設定</td><td>受信時のmsg.ip/portを保持</td></tr>
+            <tr><td>相手は受信しているのに、返信が自分の UDP In に届かない</td><td>送る UDP Out のローカルポートがランダムのままで、差出人の番号が UDP In と違う</td><td>「ローカルポートを使用」に UDP In の番号を入れる（<a href="#two-ports">図</a>）</td></tr>
+        </table>
+        
+        <h2 id="section9">🏭 9. 実務活用例</h2>
+        
+        <h3>ケース1: センサーデータ収集</h3>
+        <p>複数のIoTセンサーからUDPでデータを受信。多少のデータロスが許容できる場合に最適。</p>
+        
+        <h3>ケース2: デバイス発見（Discovery）</h3>
+        <p>ネットワーク上のデバイスをブロードキャストで発見。mDNS/Bonjourと同様の機能を実装可能。</p>
+        
+        <h3>ケース3: リアルタイム通知</h3>
+        <p>即時性が重要な通知システム。低レイテンシ（＝送信してから相手に届くまでの遅延時間が短いこと）が求められる場合に有効。</p>
+        
+        <h3>ケース4: Raspberry Pi 間の軽量通信</h3>
+        <p>同一ネットワーク内の複数Raspberry Piでセンサーデータを共有。</p>
+
+        <h2 id="section10">📘 10. 用語集（UDP 固有の用語）</h2>
+        <p>UDP はシンプルなプロトコルですが、配信形態（ユニキャスト / マルチキャスト / ブロードキャスト）や信頼性の用語で混乱しやすい点があります。<strong>データグラム・パケット・ソケット・ポート</strong>などは <a href="nodered-network-basics-guide.html#glossary">通信の基礎ガイドの用語集</a> を参照してください。</p>
+
+        <h3 id="term-connectionless">📭 コネクションレス（connectionless）</h3>
+        <p><strong>「接続を張らずに、いきなり荷物を投げる」</strong>方式。TCP の「電話をかけてから話す」のと対照的に、UDP は「はがきを投函する」イメージです。</p>
+        <ul>
+            <li>事前の <strong>ハンドシェイクなし</strong>（送信側はすぐ送信を開始できる）</li>
+            <li>状態を持たないので、サーバー側も<strong>軽量</strong>（少ないリソースで大量送信先を扱える）</li>
+            <li>逆に、<strong>相手が受信できる状態かどうか送信側は知らない</strong></li>
+        </ul>
+
+        <h3 id="term-best-effort">🎯 ベストエフォート配信（best-effort）</h3>
+        <p>UDP は <strong>「届くか届かないか保証しない、順番もずれる、重複する可能性もある」</strong>方針。これらを保証するのは TCP の役割であり、必要なら<strong>アプリ側で実装</strong>します。</p>
+        <ul>
+            <li><strong>届かない（再送なし）：</strong>1 通失われても気づかれない</li>
+            <li><strong>順番が入れ替わる：</strong>後から送った方が先に着くことがある</li>
+            <li><strong>重複する：</strong>同じデータグラムが 2 回届くことがある</li>
+        </ul>
+        <p>こうした「不確実さ」を承知の上で、<strong>速度・軽さ・1 対多配信</strong>のために UDP を選びます。</p>
+
+        <h3 id="term-cast">📡 ユニキャスト / マルチキャスト / ブロードキャスト（3 つの配信形態）</h3>
+        <div class="table-scroll">
+        <table>
+            <tr><th>形態</th><th>送信先</th><th>例</th><th>典型用途</th></tr>
+            <tr><td><strong>ユニキャスト（unicast）</strong></td><td><strong>特定の 1 台</strong>に送る</td><td><code>192.168.1.10</code> 宛て</td><td>通常の 1 対 1 通信</td></tr>
+            <tr><td><strong>ブロードキャスト（broadcast）</strong></td><td>同じサブネット内の<strong>全員</strong>に送る</td><td><code>192.168.1.255</code>（サブネット）/ <code>255.255.255.255</code>（限定）</td><td>サービス発見、DHCP、機器探索</td></tr>
+            <tr><td><strong>マルチキャスト（multicast）</strong></td><td>「<strong>このグループに加入</strong>している人」だけに送る</td><td><code>224.0.0.0 〜 239.255.255.255</code> の範囲</td><td>動画/音声のストリーミング配信、産業制御</td></tr>
+        </table>
+        </div>
+        <div class="tip">
+            💡 <strong>マルチキャストはブロードキャストとユニキャストの中間</strong>です。ブロードキャストのように「興味ない人にも届いて負荷をかける」ことなく、ユニキャストのように「同じデータを N 回コピー送信する」非効率もなく、<strong>受信したい人だけ</strong>が受け取れます。
+        </div>
+        <div class="warning">
+            <strong>⚠️ クラウド／インターネット越しでは届かない</strong>: ブロードキャストとマルチキャストは <strong>ルーターを跨ぐと伝わらない</strong>のが原則です。<strong>同一サブネット（同じ LAN セグメント）内でのみ</strong>有効と考えてください。クラウド共有環境ではほぼ動きません。
+        </div>
+
+        <h3 id="term-mtu">📏 MTU（Maximum Transmission Unit）と分割（fragmentation）</h3>
+        <p>1 回で送れる<strong>IP パケットの最大サイズ</strong>。物理ネットワークごとに決まっており、Ethernet では <strong>通常 1500 バイト</strong>です。</p>
+        <ul>
+            <li>UDP データグラムが MTU を超えると、<strong>IP 層で複数のフラグメント（断片）に分割</strong>される</li>
+            <li>分割されたフラグメントのうち <strong>1 つでも失われると、データグラム全体が無効</strong>になる（UDP には再送がない）</li>
+            <li>そのため UDP では <strong>1 データグラムを MTU 以下に収める</strong>のが鉄則。安全圏は <strong>1472 バイト</strong>（1500 − IP ヘッダ 20 − UDP ヘッダ 8）</li>
+            <li>大きなデータを送りたい場合は、アプリ側で<strong>自前で分割・再構成</strong>する必要がある（または TCP を使う）</li>
+        </ul>
+
+        <h3 id="term-checksum">✅ チェックサム（checksum）</h3>
+        <p>UDP ヘッダとペイロードの<strong>誤り検出</strong>用の 16 bit 値。受信側で計算し直して送信時と一致しなければそのデータグラムを破棄します。</p>
+        <ul>
+            <li><strong>IPv4 では任意</strong>（0 にすれば未使用扱い）</li>
+            <li><strong>IPv6 では必須</strong>（IPv6 自身がチェックサムを持たないため）</li>
+            <li>これはあくまで<strong>誤り「検出」</strong>であって、誤り訂正や再送はしない（再送が欲しければ TCP かアプリ層で実装）</li>
+        </ul>
+
+        <h3 id="term-port-reuse">🔁 ポート再利用（SO_REUSEADDR）</h3>
+        <p>UDP では「同じポートに複数のプロセスが Bind（＝ポートを予約して使えるようにすること）したい」状況がよくあります（マルチキャスト受信や、サーバー再起動時の即時再 Bind など）。</p>
+        <ul>
+            <li><strong>SO_REUSEADDR</strong> オプションで「<strong>このポートを他と共有してよい</strong>」と OS に伝える</li>
+            <li>Node-RED の UDP In ノードは内部で適切にこのオプションを設定するため、明示的な設定は通常不要</li>
+            <li>「ポートがすでに使われています」エラーが出るときは、別のプロセス（別の Node-RED フローや netcat 等）が同じポートを占有していないかを確認</li>
+        </ul>
+
+        <h3>📚 参考リンク</h3>
+        <ul>
+            <li><a href="https://datatracker.ietf.org/doc/html/rfc768" target="_blank" rel="noopener">RFC 768 — User Datagram Protocol (UDP)</a></li>
+            <li><a href="https://datatracker.ietf.org/doc/html/rfc1112" target="_blank" rel="noopener">RFC 1112 — Host Extensions for IP Multicasting</a></li>
+            <li><a href="https://en.wikipedia.org/wiki/User_Datagram_Protocol" target="_blank" rel="noopener">UDP — Wikipedia</a></li>
+            <li><a href="nodered-network-basics-guide.html#glossary">通信の基礎ガイド 用語集</a>（データグラム・パケット・ソケット・ポート）</li>
+            <li><a href="nodered-tcp-node-guide.html">TCP ノードガイド</a>（対照的な信頼性重視プロトコル）</li>
+        </ul>
+
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/user-guide/nodes#udp" target="_blank">📚 Node-RED 公式ドキュメント - UDP</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // フローと、data-copy="true" を付けたコードブロック（PowerShell の関数など）にコピーボタンを付ける
+            document.querySelectorAll('.flow-json, .code-block[data-copy="true"]').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

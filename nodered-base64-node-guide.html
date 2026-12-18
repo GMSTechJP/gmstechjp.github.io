@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED base64 ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        h4 { color: #666; margin-top: 20px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .arrow { color: #999; font-size: 20px; margin: 0 10px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .node-card h4 { margin-top: 0; color: #b92d5d; }
+        .conversion-diagram { background: #f8f9fa; border: 2px solid #DEBD5C; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center; }
+        .conversion-diagram .arrow-down { font-size: 24px; color: #DEBD5C; margin: 10px 0; }
+        .conversion-diagram .data-box { display: inline-block; padding: 10px 20px; border-radius: 6px; margin: 5px; font-family: 'Courier New', monospace; font-size: 13px; }
+        .data-box.buffer { background: #e3f2fd; border: 1px solid #2196f3; color: #1565c0; }
+        .data-box.base64-str { background: #fff8e1; border: 1px solid #ffc107; color: #e65100; }
+        .data-box.plain-str { background: #e8f5e9; border: 1px solid #4caf50; color: #2e7d32; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+            .container { overflow-wrap: break-word; }
+        }
+        /* 変換の図は、狭い画面では余白と文字を小さくして、部品を 1 行に収める */
+        @media (max-width: 640px) {
+            .conversion-diagram { padding: 14px 8px; }
+            .conversion-diagram .data-box { margin: 5px 0; padding: 8px 10px; }
+            .conversion-diagram .arrow-down { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED base64 ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. インストール</a></li>
+                <li><a href="#section3">3. ノード設定プロパティ</a></li>
+                <li><a href="#section4">4. 変換動作の詳細</a></li>
+                <li><a href="#section5">5. 実用的な使用パターン</a></li>
+                <li><a href="#section6">6. 演習問題</a></li>
+                <li><a href="#section7">7. トラブルシューティング</a></li>
+                <li><a href="#section8">8. ベストプラクティス</a></li>
+                <li><a href="#section9">9. 追加リソース</a></li>
+            </ul>
+        </div>
+
+        <div class="important">
+            <p><strong>パッケージ情報:</strong></p>
+            <ul>
+                <li><strong>パッケージ名:</strong> node-red-node-base64</li>
+                <li><strong>種別:</strong> Node-RED公式アドオンノード（node-red-nodesコレクション）</li>
+                <li><strong>カテゴリ:</strong> parser</li>
+                <li><strong>ライセンス:</strong> Apache-2.0</li>
+            </ul>
+        </div>
+
+        <h2 id="section1">1. 概要</h2>
+
+        <p><code>node-red-node-base64</code>は、<strong>Base64エンコード/デコード</strong>を行うパーサーノードです。バイナリデータ（Buffer）とBase64文字列を相互変換します。</p>
+
+        <h3>Base64とは</h3>
+        <p>Base64は、バイナリデータをASCII文字列に変換するエンコード方式です。画像やファイルなどのバイナリデータを、テキストベースのプロトコル（JSON、HTTP、MQTT等）で安全に送受信するために使用されます。</p>
+
+        <div class="conversion-diagram">
+            <div>
+                <span class="data-box buffer">Buffer（バイナリ）</span>
+            </div>
+            <div class="arrow-down">⇅ base64ノード</div>
+            <div>
+                <span class="data-box base64-str">Base64文字列</span>
+            </div>
+        </div>
+
+        <h3>なぜBase64が必要なのか</h3>
+        <div class="tip">
+            <p><strong>通信の安全性を確保するため</strong></p>
+            <p>メールのSMTP、JSON、HTTPなど、本来テキストしか扱えないプロトコルでバイナリデータをそのまま送ると、制御文字と誤認されてデータが壊れることがあります。Base64を使えばバイナリデータを「安全なASCII文字」に変換できるため、テキストしか扱えないプロトコルでもデータを壊さずに送受信できます。</p>
+        </div>
+
+        <h3>荷物の梱包に例えると</h3>
+        <ul>
+            <li><strong>エンコード（Buffer → Base64）</strong>= 壊れやすい荷物を緩衝材で包んで安全に送れる形にする</li>
+            <li><strong>デコード（Base64 → Buffer）</strong>= 届いた荷物から緩衝材を外して中身を取り出す</li>
+        </ul>
+
+        <div class="node-example">
+            <span class="node node-inject">バイナリデータ</span>
+            <span class="arrow">→</span>
+            <span class="node node-base64">base64</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">debug</span>
+        </div>
+
+        <h3>動作を図で見る</h3>
+        <p>base64 ノードは、既定の設定では入ってきた payload を見て、エンコードとデコードのどちらをするかを自動で決めます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin base64-basic -->
+            <svg class="comic" viewBox="0 0 560 180" role="img" aria-label="base64 ノードは既定で、Buffer や通常の文字列が来たら Base64 文字列にエンコードし、有効な Base64 文字列が来たら Buffer にデコードする" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mb64k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mb64r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mb64g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mb64b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mb64o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><text x="8" y="18" font-size="11" fill="#1976d2" text-anchor="start" font-weight="bold">エンコード</text><rect x="8" y="26" width="125.6" height="39" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><rect x="8" y="26" width="125.6" height="18" rx="5" fill="#90a4ae"/><rect x="8" y="38" width="125.6" height="6" fill="#90a4ae"/><text x="16" y="39" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">入ってくる msg</text><text x="16" y="59" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: "Hello"</text><path d="M133.6 45.5 C171.8 45.5 171.8 45.5 210.0 45.5" fill="none" stroke="#999" stroke-width="2"/><rect x="215.0" y="25.5" width="100" height="40" rx="6" fill="#DEBD5C" stroke="#999" stroke-width="1.5"/><rect x="215.0" y="25.5" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M223.0 41.5 q2.5 -3.5 5 0 M232.0 41.5 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M225.0 47.5 Q230.0 53.5 235.0 47.5" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="280.0" y="49.7" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">base64</text><rect x="210.0" y="40.5" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="310.0" y="40.5" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M320.0 45.5 C337.5 45.5 337.5 45.5 355.0 45.5" fill="none" stroke="#999" stroke-width="2"/><rect x="355.0" y="26" width="145.4" height="39" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="355.0" y="26" width="145.4" height="18" rx="5" fill="#7cb342"/><rect x="355.0" y="38" width="145.4" height="6" fill="#7cb342"/><text x="363.0" y="39" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="359.0" y="47" width="137.4" height="16" rx="3" fill="#fff59d"/><text x="363.0" y="59" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: "SGVsbG8="</text><text x="8" y="100" font-size="11" fill="#1976d2" text-anchor="start" font-weight="bold">デコード</text><rect x="8" y="108" width="145.4" height="39" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><rect x="8" y="108" width="145.4" height="18" rx="5" fill="#90a4ae"/><rect x="8" y="120" width="145.4" height="6" fill="#90a4ae"/><text x="16" y="121" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">入ってくる msg</text><text x="16" y="141" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: "SGVsbG8="</text><path d="M153.4 127.5 C181.7 127.5 181.7 127.5 210.0 127.5" fill="none" stroke="#999" stroke-width="2"/><rect x="215.0" y="107.5" width="100" height="40" rx="6" fill="#DEBD5C" stroke="#999" stroke-width="1.5"/><rect x="215.0" y="107.5" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M223.0 123.5 q2.5 -3.5 5 0 M232.0 123.5 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M225.0 129.5 Q230.0 135.5 235.0 129.5" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="280.0" y="131.7" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">base64</text><rect x="210.0" y="122.5" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="310.0" y="122.5" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M320.0 127.5 C332.5 127.5 332.5 127.5 345 127.5" fill="none" stroke="#999" stroke-width="2"/><rect x="345" y="108" width="209.2" height="39" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="345" y="108" width="209.2" height="18" rx="5" fill="#7cb342"/><rect x="345" y="120" width="209.2" height="6" fill="#7cb342"/><text x="353" y="121" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="349" y="129" width="201.2" height="16" rx="3" fill="#fff59d"/><text x="353" y="141" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: &lt;Buffer 48 65 6c …&gt;</text></svg>
+            <!-- comic:end -->
+            <figcaption>通常の文字列は Base64 に、Base64 文字列は Buffer に変わる</figcaption>
+        </figure>
+
+        <h2 id="section2">2. インストール</h2>
+
+        <h3>方法1: パレットマネージャー（推奨）</h3>
+        <ol>
+            <li>Node-REDエディタのメニュー → <strong>パレットの管理</strong></li>
+            <li><strong>ノードを追加</strong>タブを選択</li>
+            <li><code>node-red-node-base64</code> を検索</li>
+            <li><strong>ノードを追加</strong>ボタンをクリック</li>
+        </ol>
+
+        <h3>方法2: コマンドライン</h3>
+        <div class="code-block">cd ~/.node-red
+npm install node-red-node-base64</div>
+
+        <p>インストール後、Node-REDを再起動するとパレットの<strong>「parser」</strong>カテゴリにノードが追加されます。</p>
+
+        <h2 id="section3">3. ノード設定プロパティ</h2>
+
+        <p>base64 ノードのエディターは日本語化されている。設定欄は上から「名前」「動作」「プロパティ」の3つで、いずれも既定のまま使える。変換方向を固定したいときは「動作」を、変換対象を変えたいときは「プロパティ」を調整する。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>既定値</th>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディター上でこのノードに表示する任意の名前。フローを読みやすくするためのもので、変換処理には影響しない</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>動作</strong></td>
+                <td>エンコードとデコードのどちらを行うかを選ぶ。3つの選択肢があり、既定は入力の型から向きを自動判別する「バッファ &lt;-&gt; Base64の変換」。詳細は下表</td>
+                <td>バッファ &lt;-&gt; Base64の変換</td>
+            </tr>
+            <tr>
+                <td><strong>プロパティ</strong></td>
+                <td>変換の対象にする <code>msg</code> のプロパティ。既定では <code>msg.payload</code> を変換する。別のプロパティを変換したいときに指定する（型は <code>msg.</code> 固定）</td>
+                <td>msg.payload</td>
+            </tr>
+        </table>
+
+        <h3>「動作」の選択肢</h3>
+
+        <table>
+            <tr>
+                <th>選択肢</th>
+                <th>意味</th>
+                <th>用途</th>
+            </tr>
+            <tr>
+                <td><strong>バッファ &lt;-&gt; Base64の変換</strong>（既定）</td>
+                <td>入力の型を見て向きを自動で切り替える。Buffer（バイナリ）なら Base64 文字列へエンコードし、有効な Base64 文字列なら Buffer へデコードする。通常の文字列は Base64 へエンコードする</td>
+                <td>汎用的な変換処理</td>
+            </tr>
+            <tr>
+                <td><strong>Base64へエンコード</strong></td>
+                <td>入力の型にかかわらず、つねに Base64 文字列へエンコードする</td>
+                <td>確実にBase64化したい場合</td>
+            </tr>
+            <tr>
+                <td><strong>Base64から文字列へ変換</strong></td>
+                <td>入力を Base64 文字列とみなしてデコードし、文字列に戻す。自動モードと違い、出力は Buffer ではなく文字列になる</td>
+                <td>確実に文字列へ戻したい場合</td>
+            </tr>
+        </table>
+
+        <h2 id="section4">4. 変換動作の詳細</h2>
+
+        <h3>自動判定モード（デフォルト）の動作</h3>
+
+        <table>
+            <tr>
+                <th>入力データの型</th>
+                <th>出力結果</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td>Buffer（バイナリ）</td>
+                <td>Base64文字列</td>
+                <td>バイナリデータをBase64にエンコード</td>
+            </tr>
+            <tr>
+                <td>有効なBase64文字列</td>
+                <td>Buffer（バイナリ）</td>
+                <td>Base64文字列をバイナリにデコード</td>
+            </tr>
+            <tr>
+                <td>通常の文字列</td>
+                <td>Base64文字列</td>
+                <td>文字列をBase64にエンコード</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <p><strong>有効なBase64文字列の判定条件:</strong></p>
+            <ul>
+                <li>使用文字: <code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>+</code>, <code>/</code>, <code>=</code> のみ</li>
+                <li>文字列長が4の倍数であること</li>
+                <li>入力前にスペースや改行などの空白文字は自動的に除去される</li>
+            </ul>
+        </div>
+
+        <h3>変換の具体例</h3>
+
+        <h4>エンコード（文字列 → Base64）</h4>
+        <div class="code-block">入力: "Hello, Node-RED!"
+出力: "SGVsbG8sIE5vZGUtUkVEIQ=="</div>
+
+        <h4>エンコード（Buffer → Base64）</h4>
+        <div class="code-block">入力: Buffer.from([0x89, 0x50, 0x4E, 0x47])  // PNGヘッダー
+出力: "iVBORw=="</div>
+
+        <h4>デコード（Base64 → Buffer）</h4>
+        <div class="code-block">入力: "SGVsbG8sIE5vZGUtUkVEIQ=="
+出力: Buffer &lt;48 65 6c 6c 6f 2c 20 4e 6f 64 65 2d 52 45 44 21&gt;
+     （"Hello, Node-RED!" のバイナリ表現）</div>
+
+        <h3>「プロパティ」欄の設定</h3>
+        <p>デフォルトでは<code>msg.payload</code>を変換しますが、任意のプロパティを指定できます。</p>
+
+        <div class="code-block">// 例: msg.data.image を変換対象に設定
+// 「プロパティ」欄に "msg.data.image" を指定
+
+// 入力
+msg.data = {
+    image: Buffer.from(imageData),
+    name: "photo.png"
+};
+
+// base64ノード通過後
+msg.data = {
+    image: "iVBORw0KGgoAAAANSUhEUg...",  // Base64文字列に変換
+    name: "photo.png"                      // 他のプロパティはそのまま
+};</div>
+
+        <h2 id="section5">5. 実用的な使用パターン</h2>
+
+        <h3>パターン1: 画像ファイルをBase64に変換してAPI送信</h3>
+        <p>画像ファイルを読み込み、Base64に変換してREST APIに送信します。</p>
+        <p><strong>用途:</strong> 画像ファイルをBase64文字列に変換してAPIへ送信</p>
+
+        <div class="node-example">
+            <span class="node node-file-in">file read</span>
+            <span class="arrow">→</span>
+            <span class="node node-base64">base64</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">JSON作成</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-request">http request</span>
+        </div>
+
+        <div class="code-block">// Functionノード: Base64画像をJSON APIに送信
+msg.payload = {
+    "image": msg.payload,  // base64ノードで変換済み
+    "filename": msg.filename || "image.png",
+    "timestamp": new Date().toISOString()
+};
+msg.headers = { "Content-Type": "application/json" };
+return msg;</div>
+
+        <h3>パターン2: HTMLに画像を埋め込む（Data URI）</h3>
+        <p>画像をBase64に変換し、Data URIとしてHTMLに直接埋め込みます。</p>
+        <p><strong>用途:</strong> 画像をBase64化してHTMLにData URIとして埋め込み</p>
+
+        <div class="node-example">
+            <span class="node node-file-in">file read</span>
+            <span class="arrow">→</span>
+            <span class="node node-base64">base64</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">HTML生成</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">debug</span>
+        </div>
+
+        <div class="code-block">// Functionノード: Data URI形式に変換
+const mimeType = "image/png";  // 画像の種類に応じて変更
+const dataUri = "data:" + mimeType + ";base64," + msg.payload;
+
+msg.payload = '&lt;img src="' + dataUri + '" alt="embedded image"&gt;';
+return msg;</div>
+
+        <h3>パターン3: MQTTでバイナリデータを送受信</h3>
+        <p>バイナリデータをBase64にエンコードしてMQTTで送信し、受信側でデコードします。</p>
+        <p><strong>用途:</strong> バイナリデータをBase64化してMQTTで送受信</p>
+
+        <h4>送信側</h4>
+        <div class="node-example">
+            <span class="node node-function">バイナリ生成</span>
+            <span class="arrow">→</span>
+            <span class="node node-base64">base64</span>
+            <span class="arrow">→</span>
+            <span class="node node-mqtt-out">MQTT out</span>
+        </div>
+
+        <h4>受信側</h4>
+        <div class="node-example">
+            <span class="node node-mqtt-in">MQTT in</span>
+            <span class="arrow">→</span>
+            <span class="node node-base64">base64</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">バイナリ処理</span>
+        </div>
+
+        <div class="code-block">// 送信側Functionノード: センサーデータをバイナリパケットに
+const buf = Buffer.alloc(8);
+buf.writeFloatLE(25.5, 0);   // 温度
+buf.writeFloatLE(60.2, 4);   // 湿度
+msg.payload = buf;
+// → base64ノードでエンコードされてMQTTで送信
+
+return msg;</div>
+
+        <div class="code-block">// 受信側Functionノード: デコード後のバイナリパケットを解析
+// base64ノードでBuffer化済み
+const buf = msg.payload;
+const temp = buf.readFloatLE(0);
+const humidity = buf.readFloatLE(4);
+
+msg.payload = {
+    temperature: Math.round(temp * 10) / 10,
+    humidity: Math.round(humidity * 10) / 10
+};
+return msg;</div>
+
+        <h3>パターン4: メール添付画像のデコード</h3>
+        <p>受信メールの添付ファイル（Base64）をデコードしてファイルに保存します。</p>
+        <p><strong>用途:</strong> メール添付のBase64データをデコードしてファイルに保存</p>
+
+        <div class="node-example">
+            <span class="node node-function">添付取得</span>
+            <span class="arrow">→</span>
+            <span class="node node-base64">base64</span>
+            <span class="arrow">→</span>
+            <span class="node node-file">file write</span>
+        </div>
+
+        <div class="code-block">// Functionノード: メール添付ファイルの処理
+if (msg.attachments &amp;&amp; msg.attachments.length > 0) {
+    const att = msg.attachments[0];
+    msg.payload = att.content;  // Base64文字列
+    msg.filename = "/tmp/" + att.fileName;
+    return msg;
+}
+return null;</div>
+
+        <h3>パターン5: カメラ画像のダッシュボード表示</h3>
+        <p>HTTPリクエストで取得した画像をBase64に変換し、ダッシュボードのTemplateノードで表示します。</p>
+        <p><strong>用途:</strong> カメラ画像をBase64化してダッシュボードに表示</p>
+
+        <div class="node-example">
+            <span class="node node-inject">定期取得</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-request">カメラ画像取得</span>
+            <span class="arrow">→</span>
+            <span class="node node-base64">base64</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-template">ui-template</span>
+        </div>
+
+        <div class="code-block">// http requestノードの設定:
+//   URL: http://camera-ip/snapshot.jpg
+//   Method: GET
+//   Return: a binary buffer
+
+// base64ノードで自動的にBufferからBase64文字列に変換される
+
+// ui-templateノード:
+// &lt;img src="data:image/jpeg;base64,{{msg.payload}}"
+//      style="width:100%; max-width:640px;"&gt;</div>
+
+        <h2 id="section6">6. 演習問題</h2>
+
+        <div class="exercise">
+            <h3>演習1: テキストのBase64変換<span class="difficulty difficulty-easy">初級</span></h3>
+
+            <p><strong>課題:</strong></p>
+            <p>テキスト文字列をBase64にエンコードし、さらにデコードして元に戻るフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 文字列をBase64に変換し、正しく元に戻せるかを確認する場面で使います。</p>
+
+            <p><strong>要件:</strong></p>
+            <ul>
+                <li>Injectノードで「Node-RED Base64 テスト」というテキストを送信</li>
+                <li>1つ目のbase64ノードでエンコード</li>
+                <li>2つ目のbase64ノードでデコード</li>
+                <li>各段階でDebugノードに出力して変換結果を確認</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>エンコード後のDebugノードに「Tm9kZS1SRUQgQmFzZTY0IO...」のようなBase64文字列（英数字と+/=のみで構成）が表示される</li>
+                <li>Base64文字列の末尾が<code>=</code>または<code>==</code>でパディングされている（元の文字数によって異なる）</li>
+                <li>デコード後のDebugノードに「Node-RED Base64 テスト」という元の文字列が表示される</li>
+                <li>エンコード→デコードの往復で元のテキストと完全に一致する</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <ul>
+                    <li>Injectノードの<code>msg.payload</code>を文字列型で設定</li>
+                    <li>1つ目のbase64ノードは、既定の「バッファ &lt;-&gt; Base64の変換」のままでよい（文字列を受け取るとBase64へエンコードする）。1つ目のDebugではBase64文字列が表示される</li>
+                    <li>2つ目のbase64ノードは「動作」を「Base64から文字列へ変換」にする。既定のままだとデコード結果がBuffer（バイト列）になり、Debugに文字列として表示されない</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "base64_tab_0",
+        "type": "tab",
+        "label": "Base64 例1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "b64_ex1_inject",
+        "type": "inject",
+        "z": "base64_tab_0",
+        "name": "テスト文字列",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "Node-RED Base64 テスト",
+        "payloadType": "str",
+        "wires": [
+            [
+                "b64_ex1_encode"
+            ]
+        ],
+        "x": 150,
+        "y": 100
+    },
+    {
+        "id": "b64_ex1_encode",
+        "type": "base64",
+        "z": "base64_tab_0",
+        "name": "エンコード",
+        "action": "",
+        "property": "payload",
+        "wires": [
+            [
+                "b64_ex1_debug1",
+                "b64_ex1_decode"
+            ]
+        ],
+        "x": 330,
+        "y": 100
+    },
+    {
+        "id": "b64_ex1_debug1",
+        "type": "debug",
+        "z": "base64_tab_0",
+        "name": "Base64文字列",
+        "active": true,
+        "complete": "payload",
+        "wires": [],
+        "x": 540,
+        "y": 60
+    },
+    {
+        "id": "b64_ex1_decode",
+        "type": "base64",
+        "z": "base64_tab_0",
+        "name": "デコード（文字列へ）",
+        "action": "b64",
+        "property": "payload",
+        "wires": [
+            [
+                "b64_ex1_debug2"
+            ]
+        ],
+        "x": 550,
+        "y": 140
+    },
+    {
+        "id": "b64_ex1_debug2",
+        "type": "debug",
+        "z": "base64_tab_0",
+        "name": "復元結果",
+        "active": true,
+        "complete": "payload",
+        "wires": [],
+        "x": 760,
+        "y": 140
+    }
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習2: 画像ファイルのBase64変換<span class="difficulty difficulty-medium">中級</span></h3>
+
+            <p><strong>課題:</strong></p>
+            <p>画像ファイルを読み込んでBase64に変換し、Data URI形式のHTMLを生成するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 画像ファイルをBase64文字列に変換し、外部ファイルを参照せずにHTMLへ埋め込む場面で使います。</p>
+
+            <p><strong>要件:</strong></p>
+            <ul>
+                <li>Read Fileノードで画像ファイル（PNG/JPEG）をバイナリとして読み込み</li>
+                <li>base64ノードでBuffer→Base64文字列に変換</li>
+                <li>Functionノードで<code>data:image/png;base64,...</code>形式のHTMLを生成</li>
+                <li>Debugノードで生成されたHTMLを確認</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Debugノードに<code>data:image/png;base64,iVBORw0KGgo...</code>のようなData URI形式の文字列が表示される</li>
+                <li>出力文字列が<code>&lt;html&gt;&lt;body&gt;</code>で始まり、<code>&lt;img src="data:image/...;base64,</code>を含むHTMLになっている</li>
+                <li>生成されたHTMLをブラウザで開くと、外部ファイル参照なしに画像が表示される</li>
+                <li>Base64文字列部分が英数字と<code>+/=</code>のみで構成された有効なBase64形式になっている</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <ul>
+                    <li>Read Fileノードの出力を「a binary buffer」に設定</li>
+                    <li>base64ノードは自動判定モードでBufferを検知してエンコードする</li>
+                    <li>Data URIの形式: <code>data:[MIME型];base64,[Base64文字列]</code></li>
+                    <li>PNGは<code>image/png</code>、JPEGは<code>image/jpeg</code></li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "base64_tab_1",
+        "type": "tab",
+        "label": "Base64 例2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "b64_ex2_inject",
+        "type": "inject",
+        "z": "base64_tab_1",
+        "name": "読み込み開始",
+        "props": [
+            {
+                "p": "filename",
+                "v": "/tmp/test.png",
+                "vt": "str"
+            }
+        ],
+        "wires": [
+            [
+                "b64_ex2_file"
+            ]
+        ],
+        "x": 150,
+        "y": 100
+    },
+    {
+        "id": "b64_ex2_file",
+        "type": "file in",
+        "z": "base64_tab_1",
+        "name": "画像読み込み",
+        "filename": "filename",
+        "filenameType": "msg",
+        "format": "",
+        "allProps": true,
+        "wires": [
+            [
+                "b64_ex2_base64"
+            ]
+        ],
+        "x": 330,
+        "y": 100
+    },
+    {
+        "id": "b64_ex2_base64",
+        "type": "base64",
+        "z": "base64_tab_1",
+        "name": "Base64変換",
+        "action": "",
+        "property": "payload",
+        "wires": [
+            [
+                "b64_ex2_func"
+            ]
+        ],
+        "x": 510,
+        "y": 100
+    },
+    {
+        "id": "b64_ex2_func",
+        "type": "function",
+        "z": "base64_tab_1",
+        "name": "Data URI HTML生成",
+        "func": "// ファイル名の拡張子（png / jpg など）を小文字で取り出す\nconst ext = (msg.filename || '').split('.').pop().toLowerCase();\n// 拡張子から MIME 型を決める。表に無い拡張子は image/png とみなす\nconst mimeMap = { 'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'gif': 'image/gif' };\nconst mime = mimeMap[ext] || 'image/png';\n\n// Data URI（data:[MIME型];base64,[Base64文字列]）を作り、img タグに埋め込んだ HTML にする\nconst dataUri = 'data:' + mime + ';base64,' + msg.payload;\nmsg.payload = '&lt;html>&lt;body>&lt;h2>Base64埋め込み画像&lt;/h2>&lt;img src=\"' + dataUri + '\" style=\"max-width:400px\">&lt;/body>&lt;/html>';\nreturn msg;",
+        "wires": [
+            [
+                "b64_ex2_debug"
+            ]
+        ],
+        "x": 700,
+        "y": 100
+    },
+    {
+        "id": "b64_ex2_debug",
+        "type": "debug",
+        "z": "base64_tab_1",
+        "name": "HTML出力",
+        "active": true,
+        "complete": "payload",
+        "wires": [],
+        "x": 890,
+        "y": 100
+    }
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習3: バイナリデータのBase64往復と解析<span class="difficulty difficulty-hard">上級</span></h3>
+
+            <p><strong>課題:</strong></p>
+            <p>バイナリ構造体データをBase64エンコードし、それをデコードして元のバイナリに戻し、値を解析するフローを作成してください。実際のシステムでは、エンコードとデコードの間にMQTTなどの通信が入ります（パターン3）。この演習では通信を省き、エンコードしたものをそのままデコードに渡して、往復で値が元に戻ることを確かめます。</p>
+            <p><strong>💼 使いどころ:</strong> センサーの数値データをバイナリからBase64に変換し、デコードで元の値に戻せるかを確認する場面で使います。</p>
+
+            <p><strong>要件:</strong></p>
+            <ul>
+                <li>送信側: Functionノードでセンサーデータ（温度、湿度、気圧）をバイナリパケットに変換</li>
+                <li>送信側: base64ノードでBase64文字列にエンコード</li>
+                <li>受信側: エンコード結果をそのまま2つ目のbase64ノードに渡してデコード（実際の通信ではここにMQTT outとMQTT inが入る）</li>
+                <li>受信側: Functionノードでバイナリパケットを解析してJSON形式に変換</li>
+                <li>Debugノードで解析結果を確認</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>「Base64パケット」Debugノードに16文字程度の有効なBase64文字列（英数字と<code>+/=</code>のみ）が表示される</li>
+                <li>「解析結果」Debugノードに<code>{"temperature": 25.5, "humidity": 60.2, "pressure": 1013.25}</code>のようなJSONオブジェクトが表示される</li>
+                <li>デコード後の各値（temperature/humidity/pressure）が元のバイナリパックの値と一致する（浮動小数点の誤差は許容範囲内）</li>
+                <li>Base64エンコード→デコード→バイナリ解析の全工程でエラーが発生しない</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <ul>
+                    <li><code>Buffer.alloc(12)</code>で12バイトのバッファを作成（Float32×3）</li>
+                    <li><code>buf.writeFloatLE(value, offset)</code>で浮動小数点数を書き込み</li>
+                    <li><code>buf.readFloatLE(offset)</code>で読み取り</li>
+                    <li>オフセット: 温度=0, 湿度=4, 気圧=8</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "base64_tab_2",
+        "type": "tab",
+        "label": "Base64 例3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "b64_ex3_inject",
+        "type": "inject",
+        "z": "base64_tab_2",
+        "name": "センサー送信",
+        "props": [],
+        "repeat": "",
+        "wires": [
+            [
+                "b64_ex3_pack"
+            ]
+        ],
+        "x": 150,
+        "y": 100
+    },
+    {
+        "id": "b64_ex3_pack",
+        "type": "function",
+        "z": "base64_tab_2",
+        "name": "バイナリパック",
+        "func": "// 12バイトのバッファを用意する（4バイトの浮動小数点数 × 3つ）\nconst buf = Buffer.alloc(12);\n// 先頭から4バイトずつ、リトルエンディアン（LE）で書き込む\nbuf.writeFloatLE(25.5, 0);    // 温度（0〜3バイト目）\nbuf.writeFloatLE(60.2, 4);    // 湿度（4〜7バイト目）\nbuf.writeFloatLE(1013.25, 8); // 気圧（8〜11バイト目）\nmsg.payload = buf;\nreturn msg;",
+        "wires": [
+            [
+                "b64_ex3_encode"
+            ]
+        ],
+        "x": 330,
+        "y": 100
+    },
+    {
+        "id": "b64_ex3_encode",
+        "type": "base64",
+        "z": "base64_tab_2",
+        "name": "エンコード",
+        "action": "",
+        "property": "payload",
+        "wires": [
+            [
+                "b64_ex3_debug_enc",
+                "b64_ex3_decode"
+            ]
+        ],
+        "x": 510,
+        "y": 100
+    },
+    {
+        "id": "b64_ex3_debug_enc",
+        "type": "debug",
+        "z": "base64_tab_2",
+        "name": "Base64パケット",
+        "active": true,
+        "complete": "payload",
+        "wires": [],
+        "x": 720,
+        "y": 60
+    },
+    {
+        "id": "b64_ex3_decode",
+        "type": "base64",
+        "z": "base64_tab_2",
+        "name": "デコード",
+        "action": "",
+        "property": "payload",
+        "wires": [
+            [
+                "b64_ex3_unpack"
+            ]
+        ],
+        "x": 720,
+        "y": 140
+    },
+    {
+        "id": "b64_ex3_unpack",
+        "type": "function",
+        "z": "base64_tab_2",
+        "name": "バイナリ解析",
+        "func": "// デコード後の msg.payload は Buffer（12バイト）\nconst buf = msg.payload;\n// 書き込んだときと同じ位置・同じ形式（Float32 LE）で読み出す\n// 4バイトの浮動小数点数は誤差が出る（25.5 は正確だが 60.2 は 60.200000762… になる）ので、桁をそろえて丸める\nmsg.payload = {\n    temperature: Math.round(buf.readFloatLE(0) * 10) / 10,\n    humidity: Math.round(buf.readFloatLE(4) * 10) / 10,\n    pressure: Math.round(buf.readFloatLE(8) * 100) / 100\n};\nreturn msg;",
+        "wires": [
+            [
+                "b64_ex3_debug_dec"
+            ]
+        ],
+        "x": 910,
+        "y": 140
+    },
+    {
+        "id": "b64_ex3_debug_dec",
+        "type": "debug",
+        "z": "base64_tab_2",
+        "name": "解析結果",
+        "active": true,
+        "complete": "payload",
+        "wires": [],
+        "x": 1090,
+        "y": 140
+    }
+]</div>
+            </details>
+        </div>
+
+        <h2 id="section7">7. トラブルシューティング</h2>
+
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>デコード結果が文字化けする</td>
+                <td>元データの文字エンコーディングが異なる</td>
+                <td>デコード後に<code>buf.toString('utf-8')</code>で正しいエンコーディングを指定する</td>
+            </tr>
+            <tr>
+                <td>「Not a valid base64 string」エラー</td>
+                <td>入力がBase64形式ではない、または不正な文字を含む</td>
+                <td>入力データが有効なBase64か確認する。改行やスペースは自動除去されるが、不正文字は除去されない</td>
+            </tr>
+            <tr>
+                <td>エンコードされずにそのまま通過する</td>
+                <td>入力が有効なBase64文字列と判定されデコードされた</td>
+                <td>「動作」を「Base64へエンコード」に明示的に設定する</td>
+            </tr>
+            <tr>
+                <td>出力がBufferになってしまう</td>
+                <td>Base64文字列がデコードされてBufferになった</td>
+                <td>文字列が必要な場合は、デコードする base64 ノードの「動作」を「Base64から文字列へ変換」にする（後段の Function ノードで <code>.toString()</code> を実行してもよい）</td>
+            </tr>
+            <tr>
+                <td>ノードがパレットに表示されない</td>
+                <td>インストール失敗またはNode-RED未再起動</td>
+                <td>npm installのエラーログを確認し、Node-REDを再起動する</td>
+            </tr>
+            <tr>
+                <td>大きなファイルで処理が遅い</td>
+                <td>Base64変換はデータサイズが約33%増加する</td>
+                <td>大きなバイナリデータは直接Bufferで処理し、Base64は転送時のみ使用する</td>
+            </tr>
+        </table>
+
+        <h2 id="section8">8. ベストプラクティス</h2>
+
+        <div class="tip">
+            <p><strong>推奨事項:</strong></p>
+            <ul>
+                <li><strong>「動作」の明示的な指定:</strong> 意図した変換方向が決まっている場合は自動判定に頼らず、「Base64へエンコード」または「Base64から文字列へ変換」を明示的に選ぶ</li>
+                <li><strong>データサイズの考慮:</strong> Base64はデータを約33%増加させるため、大量のバイナリデータには不向き。必要な場合のみ使用する</li>
+                <li><strong>MIME型の管理:</strong> 画像をBase64化する際はMIME型（image/png等）を別プロパティで保持しておく</li>
+                <li><strong>Bufferの文字列化:</strong> デコード後のBufferを文字列として使う場合は<code>toString('utf-8')</code>を明示する</li>
+                <li><strong>用途の明確化:</strong> Base64は「テキストチャネルでバイナリを送る」ための手段。バイナリ対応プロトコルではそのままBufferを使うほうが効率的</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li><strong>自動判定の罠:</strong> 偶然Base64パターンに一致する通常文字列（英数字のみ＋長さが4の倍数）は誤ってデコードされる可能性がある</li>
+                <li><strong>メモリ使用量:</strong> 大きなファイル（数十MB以上）のBase64変換はNode.jsのメモリを圧迫する可能性がある</li>
+                <li><strong>セキュリティ:</strong> Base64は暗号化ではなくエンコードに過ぎない。機密データの保護には別途暗号化が必要</li>
+            </ul>
+        </div>
+
+        <h2 id="section9">9. 追加リソース</h2>
+
+        <ul>
+            <li><a href="https://flows.nodered.org/node/node-red-node-base64" target="_blank">Node-RED Flow Library: node-red-node-base64</a></li>
+            <li><a href="https://github.com/node-red/node-red-nodes/tree/master/parsers/base64" target="_blank">GitHub リポジトリ（node-red-nodes/parsers/base64）</a></li>
+            <li><a href="https://www.npmjs.com/package/node-red-node-base64" target="_blank">npm: node-red-node-base64</a></li>
+            <li><a href="nodered-function-node-guide.html">Function ノードガイド</a>（Buffer操作の参考）</li>
+            <li><a href="nodered-file-node-guide.html">File ノードガイド</a>（バイナリファイル読み書き）</li>
+            <li><a href="nodered-http-node-guide.html">HTTP In / Response / Request ノードガイド</a>（バイナリレスポンス取得）</li>
+        </ul>
+
+        <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; background-color: #b92d5d; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); z-index: 1000;" title="ホームに戻る">🏠</a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+</body>
+</html>

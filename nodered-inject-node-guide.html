@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Injectノード ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #8f0000;
+            border-bottom: 3px solid #8f0000;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #c00000;
+            margin-top: 30px;
+            border-left: 5px solid #c00000;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+        
+        .js-code {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            position: relative;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+        
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        
+        .exercise {
+            background-color: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .exercise h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #3fadb5;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        details {
+            margin: 15px 0;
+        }
+        
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        summary:hover {
+            background-color: #5a6268;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #2a8a92;
+            margin-top: 0;
+        }
+        
+        .mode-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .badge-manual {
+            background-color: #3fadb5;
+            color: white;
+        }
+        
+        .badge-repeat {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .badge-cron {
+            background-color: #6f42c1;
+            color: white;
+        }
+        
+        .badge-startup {
+            background-color: #fd7e14;
+            color: white;
+        }
+        
+        .data-flow {
+            background-color: #f0f0f0;
+            border: 2px dashed #999;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .inject-button {
+            display: inline-block;
+            background-color: #3fadb5;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .inject-button:hover {
+            background-color: #2a8a92;
+        }
+        
+        .inject-button .icon {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: #666;
+            border-radius: 2px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        .cron-table {
+            font-size: 13px;
+        }
+        
+        .cron-table th {
+            background-color: #6f42c1;
+        }
+        
+        .payload-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 2px;
+        }
+        
+        .type-string {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .type-number {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .type-boolean {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .type-json {
+            background-color: #6f42c1;
+            color: white;
+        }
+        
+        .type-date {
+            background-color: #fd7e14;
+            color: white;
+        }
+        
+        .type-env {
+            background-color: #20c997;
+            color: white;
+        }
+        
+        .type-flow {
+            background-color: #e83e8c;
+            color: white;
+        }
+        
+        .timeline {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .timeline-row {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .timeline-label {
+            width: 100px;
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .timeline-bar {
+            flex: 1;
+            height: 30px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .timeline-event {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #3fadb5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Injectノード ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <p>このガイドでは、Node-REDの<strong>Injectノード</strong>について、初心者の方でも理解できるように詳しく説明します。</p>
+
+        <h2>1. Injectノードとは?</h2>
+
+        <h3>「Inject」って何?</h3>
+        <p>
+            Injectノードは、フローにメッセージを送り込む起点となるノードです。
+            日常生活で例えると、スタートボタンや目覚まし時計のようなものです。
+        </p>
+
+        <div class="important">
+            <p><strong>目覚まし時計に例えると:</strong></p>
+            <ul>
+                <li>手動でボタンを押す = クリックでメッセージ送信</li>
+                <li>一定間隔でアラーム = 繰り返し実行（5秒ごと、1分ごと等）</li>
+                <li>毎朝7時にアラーム = スケジュール実行（cron式）</li>
+                <li>電源ON時に起動 = Node-RED起動時に自動実行</li>
+            </ul>
+        </div>
+
+        <h3>基本的な動作</h3>
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">処理</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <p>
+            Injectノードは、Node-REDフローの出発点として使用されます。
+            ボタンをクリックするか、設定したスケジュールに従って自動的にメッセージを生成し、
+            後続のノードに送信します。
+        </p>
+
+        <div class="data-flow">
+            <p><strong>Injectノードの操作方法:</strong></p>
+            <div class="inject-button">
+                <span class="icon"></span>
+                timestamp
+            </div>
+            <p style="color: #666; font-size: 14px;">↑ ノード左側のボタンをクリックすると実行</p>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>inject ノードには入力の端子がありません。ボタンを押したときや、設定した間隔や時刻になったときに、自分で msg を作ってフローへ送り出します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin inject-basic -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="inject ノードは、左のボタンを押したとき、または設定した間隔や時刻になったときに、payload と topic を入れた msg を作って送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="minjk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="minjr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="minjg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="minjb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="minjo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="150" y="84" width="16" height="22" rx="3" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="175.0" y="75.0" width="110" height="40" rx="6" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="175.0" y="75.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M183.0 91 q2.5 -3.5 5 0 M192.0 91 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M185.0 97 Q190.0 103 195.0 97" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="245.0" y="99.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">inject</text><rect x="280.0" y="90" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="7.0" y="42.0" width="110" height="26" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="2"/><text x="62" y="58.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">手でクリック</text><rect x="7.0" y="122.0" width="110" height="26" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="2"/><text x="62" y="138.96" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">5秒ごとに自動</text><line x1="118" y1="60" x2="148" y2="88" stroke="#1976d2" stroke-width="1.8" marker-end="url(#minjb)"/><line x1="118" y1="130" x2="148" y2="102" stroke="#1976d2" stroke-width="1.8" marker-end="url(#minjb)"/><path d="M290.0 95 C325.0 95 325.0 78.0 360 78.0" fill="none" stroke="#999" stroke-width="2"/><rect x="360" y="50" width="165.2" height="56" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="360" y="50" width="165.2" height="18" rx="5" fill="#7cb342"/><rect x="360" y="62" width="165.2" height="6" fill="#7cb342"/><text x="368" y="63" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="364" y="71" width="157.2" height="16" rx="3" fill="#fff59d"/><text x="368" y="83" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: 1790520000000</text><text x="368" y="100" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">topic: ""</text><text x="442.6" y="132" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">payload の既定は現在時刻（ミリ秒）</text><text x="62" y="25" font-size="11" fill="#666" text-anchor="middle" font-weight="normal">きっかけ</text></svg>
+            <!-- comic:end -->
+            <figcaption>きっかけが来るたびに、payload と topic を入れた msg が 1 つ出ていく</figcaption>
+        </figure>
+
+        <h2>2. Injectノードの4つのトリガー方式</h2>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-manual">手動</span> クリック実行</h4>
+                <p>ノード左のボタンをクリックして実行</p>
+                <div class="code-block">テスト時やデバッグに最適
+好きなタイミングで実行可能</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-repeat">繰り返し</span> 定期実行</h4>
+                <p>指定した間隔で自動実行</p>
+                <div class="code-block">例: 5秒ごと、1分ごと
+センサーポーリングに最適</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-cron">スケジュール</span> 時刻指定</h4>
+                <p>cron式で特定の時刻に実行</p>
+                <div class="code-block">例: 毎日9時、平日16時
+定期レポートに最適</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-startup">起動時</span> 自動実行</h4>
+                <p>Node-RED起動時に自動実行</p>
+                <div class="code-block">初期化処理に最適
+コンテキスト変数の設定など</div>
+            </div>
+        </div>
+        
+        <h3>設定項目一覧</h3>
+        
+        <p>Inject ノードの設定は、何を送るか（上部のプロパティ一覧）と、いつ送るか（起動時の1回／繰り返し）に分かれる。下表はエディターの項目順に合わせている。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>既定値</th>
+            </tr>
+            <tr>
+                <td><strong>プロパティ一覧（上部）</strong></td>
+                <td>送信する msg に設定する値を並べる欄。既定で msg.payload（日時）と msg.topic（空）が入っており、「＋ 追加」で他のプロパティも足せる。各値は typedInput で型を選ぶ。</td>
+                <td>msg.payload＝日時／msg.topic＝空</td>
+            </tr>
+            <tr>
+                <td><strong>Node-RED起動の〜秒後、以下を行う</strong></td>
+                <td>チェックすると、フローを配備（デプロイ）した指定秒後に1回だけ自動で注入する。秒数の欄は、チェックを入れるまで入力できない。</td>
+                <td>オフ</td>
+            </tr>
+            <tr>
+                <td><strong>繰り返し</strong></td>
+                <td>自動で繰り返し注入する条件。選んだ内容に応じて、下に入力欄が現れる。「なし」（入力欄なし）／「指定した時間間隔」（「時間間隔」に N 秒・分・時間を入れる）／「指定した時間間隔、日時」（N 分ごとの間隔、「時刻」の範囲、「曜日」を入れる）／「指定した日時」（「時刻」と「曜日」を入れる）から選ぶ。</td>
+                <td>なし</td>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディター上のノード表示名。</td>
+                <td>（空）</td>
+            </tr>
+        </table>
+        
+        <h3>送信できるデータ型</h3>
+        
+        <p>Injectノードでは、様々な型のデータを送信できます:</p>
+        
+        <div style="margin: 15px 0;">
+            <span class="payload-type type-date">タイムスタンプ</span>
+            <span class="payload-type type-string">文字列</span>
+            <span class="payload-type type-number">数値</span>
+            <span class="payload-type type-boolean">真偽値</span>
+            <span class="payload-type type-json">JSON</span>
+            <span class="payload-type type-env">環境変数</span>
+            <span class="payload-type type-flow">フロー/グローバル</span>
+        </div>
+        
+        <table>
+            <tr>
+                <th>データ型</th>
+                <th>説明</th>
+                <th>例</th>
+            </tr>
+            <tr>
+                <td><span class="payload-type type-date">タイムスタンプ</span></td>
+                <td>現在時刻（ミリ秒）</td>
+                <td>1702700000000</td>
+            </tr>
+            <tr>
+                <td><span class="payload-type type-string">文字列</span></td>
+                <td>テキストデータ</td>
+                <td>"Hello, World!"</td>
+            </tr>
+            <tr>
+                <td><span class="payload-type type-number">数値</span></td>
+                <td>整数・小数</td>
+                <td>42, 3.14</td>
+            </tr>
+            <tr>
+                <td><span class="payload-type type-boolean">真偽値</span></td>
+                <td>true または false</td>
+                <td>true</td>
+            </tr>
+            <tr>
+                <td><span class="payload-type type-json">JSON</span></td>
+                <td>オブジェクト・配列</td>
+                <td>{"temp": 25, "humidity": 60}</td>
+            </tr>
+            <tr>
+                <td><span class="payload-type type-env">環境変数</span></td>
+                <td>環境変数の値</td>
+                <td>env.MY_API_KEY</td>
+            </tr>
+            <tr>
+                <td><span class="payload-type type-flow">フロー変数</span></td>
+                <td>フローコンテキストの値</td>
+                <td>flow.counter</td>
+            </tr>
+        </table>
+        
+        <h2>3. 実用的な使用パターン</h2>
+
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のサンプルフローJSONをコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+            <p>このサンプルフローには、以下で説明するパターンの実例が含まれています。</p>
+        </div>
+
+        <details>
+            <summary>📋 サンプルフロー（クリックで展開）</summary>
+            <p style="margin: 10px 0; color: #666;"><small>参照元：NodeREDエディター内サンプルフロー</small></p>
+            <div class="flow-json">
+[
+    {
+        "id": "4b6969e842efe7d9",
+        "type": "tab",
+        "label": "inject",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "eca30de2.7f1b1",
+        "type": "comment",
+        "z": "4b6969e842efe7d9",
+        "name": "Trigger a flow whenever Node-RED starts",
+        "info": "Inject node can be used to trigger a flow whenever Node-RED starts.",
+        "x": 260,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "8189f250.ddfb2",
+        "type": "inject",
+        "z": "4b6969e842efe7d9",
+        "name": "起動時実行",
+        "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Started!",
+        "payloadType": "str",
+        "x": 250,
+        "y": 140,
+        "wires": [["9a0150e8.6d0b3"]]
+    },
+    {
+        "id": "9a0150e8.6d0b3",
+        "type": "debug",
+        "z": "4b6969e842efe7d9",
+        "name": "起動確認",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 500,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "64c1d7b3.a65b38",
+        "type": "comment",
+        "z": "4b6969e842efe7d9",
+        "name": "Trigger a flow at regular intervals",
+        "info": "Inject node can be used to trigger a flow at regular intervals.",
+        "x": 230,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "7c820e88.2db33",
+        "type": "inject",
+        "z": "4b6969e842efe7d9",
+        "name": "5秒ごと",
+        "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 240,
+        "y": 300,
+        "wires": [["8f135212.6a9a9"]]
+    },
+    {
+        "id": "8f135212.6a9a9",
+        "type": "debug",
+        "z": "4b6969e842efe7d9",
+        "name": "定期実行",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 500,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "a4060d5d.a3c92",
+        "type": "comment",
+        "z": "4b6969e842efe7d9",
+        "name": "Trigger a flow at a specific time",
+        "info": "Inject node can be used to trigger a flow at a specific time.",
+        "x": 230,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "468db06c.bafdd",
+        "type": "inject",
+        "z": "4b6969e842efe7d9",
+        "name": "平日16時",
+        "props": [{"p": "payload"}, {"p": "topic", "vt": "str"}],
+        "repeat": "",
+        "crontab": "00 16 * * 1,2,3,4,5",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "It is 4pm on a weekday!",
+        "payloadType": "str",
+        "x": 250,
+        "y": 480,
+        "wires": [["1ccc3174.cb926f"]]
+    },
+    {
+        "id": "1ccc3174.cb926f",
+        "type": "debug",
+        "z": "4b6969e842efe7d9",
+        "name": "スケジュール",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 510,
+        "y": 480,
+        "wires": []
+    }
+]
+            </div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>公式サンプルは、3つの部分に分かれています。どの部分も、comment ノード（英語の見出し）の下に、inject → debug の1本の流れがあるだけです。3つの違いは、inject ノードの「いつ送るか」の設定です。それぞれが、下のパターン1〜3に当たります。</p>
+
+        <table>
+            <tr>
+                <th>comment ノードの名前（意味）</th>
+                <th>ノードの並び</th>
+                <th>inject の設定と、その理由</th>
+                <th>パターン</th>
+            </tr>
+            <tr>
+                <td>Trigger a flow whenever Node-RED starts<br>（Node-RED が起動するたびにフローを動かす）</td>
+                <td>「起動時実行」（inject）→「起動確認」（debug）</td>
+                <td>「Node-RED起動の〜秒後、以下を行う」にチェックがあり、秒数は既定の 0.1。「繰り返し」は「なし」。<code>msg.payload</code> は文字列の <code>Started!</code>。起動のときに1回だけ動かしたい処理のきっかけになる</td>
+                <td>パターン1</td>
+            </tr>
+            <tr>
+                <td>Trigger a flow at regular intervals<br>（一定の間隔でフローを動かす）</td>
+                <td>「5秒ごと」（inject）→「定期実行」（debug）</td>
+                <td>「繰り返し」は「指定した時間間隔」で、「時間間隔」は 5 秒。<code>msg.payload</code> は「日時」（送った時刻を表す数）。起動のときのチェックは無いので、最初の1回は 5 秒たってから送る</td>
+                <td>パターン2</td>
+            </tr>
+            <tr>
+                <td>Trigger a flow at a specific time<br>（決まった時刻にフローを動かす）</td>
+                <td>「平日16時」（inject）→「スケジュール」（debug）</td>
+                <td>「繰り返し」は「指定した日時」で、「時刻」は 16:00、「曜日」は月曜日〜金曜日。<code>msg.payload</code> は文字列の <code>It is 4pm on a weekday!</code>（平日の午後4時です）</td>
+                <td>パターン3</td>
+            </tr>
+        </table>
+
+        <p>パターン4（JSONオブジェクトの送信）とパターン5（複数プロパティの設定）のフローは、サンプルフローには含まれていません。パターン4 は演習3で作ります。</p>
+
+        <p><strong>デプロイすると出るもの:</strong> このフローは、ボタンを押さなくても動きます。デバッグサイドバーを開いてからデプロイしてください。</p>
+        <table>
+            <tr>
+                <th>いつ</th>
+                <th>デバッグサイドバーに出るもの</th>
+            </tr>
+            <tr>
+                <td>デプロイの直後</td>
+                <td>「起動確認」に <code>Started!</code> が1回出る。「起動」には、Node-RED を起動したときのほかに、デプロイしたときも含まれる</td>
+            </tr>
+            <tr>
+                <td>デプロイの 5 秒後から、5 秒ごと</td>
+                <td>「定期実行」に <code>1795614243831</code> のような 13 桁の数が出る。1970年1月1日からのミリ秒で表した時刻で、前の値との差がほぼ 5000（5 秒）になる。止めるには、「定期実行」の右のボタンで debug の出力を止めるか、タブを無効にしてデプロイする</td>
+            </tr>
+            <tr>
+                <td>月曜日〜金曜日の 16:00</td>
+                <td>「スケジュール」に <code>It is 4pm on a weekday!</code> が出る。それ以外の時刻には、自動では何も出ない。時刻は、Node-RED が動いているマシンの時計で決まる</td>
+            </tr>
+        </table>
+
+        <p>3つの inject ノードは、どれも左のボタンを押すと、設定した時刻や間隔を待たずに、その場で1回送ります。「平日16時」は、16:00 を待たなくても、ボタンを押せば「スケジュール」に文字が出ます。時刻で動くフローを作るときは、まずボタンで後ろの処理を確かめ、そのあとで時刻の設定が合っているかを確かめます。</p>
+
+        <h3>パターン1: 起動時に自動実行</h3>
+        <p><strong>用途:</strong> Node-RED起動時に初期化処理を実行</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(起動時)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>起動時実行の使い道:</strong></p>
+            <ul>
+                <li>コンテキスト変数の初期化</li>
+                <li>「システムが起動しました」通知の送信</li>
+                <li>外部APIからの初期データ取得</li>
+                <li>デバイスの状態確認</li>
+            </ul>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">msg.payload: "Started!" (文字列)
+繰り返し: なし
+Node-RED起動の0.1秒後、以下を行う: ✓（0.1秒は既定）
+
+動作: Node-RED起動時（デプロイ時含む）に
+      "Started!" というメッセージを送信</div>
+        
+        <h3>パターン2: 定期実行（インターバル）</h3>
+        <p><strong>用途:</strong> 一定間隔でメッセージを送信</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(5秒ごと)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="timeline">
+            <p><strong>5秒間隔の定期実行:</strong></p>
+            <div class="timeline-row">
+                <span class="timeline-label">時間軸</span>
+                <div class="timeline-bar">
+                    <div class="timeline-event" style="left: 5%;">1</div>
+                    <div class="timeline-event" style="left: 25%;">2</div>
+                    <div class="timeline-event" style="left: 45%;">3</div>
+                    <div class="timeline-event" style="left: 65%;">4</div>
+                    <div class="timeline-event" style="left: 85%;">5</div>
+                </div>
+            </div>
+            <p style="text-align: center; color: #666; font-size: 12px; margin-top: 10px;">
+                0秒 → 5秒 → 10秒 → 15秒 → 20秒...
+            </p>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">msg.payload: タイムスタンプ
+繰り返し: 指定した時間間隔（時間間隔: 5 秒）
+
+動作: 5秒ごとに現在のタイムスタンプ（ミリ秒）を送信
+      センサーのポーリングやヘルスチェックに最適</div>
+        
+        <h3>パターン3: スケジュール実行（cron式）</h3>
+        <p><strong>用途:</strong> 特定の時刻・曜日に実行</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(平日16時)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>cron式の書式:</strong></p>
+            <div class="code-block">分 時 日 月 曜日
+00 16 * * 1,2,3,4,5
+
+00    = 0分（00分ちょうど）
+16    = 16時
+*     = 毎日
+*     = 毎月
+1,2,3,4,5 = 月〜金曜日</div>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">msg.payload: "It is 4pm on a weekday!" (文字列)
+繰り返し: 指定した日時（時刻: 16:00、曜日: 月〜金曜日）
+
+動作: 平日の16:00に自動実行
+      日報送信やバックアップ処理に最適</div>
+        
+        <h3>cron式クイックリファレンス</h3>
+        
+        <table class="cron-table">
+            <tr>
+                <th>スケジュール</th>
+                <th>cron式</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td>毎分</td>
+                <td>* * * * *</td>
+                <td>1分ごとに実行</td>
+            </tr>
+            <tr>
+                <td>毎時0分</td>
+                <td>0 * * * *</td>
+                <td>1時間ごとに実行</td>
+            </tr>
+            <tr>
+                <td>毎日9時</td>
+                <td>0 9 * * *</td>
+                <td>毎朝9:00に実行</td>
+            </tr>
+            <tr>
+                <td>平日9時</td>
+                <td>0 9 * * 1-5</td>
+                <td>月〜金の9:00に実行</td>
+            </tr>
+            <tr>
+                <td>毎週月曜9時</td>
+                <td>0 9 * * 1</td>
+                <td>月曜日の9:00に実行</td>
+            </tr>
+            <tr>
+                <td>毎月1日0時</td>
+                <td>0 0 1 * *</td>
+                <td>月初の0:00に実行</td>
+            </tr>
+            <tr>
+                <td>毎日9時と18時</td>
+                <td>0 9,18 * * *</td>
+                <td>1日2回実行</td>
+            </tr>
+            <tr>
+                <td>5分ごと</td>
+                <td>*/5 * * * *</td>
+                <td>0, 5, 10, 15...分に実行</td>
+            </tr>
+        </table>
+        
+        <h3>パターン4: JSONオブジェクトの送信</h3>
+        <p><strong>用途:</strong> 構造化されたデータを送信</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(JSON)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-function">処理</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">msg.payload: {"sensor": "temp", "value": 25.5, "unit": "℃"}
+データ型: JSON
+
+動作: オブジェクト形式のデータを送信
+      APIテストやデータ変換のテストに最適</div>
+        
+        <h3>パターン5: 複数プロパティの設定</h3>
+        <p><strong>用途:</strong> payload以外のプロパティも設定</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject<br><small>(複数プロパティ)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-mqtt-out">MQTT Out</span>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">msg.payload: 25.5
+msg.topic: "sensors/temperature"
+msg.qos: 1
+msg.retain: true
+
+動作: MQTTパブリッシュに必要な全プロパティを
+      1つのInjectノードで設定</div>
+        
+        <h2>4. 実践演習</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 手動トリガーの作成<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>ボタンクリックで「こんにちは、Node-RED!」と表示するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 作成したフローが期待通りに動くかを、ボタン操作でその場で確認する場面で使います。</p>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>InjectとDebugノードを使用</li>
+                <li>Injectノードのpayloadを文字列で設定</li>
+                <li>クリック時にデバッグパネルに表示</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>Injectボタンをクリック → デバッグパネルに「こんにちは、Node-RED!」と表示</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Injectノード左のボタンをクリックしたとき、デバッグパネルに新しい行が追加される</li>
+                <li><code>msg.payload</code> が <code>"こんにちは、Node-RED!"</code> という文字列として表示される</li>
+                <li>デバッグパネルの出力タイプが <code>string</code> と表示されている</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: 文字列型を選択</li>
+                    <li>値: "こんにちは、Node-RED!"</li>
+                    <li>繰り返し: なし</li>
+                </ul>
+                <p><strong>Debugノードの設定:</strong></p>
+                <ul>
+                    <li>出力: msg.payload</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "inject_node_guide_tab_1",
+        "type": "tab",
+        "label": "inject_node_guide 例2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex1_inject",
+        "type": "inject",
+        "z": "inject_node_guide_tab_1",
+        "name": "挨拶",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "こんにちは、Node-RED!",
+        "payloadType": "str",
+        "x": 150,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_debug",
+        "type": "debug",
+        "z": "inject_node_guide_tab_1",
+        "name": "表示",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 330,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: 定期実行の設定<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>10秒ごとに現在時刻を表示するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 一定間隔で処理が実行され続けているかを確認する場面で使います。</p>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>InjectとDebugノードを使用</li>
+                <li>タイムスタンプを送信</li>
+                <li>10秒間隔で自動実行</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>デプロイ後、10秒ごとにタイムスタンプがデバッグパネルに表示</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デプロイ後、約10秒ごとにデバッグパネルに新しい行が自動的に追加される</li>
+                <li><code>msg.payload</code> が大きな数値（Unixタイムスタンプのミリ秒）として表示される</li>
+                <li>連続した2つの出力の値の差が約10000（10秒 = 10000ミリ秒）になっている</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: タイムスタンプを選択</li>
+                    <li>繰り返し: 「指定した時間間隔」を選択</li>
+                    <li>時間間隔: 10 秒</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "inject_node_guide_tab_2",
+        "type": "tab",
+        "label": "inject_node_guide 例3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex2_inject",
+        "type": "inject",
+        "z": "inject_node_guide_tab_2",
+        "name": "10秒ごと",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_debug",
+        "type": "debug",
+        "z": "inject_node_guide_tab_2",
+        "name": "時刻表示",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 350,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: JSONデータの送信<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>センサーデータを模したJSONオブジェクトを送信するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> センサー実機が無い環境で、それらしいデータを使って後続処理の動作を確認する場面で使います。</p>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>payload: {"device": "sensor01", "temperature": 25.5, "humidity": 60}</li>
+                <li>topic: "sensors/room1"</li>
+                <li>Debugで内容を確認</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>JSONオブジェクトがデバッグパネルに展開表示される</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに出力タイプが <code>Object</code> として表示され、展開できる</li>
+                <li>展開すると <code>device: "sensor01"</code>、<code>temperature: 25.5</code>、<code>humidity: 60</code> の3つのプロパティが確認できる</li>
+                <li><code>msg.topic</code> が <code>"sensors/room1"</code> として表示されている</li>
+                <li>数値 <code>25.5</code> が文字列ではなく数値型として表示される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: JSON型を選択</li>
+                    <li>値: {"device": "sensor01", "temperature": 25.5, "humidity": 60}</li>
+                    <li>msg.topic: 文字列 "sensors/room1"</li>
+                </ul>
+                <p><strong>Debugノードの設定:</strong></p>
+                <ul>
+                    <li>出力: msgオブジェクト全体（complete msg object）</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "inject_node_guide_tab_3",
+        "type": "tab",
+        "label": "inject_node_guide 例4",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex3_inject",
+        "type": "inject",
+        "z": "inject_node_guide_tab_3",
+        "name": "センサーデータ",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "sensors/room1",
+        "payload": "{\"device\":\"sensor01\",\"temperature\":25.5,\"humidity\":60}",
+        "payloadType": "json",
+        "x": 170,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_debug",
+        "type": "debug",
+        "z": "inject_node_guide_tab_3",
+        "name": "データ確認",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "x": 370,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 複合トリガーの実装<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>起動時と1分ごとに「ヘルスチェック」を実行し、現在時刻を人間が読める形式で表示するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 起動直後に一度確認し、その後も一定間隔で継続して動作確認を行う場面で使います。</p>
+
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Node-RED起動時に即座に実行</li>
+                <li>その後1分ごとに繰り返し実行</li>
+                <li>Changeノードでタイムスタンプを日時文字列に変換</li>
+                <li>出力形式: "2024/01/15 09:30:00 - ヘルスチェックOK"</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>デプロイ直後に1回実行</li>
+                <li>以降、1分ごとに自動実行</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デプロイ直後にデバッグパネルへ自動で1行出力される（ボタンを押さなくても）</li>
+                <li>出力された <code>msg.payload</code> が <code>"2024/01/15 09:30:00 - ヘルスチェックOK"</code> のような日時文字列になっている（数値のタイムスタンプではない）</li>
+                <li>その後、約1分ごとにデバッグパネルに新しい行が追加される</li>
+                <li>Debugノードのステータス欄にも最新の日時が表示される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: タイムスタンプ</li>
+                    <li>繰り返し: 「指定した時間間隔」を選び、時間間隔を 60 秒にする</li>
+                    <li>Node-RED起動の〜秒後、以下を行う: ✓</li>
+                </ul>
+                <p><strong>Changeノードの設定:</strong></p>
+                <ul>
+                    <li>「値の代入」で <code>msg.payload</code> に「JSONata式」型の次の式を設定する<br>
+                    <code>$fromMillis(payload, "[Y0001]/[M01]/[D01] [H01]:[m01]:[s01]", "+0900") &amp; " - ヘルスチェックOK"</code></li>
+                    <li><code>$fromMillis()</code> は、ミリ秒のタイムスタンプを日時の文字列に変える関数。2つ目の引数が書式で、<code>[Y0001]</code> は4桁の年、<code>[M01]</code>・<code>[D01]</code>・<code>[H01]</code>・<code>[m01]</code>・<code>[s01]</code> は2桁の月・日・時・分・秒を表す</li>
+                    <li>3つ目の引数 <code>"+0900"</code> は日本時間を指定する。省略すると UTC（日本時間より9時間遅い時刻）になる</li>
+                    <li><code>&amp;</code> は文字列をつなぐ演算子</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "inject_node_guide_tab_4",
+        "type": "tab",
+        "label": "inject_node_guide 例5",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex4_inject",
+        "type": "inject",
+        "z": "inject_node_guide_tab_4",
+        "name": "ヘルスチェック",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 170,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_change"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_change",
+        "type": "change",
+        "z": "inject_node_guide_tab_4",
+        "name": "日時フォーマット",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$fromMillis(payload, \"[Y0001]/[M01]/[D01] [H01]:[m01]:[s01]\", \"+0900\") &amp; \" - ヘルスチェックOK\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 390,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_debug",
+        "type": "debug",
+        "z": "inject_node_guide_tab_4",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 570,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <h2>5. まとめ</h2>
+
+        <div class="important">
+            <h3>Injectノードの重要ポイント</h3>
+            <ul>
+                <li><strong>4つのトリガー方式</strong>: 手動/定期実行/スケジュール/起動時</li>
+                <li><strong>多様なデータ型</strong>: タイムスタンプ/文字列/数値/JSON/環境変数など</li>
+                <li><strong>複数プロパティ</strong>: payload以外にtopicや任意のプロパティを設定可能</li>
+                <li><strong>cron式</strong>: 柔軟なスケジュール設定が可能</li>
+                <li><strong>起動時実行</strong>: 初期化処理やシステム通知に活用</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <h3>よくある間違い</h3>
+            <ul>
+                <li><strong>タイムスタンプの誤解</strong>: ミリ秒単位の数値であり、日時文字列ではない</li>
+                <li><strong>繰り返しの単位</strong>: 設定画面で秒/分/時間を確認する</li>
+                <li><strong>cron式の曜日</strong>: 0=日曜日、1=月曜日...6=土曜日</li>
+                <li><strong>起動時実行の遅延</strong>: デフォルト0.1秒だが、外部依存がある場合は延長が必要</li>
+                <li><strong>JSONの構文</strong>: ダブルクォートを使用、シングルクォートは不可</li>
+                <li><strong>定期実行の停止</strong>: フローを無効化またはノードを削除しないと継続</li>
+            </ul>
+        </div>
+        
+        <div class="tip">
+            <h3>次のステップ</h3>
+            <p>Injectノードをマスターしたら、以下のノードも学んでみましょう:</p>
+            <ul>
+                <li><strong>Debugノード</strong>: メッセージの確認と表示</li>
+                <li><strong>Functionノード</strong>: データの加工と変換</li>
+                <li><strong>Changeノード</strong>: プロパティの変更</li>
+                <li><strong>HTTP Requestノード</strong>: 外部APIの呼び出し</li>
+            </ul>
+        </div>
+        
+        <h2>6. トラブルシューティング</h2>
+        
+        <h3>よくある問題と解決方法</h3>
+        
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>定期実行が動かない</td>
+                <td>デプロイしていない</td>
+                <td>デプロイボタンをクリック</td>
+            </tr>
+            <tr>
+                <td>起動時に実行されない</td>
+                <td>チェックが入っていない</td>
+                <td>「Node-RED起動の〜秒後、以下を行う」を有効化</td>
+            </tr>
+            <tr>
+                <td>cron式が動作しない</td>
+                <td>構文エラー</td>
+                <td>スペース区切りで5つの値を確認</td>
+            </tr>
+            <tr>
+                <td>JSONがエラーになる</td>
+                <td>構文エラー</td>
+                <td>ダブルクォート使用、カンマ確認</td>
+            </tr>
+            <tr>
+                <td>タイムスタンプが数字</td>
+                <td>仕様通り</td>
+                <td>Change ノードの JSONata（<code>$fromMillis</code>）などで日時形式に変換（演習4を参照）</td>
+            </tr>
+            <tr>
+                <td>繰り返しが止まらない</td>
+                <td>仕様通り</td>
+                <td>ノードを無効化またはフローを停止</td>
+            </tr>
+        </table>
+        
+        <h2>7. 実務での活用例</h2>
+        
+        <h3>ケース1: システム起動通知</h3>
+        <div class="code-block">Node-RED起動
+↓
+Injectノード（起動時実行）
+↓
+"システムが起動しました" + タイムスタンプ
+↓
+Slack/Teams/メールで通知
+
+※ サーバー再起動の監視に活用</div>
+        
+        <h3>ケース2: センサーポーリング</h3>
+        <div class="code-block">Injectノード（30秒ごと）
+↓
+HTTP Request（センサーAPIを呼び出し）
+↓
+データ加工
+↓
+データベースに保存 / ダッシュボードに表示
+
+※ 定期的なデータ収集に活用</div>
+        
+        <h3>ケース3: 日次レポート</h3>
+        <div class="code-block">Injectノード（毎日18:00、cron: 0 18 * * *）
+↓
+データベースから集計
+↓
+レポート生成
+↓
+メール送信
+
+※ 自動レポート生成に活用</div>
+        
+        <h3>ケース4: IoTデバイスのテスト</h3>
+        <div class="code-block">Injectノード（JSONデータ）
+{
+  "device_id": "sensor01",
+  "temperature": 25.5,
+  "humidity": 60
+}
+↓
+MQTT Publish
+↓
+IoTデバイスをシミュレート
+
+※ 実機なしでのテストに活用</div>
+        
+        <h2>8. 詳細設定リファレンス</h2>
+        
+        <h3>msg.payloadの型一覧</h3>
+        
+        <table>
+            <tr>
+                <th>型</th>
+                <th>設定画面での表示</th>
+                <th>内部値（payloadType）</th>
+            </tr>
+            <tr>
+                <td>タイムスタンプ</td>
+                <td>timestamp</td>
+                <td>date</td>
+            </tr>
+            <tr>
+                <td>文字列</td>
+                <td>string</td>
+                <td>str</td>
+            </tr>
+            <tr>
+                <td>数値</td>
+                <td>number</td>
+                <td>num</td>
+            </tr>
+            <tr>
+                <td>真偽値</td>
+                <td>boolean</td>
+                <td>bool</td>
+            </tr>
+            <tr>
+                <td>JSON</td>
+                <td>JSON</td>
+                <td>json</td>
+            </tr>
+            <tr>
+                <td>バッファ</td>
+                <td>buffer</td>
+                <td>bin</td>
+            </tr>
+            <tr>
+                <td>環境変数</td>
+                <td>env variable</td>
+                <td>env</td>
+            </tr>
+            <tr>
+                <td>フロー変数</td>
+                <td>flow.</td>
+                <td>flow</td>
+            </tr>
+            <tr>
+                <td>グローバル変数</td>
+                <td>global.</td>
+                <td>global</td>
+            </tr>
+        </table>
+        
+        <h3>cron式フィールド</h3>
+        
+        <table class="cron-table">
+            <tr>
+                <th>位置</th>
+                <th>フィールド</th>
+                <th>値の範囲</th>
+                <th>特殊文字</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>分</td>
+                <td>0-59</td>
+                <td>* , -</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>時</td>
+                <td>0-23</td>
+                <td>* , -</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>日</td>
+                <td>1-31</td>
+                <td>* , -</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>月</td>
+                <td>1-12</td>
+                <td>* , -</td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>曜日</td>
+                <td>0-6（日-土）</td>
+                <td>* , -</td>
+            </tr>
+        </table>
+        
+        <h2>9. 追加リソース</h2>
+        
+        <ul>
+            <li><a href="https://nodered.org/docs/user-guide/nodes#inject" target="_blank">Node-RED公式ドキュメント: Injectノード</a></li>
+            <li><a href="https://cookbook.nodered.org/basic/trigger-on-start" target="_blank">Node-RED Cookbook: 起動時トリガー</a></li>
+            <li><a href="https://cookbook.nodered.org/basic/trigger-at-interval" target="_blank">Node-RED Cookbook: 定期実行</a></li>
+            <li><a href="https://cookbook.nodered.org/basic/trigger-at-time" target="_blank">Node-RED Cookbook: 時刻指定実行</a></li>
+            <li><a href="https://crontab.guru/" target="_blank">Crontab.guru（cron式ジェネレーター）</a></li>
+        </ul>
+        
+        <hr>
+        
+        <p style="text-align: center; color: #999; margin-top: 40px;">
+            <small>このガイドが役に立ちましたら、実際のプロジェクトで練習してみてください!<br>
+            Injectノードはフローの出発点になります。</small><br>
+            <small>参照元：NodeREDエディター内サンプルフロー</small>
+        </p>
+    </div>
+    
+    <script>
+        // ページ読み込み時にコピーボタンを追加
+        document.addEventListener('DOMContentLoaded', function() {
+            var codeBlocks = document.querySelectorAll('.flow-json, .js-code[data-copy="true"]');
+            
+            codeBlocks.forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    
+                    if (block.classList.contains('js-code')) {
+                        code = block.innerText.replace(/コピー(しました!)?$/, '').trim();
+                    }
+                    
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(function(err) {
+                        console.error('コピーに失敗しました:', err);
+                        button.textContent = 'エラー';
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                        }, 2000);
+                    });
+                });
+                
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

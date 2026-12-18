@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Delayノード ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #8f0000;
+            border-bottom: 3px solid #8f0000;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #c00000;
+            margin-top: 30px;
+            border-left: 5px solid #c00000;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+        
+        .js-code {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            position: relative;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+        
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        
+        .exercise {
+            background-color: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .exercise h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #e6bcbe;
+            color: #333;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        details {
+            margin: 15px 0;
+        }
+        
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        summary:hover {
+            background-color: #5a6268;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #c07080;
+            margin-top: 0;
+        }
+        
+        .mode-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .badge-delay {
+            background-color: #e6bcbe;
+            color: #333;
+        }
+        
+        .badge-rate {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .badge-drop {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .badge-random {
+            background-color: #6f42c1;
+            color: white;
+        }
+        
+        .data-flow {
+            background-color: #f0f0f0;
+            border: 2px dashed #999;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .data-flow .before {
+            background-color: #ffcccc;
+            padding: 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .data-flow .after {
+            background-color: #ccffcc;
+            padding: 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .data-flow .arrow-down {
+            display: block;
+            font-size: 24px;
+            color: #666;
+            margin: 10px 0;
+        }
+        
+        .timeline {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .timeline-row {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .timeline-label {
+            width: 80px;
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .timeline-bar {
+            flex: 1;
+            height: 30px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .timeline-msg {
+            position: absolute;
+            height: 24px;
+            background-color: #3fadb5;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            padding: 0 5px;
+        }
+        
+        .timeline-msg.delayed {
+            background-color: #e6bcbe;
+            color: #333;
+        }
+        
+        .timeline-msg.output {
+            background-color: #87a48d;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin: 5px;
+        }
+        
+        .status-queued {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-active {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+        /* 狭い画面では、タイムラインを 1 行使い、メッセージの文字を折り返さない */
+        @media (max-width: 640px) {
+            .timeline-row { flex-wrap: wrap; }
+            .timeline-label { width: 100%; }
+            .timeline-bar { flex-basis: 100%; }
+            .timeline-msg { min-width: max-content; white-space: nowrap; padding: 0 3px; font-size: 10px; }
+            .timeline p { text-wrap: balance; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Delayノード ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <p>このガイドでは、Node-REDの<strong>Delayノード</strong>について、初心者の方でも理解できるように説明します。</p>
+
+        <h2>1. Delayノードとは?</h2>
+
+        <h3>「Delay」って何?</h3>
+        <p>
+            Delayノードは、メッセージの送信を遅らせたり、流量を制限したりするノードです。
+            日常生活で例えると、交通信号機のようなものです。
+        </p>
+
+        <div class="important">
+            <p><strong>交通信号機に例えると:</strong></p>
+            <ul>
+                <li>🔴 <strong>赤信号で停止</strong> = メッセージを一定時間保持</li>
+                <li>🟢 <strong>青信号で発進</strong> = 時間経過後にメッセージを送信</li>
+                <li>🚗 <strong>車間距離を保つ</strong> = メッセージの流量を制限（レート制限）</li>
+                <li>🚧 <strong>渋滞時は一部通過</strong> = 間隔内に続けて届いたメッセージ（中間メッセージ）を捨てる</li>
+            </ul>
+        </div>
+        
+        <h3>基本的な動作</h3>
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-delay">Delay<br><small>(3秒)</small></span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <p>
+            Delayノードは、入力メッセージを受け取り、指定した条件に基づいて
+            遅延させてから出力します。
+            API呼び出しの間隔調整やセンサーデータの流量制御に活用できます。
+        </p>
+        
+        <div class="timeline">
+            <p><strong>タイムライン例（3秒遅延）:</strong></p>
+            <div class="timeline-row">
+                <span class="timeline-label">0秒</span>
+                <div class="timeline-bar">
+                    <div class="timeline-msg" style="left: 5%;">入力</div>
+                </div>
+            </div>
+            <div class="timeline-row">
+                <span class="timeline-label">1-2秒</span>
+                <div class="timeline-bar">
+                    <div class="timeline-msg delayed" style="left: 30%; width: 40%;">⏳ 待機中...</div>
+                </div>
+            </div>
+            <div class="timeline-row">
+                <span class="timeline-label">3秒</span>
+                <div class="timeline-bar">
+                    <div class="timeline-msg output" style="left: 85%;">出力</div>
+                </div>
+            </div>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>「メッセージの遅延」では、msg は届いた順に、それぞれ指定した時間だけ遅れて出ていきます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin delay-fixed -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="「指定した時間遅延」で 2 秒に設定すると、0 秒、0.5 秒、1 秒に入った msg が、それぞれ 2 秒後の 2 秒、2.5 秒、3 秒に出る" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mdlfk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mdlfr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mdlfg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mdlfb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mdlfo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="230.0" y="6.0" width="120" height="32" rx="6" fill="#E6E0F8" stroke="#999" stroke-width="1.5"/><rect x="230.0" y="6.0" width="30" height="32" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M238.0 18 q2.5 -3.5 5 0 M247.0 18 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M240.0 24 Q245.0 30 250.0 24" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="305.0" y="26.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">delay 2秒</text><rect x="225.0" y="17" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="345.0" y="17" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><line x1="150" y1="160" x2="500" y2="160" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><line x1="150" y1="156" x2="150" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="150" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">0秒</text><line x1="260" y1="156" x2="260" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="260" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">1秒</text><line x1="370" y1="156" x2="370" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="370" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">2秒</text><line x1="480" y1="156" x2="480" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="480" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">3秒</text><text x="40" y="67" font-size="11" fill="#666" text-anchor="start" font-weight="normal">入ってくる</text><text x="40" y="127" font-size="11" fill="#666" text-anchor="start" font-weight="normal">出ていく</text><line x1="140" y1="62" x2="500" y2="62" stroke="#eee" stroke-width="1" stroke-linecap="round"/><line x1="140" y1="122" x2="500" y2="122" stroke="#eee" stroke-width="1" stroke-linecap="round"/><rect x="140.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="150" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">A</text><rect x="360.7" y="112" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="370" y="126" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">A</text><line x1="158" y1="72" x2="362" y2="110" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mdlfk)"/><rect x="195.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="205.0" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">B</text><rect x="415.7" y="112" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="425.0" y="126" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">B</text><line x1="213.0" y1="72" x2="417.0" y2="110" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mdlfk)"/><rect x="250.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="260" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">C</text><rect x="470.7" y="112" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="480" y="126" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">C</text><line x1="268" y1="72" x2="472" y2="110" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mdlfk)"/></svg>
+            <!-- comic:end -->
+            <figcaption>2 秒の遅延では、どの msg も届いてから 2 秒後に出る</figcaption>
+        </figure>
+        <p>「メッセージの流量制限」では、間隔より短い間に続けて届いた msg（中間メッセージ）の扱いを選べます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin delay-rate-queue -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="「メッセージの流量制限」で 1 秒に 1 件、「中間メッセージをキューに追加」（既定）のとき、続けて入った A、B、C は、A がすぐに出て、B と C は 1 秒ずつ間を空けて出る" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mdlqk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mdlqr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mdlqg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mdlqb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mdlqo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="220.0" y="6.0" width="140" height="32" rx="6" fill="#E6E0F8" stroke="#999" stroke-width="1.5"/><rect x="220.0" y="6.0" width="30" height="32" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M228.0 18 q2.5 -3.5 5 0 M237.0 18 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M230.0 24 Q235.0 30 240.0 24" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="305.0" y="26.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">delay 1件/秒</text><rect x="215.0" y="17" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="355.0" y="17" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><line x1="150" y1="160" x2="500" y2="160" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><line x1="150" y1="156" x2="150" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="150" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">0秒</text><line x1="260" y1="156" x2="260" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="260" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">1秒</text><line x1="370" y1="156" x2="370" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="370" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">2秒</text><line x1="480" y1="156" x2="480" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="480" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">3秒</text><text x="40" y="67" font-size="11" fill="#666" text-anchor="start" font-weight="normal">入ってくる</text><text x="40" y="127" font-size="11" fill="#666" text-anchor="start" font-weight="normal">出ていく</text><line x1="140" y1="62" x2="500" y2="62" stroke="#eee" stroke-width="1" stroke-linecap="round"/><line x1="140" y1="122" x2="500" y2="122" stroke="#eee" stroke-width="1" stroke-linecap="round"/><rect x="140.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="150" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">A</text><rect x="140.7" y="112" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="150" y="126" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">A</text><line x1="154" y1="72" x2="148" y2="110" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mdlqk)"/><rect x="158.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="168" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">B</text><rect x="250.7" y="112" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="260" y="126" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">B</text><line x1="172" y1="72" x2="258" y2="110" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mdlqk)"/><rect x="176.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="186" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">C</text><rect x="360.7" y="112" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="370" y="126" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">C</text><line x1="190" y1="72" x2="368" y2="110" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mdlqk)"/><text x="400" y="90" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">B と C は順番待ち（キュー）</text></svg>
+            <!-- comic:end -->
+            <figcaption>「中間メッセージをキューに追加」では、順番待ちをして 1 秒ごとに出る</figcaption>
+        </figure>
+        <figure class="comic-fig">
+            <!-- comic:begin delay-rate-drop -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="「メッセージの流量制限」で 1 秒に 1 件、「中間メッセージを削除」のとき、続けて入った A、B、C のうち A だけが出て、B と C は捨てられる" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mdldk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mdldr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mdldg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mdldb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mdldo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="220.0" y="6.0" width="140" height="32" rx="6" fill="#E6E0F8" stroke="#999" stroke-width="1.5"/><rect x="220.0" y="6.0" width="30" height="32" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M228.0 18 q2.5 -3.5 5 0 M237.0 18 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M230.0 24 Q235.0 30 240.0 24" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="305.0" y="26.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">delay 1件/秒</text><rect x="215.0" y="17" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="355.0" y="17" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><line x1="150" y1="160" x2="500" y2="160" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><line x1="150" y1="156" x2="150" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="150" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">0秒</text><line x1="260" y1="156" x2="260" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="260" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">1秒</text><line x1="370" y1="156" x2="370" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="370" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">2秒</text><line x1="480" y1="156" x2="480" y2="164" stroke="#999" stroke-width="1.5" stroke-linecap="round"/><text x="480" y="177" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">3秒</text><text x="40" y="67" font-size="11" fill="#666" text-anchor="start" font-weight="normal">入ってくる</text><text x="40" y="127" font-size="11" fill="#666" text-anchor="start" font-weight="normal">出ていく</text><line x1="140" y1="62" x2="500" y2="62" stroke="#eee" stroke-width="1" stroke-linecap="round"/><line x1="140" y1="122" x2="500" y2="122" stroke="#eee" stroke-width="1" stroke-linecap="round"/><rect x="140.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="150" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">A</text><rect x="158.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="168" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">B</text><rect x="176.7" y="52" width="18.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="186" y="66" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">C</text><rect x="140.7" y="112" width="18.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="150" y="126" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">A</text><line x1="150" y1="72" x2="150" y2="110" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mdldk)"/><path d="M291 94 h18 l-2 18 h-14z" fill="#eceff1" stroke="#37474f" stroke-width="1.6"/><line x1="289" y1="92" x2="311" y2="92" stroke="#37474f" stroke-width="2"/><rect x="297" y="88" width="6" height="4" fill="none" stroke="#37474f" stroke-width="1.5"/><line x1="196" y1="64" x2="286" y2="92" stroke="#c62828" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mdldr)"/><text x="322" y="100" font-size="11" fill="#c62828" text-anchor="start" font-weight="bold">B と C は捨てられる</text></svg>
+            <!-- comic:end -->
+            <figcaption>「中間メッセージを削除」では、間隔内に届いた後続の msg は捨てられる</figcaption>
+        </figure>
+
+        <h2>2. Delayノードの4つの動作モード</h2>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-delay">遅延</span> 固定遅延</h4>
+                <p>指定した時間だけメッセージを遅らせる</p>
+                <div class="code-block">入力 → 3秒待機 → 出力
+すべてのメッセージを遅延</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-random">ランダム</span> ランダム遅延</h4>
+                <p>指定範囲内でランダムな時間遅延</p>
+                <div class="code-block">入力 → 1〜5秒待機 → 出力
+テストやシミュレーションに</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-rate">レート</span> レート制限</h4>
+                <p>メッセージの流量を制限</p>
+                <div class="code-block">1秒間に1メッセージのみ通過
+キューに蓄積して順次送信</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-drop">ドロップ</span> トピック別レート</h4>
+                <p>トピックごとに最新メッセージのみ通過</p>
+                <div class="code-block">中間メッセージは破棄
+最新の状態のみ転送</div>
+            </div>
+        </div>
+        
+        <h3>設定項目一覧</h3>
+
+        <p>Delay ノードの設定は、まず「動作」で2つのモードのどちらかを選ぶ。選んだモードによって表示される項目が変わる。右欄は、その項目がどちらの動作のときに現れるかを示す。</p>
+
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>説明</th>
+                <th>対応モード（動作）</th>
+            </tr>
+            <tr>
+                <td><strong>動作</strong></td>
+                <td>「メッセージの遅延」は各メッセージを指定時間だけ遅らせて流す。「メッセージの流量制限」は決めた間隔に間引いて流す（既定: メッセージの遅延）。</td>
+                <td>共通</td>
+            </tr>
+            <tr>
+                <td><strong>遅延の種類（ドロップダウン）</strong></td>
+                <td>「指定した時間遅延」（固定時間）／「ランダム時間の遅延」（範囲内のランダム時間）／「msg.delay に遅延を設定」（メッセージの msg.delay ミリ秒で指定）から選ぶ。</td>
+                <td>メッセージの遅延</td>
+            </tr>
+            <tr>
+                <td><strong>時間</strong></td>
+                <td>「指定した時間遅延」のときの遅延量。ミリ秒／秒／分／時間／日で指定する（既定 5 秒）。「msg.delay に遅延を設定」でも表示され、そのときは msg.delay が無いメッセージに使う値になる。「ランダム時間の遅延」では表示されない。</td>
+                <td>メッセージの遅延</td>
+            </tr>
+            <tr>
+                <td><strong>範囲</strong></td>
+                <td>「ランダム時間の遅延」のときだけ表示される。下限〜上限を指定し、その範囲のランダムな時間だけ遅らせる（既定 1〜5 秒）。</td>
+                <td>メッセージの遅延</td>
+            </tr>
+            <tr>
+                <td><strong>全てのメッセージ／msg.topic毎</strong></td>
+                <td>流量制限の単位。「全てのメッセージ - 等間隔」は全体で1つの間隔に揃える。「全てのメッセージ - バーストモード」は設定した上限の件数まで即座に送り、それ以降は設定時間が経過するまで中間メッセージとして扱う（破棄か2番目の出力）。「msg.topic毎」はトピックごとに間隔を管理する（既定: 全てのメッセージ - 等間隔）。この選択によって、下の欄の表示が変わる。</td>
+                <td>メッセージの流量制限</td>
+            </tr>
+            <tr>
+                <td><strong>流量</strong></td>
+                <td>送り出す間隔。「X メッセージ／秒・分・時間・日」で指定する（既定 1 メッセージ／秒）。</td>
+                <td>メッセージの流量制限</td>
+            </tr>
+            <tr>
+                <td><strong>msg.rate(ミリ秒単位)で流量値を上書き</strong></td>
+                <td>メッセージの msg.rate で流量を動的に変更できるようにする（既定 オフ）。「バーストモード」では表示されない。</td>
+                <td>メッセージの流量制限</td>
+            </tr>
+            <tr>
+                <td><strong>中間メッセージの扱い</strong></td>
+                <td>間隔の合間に届いたメッセージの処理。「中間メッセージをキューに追加」（順に送出）／「中間メッセージを削除」（捨てる）／「2番目の出力で中間メッセージを送信」から選ぶ（既定: キューに追加）。「バーストモード」と「msg.topic毎」では「キューに追加」は選べない。</td>
+                <td>メッセージの流量制限</td>
+            </tr>
+            <tr>
+                <td><strong>キューからの出力方法</strong>（ラベルなし）</td>
+                <td>「msg.topic毎」のときだけ表示される。「指定した時間後にキュー先頭のトピックのメッセージを出力」（間隔ごとに、次のトピックの最新メッセージを1件）か「指定した時間後にキューにある全トピックのメッセージを出力」（間隔ごとに、全トピックの最新メッセージ）を選ぶ。msg.topic毎では、中間メッセージは自動的に破棄される。</td>
+                <td>メッセージの流量制限</td>
+            </tr>
+            <tr>
+                <td><strong>名前</strong></td>
+                <td>エディター上のノード表示名。</td>
+                <td>共通</td>
+            </tr>
+        </table>
+        
+        <h3>特殊なメッセージプロパティ</h3>
+        
+        <table>
+            <tr>
+                <th>プロパティ</th>
+                <th>説明</th>
+                <th>使用例</th>
+            </tr>
+            <tr>
+                <td><strong>msg.delay</strong></td>
+                <td>遅延時間をミリ秒で上書き</td>
+                <td>msg.delay = 5000（5秒）</td>
+            </tr>
+            <tr>
+                <td><strong>msg.rate</strong></td>
+                <td>レートを動的に変更</td>
+                <td>msg.rate = 500（ミリ秒単位。500ミリ秒に1件＝1秒に2件）。「msg.rate(ミリ秒単位)で流量値を上書き」をオンにしたときだけ使われる</td>
+            </tr>
+            <tr>
+                <td><strong>msg.reset</strong></td>
+                <td>キュー内の全メッセージをクリア</td>
+                <td>msg.reset = true</td>
+            </tr>
+            <tr>
+                <td><strong>msg.flush</strong></td>
+                <td>キュー内の全メッセージを即座に送信</td>
+                <td>msg.flush = true</td>
+            </tr>
+            <tr>
+                <td><strong>msg.toFront</strong></td>
+                <td>メッセージをキューの先頭に追加</td>
+                <td>msg.toFront = true</td>
+            </tr>
+        </table>
+        
+        <h2>3. 実用的な使用パターン</h2>
+
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のサンプルフローJSONをコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+            <p>このサンプルフローには、以下で説明する全パターンの実例が含まれています。</p>
+        </div>
+
+        <p>サンプルフローは、Node-RED本体に同梱されている公式サンプル5つ（「Delay message」から「Limit message rate for each topic」まで）を1つのタブにまとめ、名前の無かった inject ノードと debug ノードに日本語の名前を付けたものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → function → delay</strong> からも、元の5つを開けます。</p>
+
+        <details>
+            <summary>📋 サンプルフロー（クリックで展開）</summary>
+            <p style="margin: 10px 0; color: #666;"><small>参照元：NodeREDエディター内サンプルフロー</small></p>
+            <div class="flow-json">[
+    {
+        "id": "7feaabd51ac8013f",
+        "type": "tab",
+        "label": "delay",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "87bd706a.aec93",
+        "type": "comment",
+        "z": "7feaabd51ac8013f",
+        "name": "Delay message",
+        "info": "Delay node can delay sending input message to output port by a specified amount of time.",
+        "x": 160,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "1d17715c.34170f",
+        "type": "inject",
+        "z": "7feaabd51ac8013f",
+        "name": "例1: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "x": 210,
+        "y": 120,
+        "wires": [
+            [
+                "26b43de5.4df8f2",
+                "9930fecd.ee0c8"
+            ]
+        ]
+    },
+    {
+        "id": "9930fecd.ee0c8",
+        "type": "debug",
+        "z": "7feaabd51ac8013f",
+        "name": "例1: すぐの出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 410,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "26b43de5.4df8f2",
+        "type": "delay",
+        "z": "7feaabd51ac8013f",
+        "name": "",
+        "pauseType": "delay",
+        "timeout": "3",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "x": 400,
+        "y": 180,
+        "wires": [
+            [
+                "c8c2796c.dcb9f8"
+            ]
+        ]
+    },
+    {
+        "id": "c8c2796c.dcb9f8",
+        "type": "change",
+        "z": "7feaabd51ac8013f",
+        "name": "Goodbye, World!",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Goodbye, World!",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 590,
+        "y": 180,
+        "wires": [
+            [
+                "c58a290e.2fa438"
+            ]
+        ]
+    },
+    {
+        "id": "c58a290e.2fa438",
+        "type": "debug",
+        "z": "7feaabd51ac8013f",
+        "name": "例1: 遅れた出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 790,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "c15b8c3e.955ed",
+        "type": "comment",
+        "z": "7feaabd51ac8013f",
+        "name": "Delay message by message property",
+        "info": "Delay node can delay sending input message to output port by a specified amount of time by  `msg.delay` property.",
+        "x": 210,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "a5ed5817.9df448",
+        "type": "inject",
+        "z": "7feaabd51ac8013f",
+        "name": "例2: 1秒遅らせる",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            },
+            {
+                "p": "delay",
+                "v": "1000",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "delay 1s",
+        "payloadType": "str",
+        "x": 180,
+        "y": 380,
+        "wires": [
+            [
+                "5cf53f4.25b7ec",
+                "59b7b67a.a8e888"
+            ]
+        ]
+    },
+    {
+        "id": "59b7b67a.a8e888",
+        "type": "debug",
+        "z": "7feaabd51ac8013f",
+        "name": "例2: すぐの出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 390,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "5cf53f4.25b7ec",
+        "type": "delay",
+        "z": "7feaabd51ac8013f",
+        "name": "",
+        "pauseType": "delayv",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "x": 380,
+        "y": 440,
+        "wires": [
+            [
+                "fc989f41.c4114"
+            ]
+        ]
+    },
+    {
+        "id": "fc989f41.c4114",
+        "type": "change",
+        "z": "7feaabd51ac8013f",
+        "name": "Goodbye, World!",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Goodbye, World!",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 570,
+        "y": 440,
+        "wires": [
+            [
+                "74ba3d1c.666034"
+            ]
+        ]
+    },
+    {
+        "id": "74ba3d1c.666034",
+        "type": "debug",
+        "z": "7feaabd51ac8013f",
+        "name": "例2: 遅れた出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 770,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "6cdf7297.bf5a8c",
+        "type": "inject",
+        "z": "7feaabd51ac8013f",
+        "name": "例2: 10秒遅らせる",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            },
+            {
+                "p": "delay",
+                "v": "10000",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "delay 10s",
+        "payloadType": "str",
+        "x": 180,
+        "y": 440,
+        "wires": [
+            [
+                "59b7b67a.a8e888",
+                "5cf53f4.25b7ec"
+            ]
+        ]
+    },
+    {
+        "id": "b0200f61.5efa5",
+        "type": "comment",
+        "z": "7feaabd51ac8013f",
+        "name": "Reset or flush pending message",
+        "info": "Delay node can reset or flush delayed message by sending it a message with `reset` or `flush` property.",
+        "x": 170,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "d5cd8991.e6d2e8",
+        "type": "inject",
+        "z": "7feaabd51ac8013f",
+        "name": "例3: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "x": 170,
+        "y": 640,
+        "wires": [
+            [
+                "607f556b.3ec5fc",
+                "fd14cb.2044db38"
+            ]
+        ]
+    },
+    {
+        "id": "fd14cb.2044db38",
+        "type": "debug",
+        "z": "7feaabd51ac8013f",
+        "name": "例3: すぐの出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 370,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "607f556b.3ec5fc",
+        "type": "delay",
+        "z": "7feaabd51ac8013f",
+        "name": "",
+        "pauseType": "delay",
+        "timeout": "1",
+        "timeoutUnits": "minutes",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "x": 360,
+        "y": 700,
+        "wires": [
+            [
+                "d1fc6763.2a30c8"
+            ]
+        ]
+    },
+    {
+        "id": "d1fc6763.2a30c8",
+        "type": "change",
+        "z": "7feaabd51ac8013f",
+        "name": "Goodbye, World!",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "Goodbye, World!",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 550,
+        "y": 700,
+        "wires": [
+            [
+                "15486d4a.80c6f3"
+            ]
+        ]
+    },
+    {
+        "id": "15486d4a.80c6f3",
+        "type": "debug",
+        "z": "7feaabd51ac8013f",
+        "name": "例3: 遅れた出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 750,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "2b8b28c7.4c8978",
+        "type": "inject",
+        "z": "7feaabd51ac8013f",
+        "name": "reset",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            },
+            {
+                "p": "reset",
+                "v": "true",
+                "vt": "bool"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 150,
+        "y": 700,
+        "wires": [
+            [
+                "607f556b.3ec5fc"
+            ]
+        ]
+    },
+    {
+        "id": "3a7e1bec.8bc3d4",
+        "type": "inject",
+        "z": "7feaabd51ac8013f",
+        "name": "flush",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            },
+            {
+                "p": "flush",
+                "v": "true",
+                "vt": "bool"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 150,
+        "y": 760,
+        "wires": [
+            [
+                "607f556b.3ec5fc"
+            ]
+        ]
+    },
+    {
+        "id": "2d14f1a7.e776ce",
+        "type": "comment",
+        "z": "7feaabd51ac8013f",
+        "name": "Slow down messages passing through a flow",
+        "info": "Delay node can be used to slow down messages passing through a flow.\n\nSee Node-RED cookbook [item](https://cookbook.nodered.org/basic/rate-limit-messages).",
+        "x": 230,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "af78b43e.9817d8",
+        "type": "inject",
+        "z": "7feaabd51ac8013f",
+        "name": "Inject Array",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[0,1,2,3,4,5,6,7,8,9]",
+        "payloadType": "json",
+        "x": 190,
+        "y": 920,
+        "wires": [
+            [
+                "a35943e3.eaf0a"
+            ]
+        ]
+    },
+    {
+        "id": "a35943e3.eaf0a",
+        "type": "split",
+        "z": "7feaabd51ac8013f",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "x": 330,
+        "y": 920,
+        "wires": [
+            [
+                "23eacc60.7290a4"
+            ]
+        ]
+    },
+    {
+        "id": "23eacc60.7290a4",
+        "type": "delay",
+        "z": "7feaabd51ac8013f",
+        "name": "",
+        "pauseType": "rate",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "x": 470,
+        "y": 920,
+        "wires": [
+            [
+                "b5b7746a.53bf88"
+            ]
+        ]
+    },
+    {
+        "id": "b5b7746a.53bf88",
+        "type": "debug",
+        "z": "7feaabd51ac8013f",
+        "name": "Debug",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 610,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "3dc5015b.96c97e",
+        "type": "comment",
+        "z": "7feaabd51ac8013f",
+        "name": "Limit rate of message transfer for each topic",
+        "info": "Delay node can limit of message transmission from input to output port by a specified number of message per a specified time.\nIf `For each topic` is selected, messages are grouped by `msg.topic` value.  When grouping messages by topic, intermediate messages are dropped and the last messages received sent.",
+        "x": 210,
+        "y": 1100,
+        "wires": []
+    },
+    {
+        "id": "bdafe4c6.4d5658",
+        "type": "inject",
+        "z": "7feaabd51ac8013f",
+        "name": "例5: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[{\"topic\":\"apple\",\"payload\":1},{\"topic\":\"apple\",\"payload\":2},{\"topic\":\"apple\",\"payload\":3},{\"topic\":\"orange\",\"payload\":1},{\"topic\":\"orange\",\"payload\":2},{\"topic\":\"orange\",\"payload\":3},{\"topic\":\"banana\",\"payload\":1},{\"topic\":\"banana\",\"payload\":2},{\"topic\":\"banana\",\"payload\":3}]",
+        "payloadType": "json",
+        "x": 150,
+        "y": 1160,
+        "wires": [
+            [
+                "f86dc462.195818"
+            ]
+        ]
+    },
+    {
+        "id": "e0bdfcc1.cdf48",
+        "type": "delay",
+        "z": "7feaabd51ac8013f",
+        "name": "",
+        "pauseType": "timed",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "2",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": true,
+        "x": 690,
+        "y": 1160,
+        "wires": [
+            [
+                "29d8beea.6b37f2"
+            ]
+        ]
+    },
+    {
+        "id": "29d8beea.6b37f2",
+        "type": "debug",
+        "z": "7feaabd51ac8013f",
+        "name": "例5: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 890,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "f86dc462.195818",
+        "type": "split",
+        "z": "7feaabd51ac8013f",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "x": 290,
+        "y": 1160,
+        "wires": [
+            [
+                "9feb3aac.616c38"
+            ]
+        ]
+    },
+    {
+        "id": "9feb3aac.616c38",
+        "type": "change",
+        "z": "7feaabd51ac8013f",
+        "name": "set topic&amp;payload",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "payload.topic",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.payload",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 470,
+        "y": 1160,
+        "wires": [
+            [
+                "e0bdfcc1.cdf48"
+            ]
+        ]
+    },
+    {
+        "id": "949199e8.89bc88",
+        "type": "comment",
+        "z": "7feaabd51ac8013f",
+        "name": "↑ pass last message of each topic",
+        "info": "",
+        "x": 740,
+        "y": 1200,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローには、公式サンプルの5つの例が、上から順に並んでいます。それぞれの先頭に、英語の comment ノードがあります。例の番号が、下のパターンの番号に当たります。delay ノードには名前が付いていないので、ここでは種類の名前で呼びます。</p>
+        <p>例1〜3 は、同じ作りです。inject の出力が2つに分かれ、一方はそのまま「すぐの出力」（debug）へ、もう一方は delay →「Goodbye, World!」（change）→「遅れた出力」（debug）へ進みます。change は、<code>msg.payload</code> を <code>Goodbye, World!</code> に書き換えます。遅れて届いたほうを、debug に出る文字で見分けるための作りです。</p>
+
+        <table>
+            <tr>
+                <th>例</th>
+                <th>comment ノードの見出し（意味）</th>
+                <th>delay の設定</th>
+                <th>ボタンを押すと出るもの</th>
+            </tr>
+            <tr>
+                <td><strong>例1</strong></td>
+                <td>Delay message（メッセージを遅らせる）</td>
+                <td>「動作」は「メッセージの遅延」で、「指定した時間遅延」の 3 秒</td>
+                <td>「例1: 実行」を押すと、すぐに「例1: すぐの出力」に <code>Hello, World!</code>、3秒後に「例1: 遅れた出力」に <code>Goodbye, World!</code></td>
+            </tr>
+            <tr>
+                <td><strong>例2</strong></td>
+                <td>Delay message by message property（msg のプロパティで決めた時間だけ遅らせる）</td>
+                <td>「msg.delay に遅延を設定」。遅らせる時間は、届いた msg の <code>msg.delay</code>（ミリ秒）で決まる</td>
+                <td>「例2: 1秒遅らせる」（<code>msg.delay</code> が 1000）を押すと、1秒後に「例2: 遅れた出力」に <code>Goodbye, World!</code>。「例2: 10秒遅らせる」（10000）では10秒後。「例2: すぐの出力」には、押したボタンに応じて <code>delay 1s</code> か <code>delay 10s</code> がすぐに出る</td>
+            </tr>
+            <tr>
+                <td><strong>例3</strong></td>
+                <td>Reset or flush pending message（待たせている msg を、取り消す・すぐ出す）</td>
+                <td>「指定した時間遅延」の 1 分。待っている間に、「reset」「flush」（inject）で操作する</td>
+                <td>「例3: 実行」を押したあと、1分たつ前に「flush」を押すと、待っていた msg がすぐに「例3: 遅れた出力」に出る。「reset」を押すと、待っていた msg は捨てられ、1分たっても何も出ない。何も押さなければ、1分後に出る</td>
+            </tr>
+            <tr>
+                <td><strong>例4</strong></td>
+                <td>Slow down messages passing through a flow（フローを流れる msg を遅くする）</td>
+                <td>「動作」は「メッセージの流量制限」で、1秒に1メッセージ。前に split があり、配列を1個ずつの msg に分ける</td>
+                <td>「Inject Array」（<code>[0,1,…,9]</code> を送る）を押すと、「Debug」に <code>0</code> から <code>9</code> が、1秒に1つずつ出る</td>
+            </tr>
+            <tr>
+                <td><strong>例5</strong></td>
+                <td>Limit rate of message transfer for each topic（トピックごとに、msg を送る頻度を制限する）</td>
+                <td>「メッセージの流量制限」の「msg.topic毎」で、流量は2秒に1メッセージ、「中間メッセージを削除」、「指定した時間後にキューにある全トピックのメッセージを出力」。前の split と「set topic&amp;payload」（change）が、配列の各要素を <code>msg.topic</code> と <code>msg.payload</code> の付いた msg にする</td>
+                <td>「例5: 実行」（apple・orange・banana の3つのトピックに、値 1、2、3 を続けて送る）を押すと、2秒以内に、「例5: 結果」に、トピックごとの最後の値（apple の <code>3</code>、orange の <code>3</code>、banana の <code>3</code>）だけがまとめて出る。途中の 1 と 2 は捨てられる</td>
+            </tr>
+        </table>
+
+        <ul>
+            <li><strong>例3の flush で、出力が2つ出る:</strong> 「flush」を押すと、「例3: 遅れた出力」に <code>Goodbye, World!</code> が2つ出ます。1つは待っていた msg、もう1つは「flush」のボタンが送った msg 自身です。公式サンプルの「flush」は <code>msg.flush</code> のほかに <code>msg.topic</code> も付けて送るので、delay がその msg も通します（<code>msg.flush</code> だけの msg なら通しません）。</li>
+            <li><strong>待っている msg の数:</strong> 待たせる時間が 1 秒より長い delay ノードは、待っている msg の数を、ノードの下に青い丸と数字で表示します。例3で「例3: 実行」を2回押すと 2 になり、「reset」か「flush」で 0 に戻ります。</li>
+            <li><strong>例5の下の comment:</strong> 「↑ pass last message of each topic」は、「トピックごとの最後の msg を通す」という意味で、すぐ上の delay ノードの説明です。</li>
+        </ul>
+
+        <h3>パターン1: 固定時間の遅延</h3>
+        <p><strong>用途:</strong> 一定時間を置いてからのメッセージ送出</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">Inject</span>
+            <span class="arrow">→</span>
+            <span class="node node-delay">Delay<br><small>(3秒)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>動作の流れ:</strong></p>
+            <ol>
+                <li>Injectボタンをクリック → "Hello, World!" を送信</li>
+                <li>Delayノードで3秒間保持</li>
+                <li>3秒後にDebugに出力</li>
+            </ol>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">動作: メッセージの遅延（指定した時間遅延）
+遅延時間: 3秒
+
+入力: 10:00:00 に "Hello, World!"
+出力: 10:00:03 に、3秒遅れて届く
+      （サンプルフローでは、遅れたほうを見分けられるよう、
+        途中の change が "Goodbye, World!" に書き換えている）</div>
+        
+        <h3>パターン2: msg.delayによる動的遅延</h3>
+        <p><strong>用途:</strong> メッセージごとに異なる遅延時間を設定</p>
+        
+        <div class="node-example">
+            <span class="merge">
+                <span class="merge-row"><span class="node node-inject">Inject<br><small>(delay=1000)</small></span><span class="arrow">→</span></span>
+                <span class="merge-row"><span class="node node-inject">Inject<br><small>(delay=10000)</small></span><span class="arrow">→</span></span>
+            </span>
+            <span class="node node-delay">Delay<br><small>(msg.delay)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>msg.delayの単位:</strong></p>
+            <ul>
+                <li><strong>ミリ秒</strong>で指定</li>
+                <li>1000 = 1秒</li>
+                <li>10000 = 10秒</li>
+            </ul>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">動作: メッセージの遅延（msg.delay に遅延を設定）
+（設定画面で「msg.delay に遅延を設定」を選択）
+
+メッセージ1: msg.delay = 1000 → 1秒後に出力
+メッセージ2: msg.delay = 10000 → 10秒後に出力</div>
+        
+        <h3>パターン3: Reset/Flushによる制御</h3>
+        <p><strong>用途:</strong> 待機中のメッセージをクリアまたは即座に送信</p>
+        
+        <div class="node-example">
+            <span class="merge">
+                <span class="merge-row"><span class="node node-inject">メッセージ</span><span class="arrow">→</span></span>
+                <span class="merge-row"><span class="node node-inject">reset</span><span class="arrow">→</span></span>
+                <span class="merge-row"><span class="node node-inject">flush</span><span class="arrow">→</span></span>
+            </span>
+            <span class="node node-delay">Delay<br><small>(1分)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>Reset vs Flush:</strong></p>
+            <ul>
+                <li><strong>msg.reset = true</strong>: キュー内のメッセージを破棄（出力しない）</li>
+                <li><strong>msg.flush = true</strong>: キュー内のメッセージを即座に全て出力</li>
+            </ul>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">Resetの場合:
+  1. メッセージを送信（1分の遅延開始）
+  2. 1分たつ前にresetを送信
+  3. 待機中のメッセージは破棄される（出力なし）
+
+Flushの場合:
+  1. メッセージを送信（1分の遅延開始）
+  2. 1分たつ前にflushを送信
+  3. 待機中のメッセージが即座に出力される</div>
+        
+        <h3>パターン4: レート制限（流量制御）</h3>
+        <p><strong>用途:</strong> メッセージの送信速度を制限</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">配列<br><small>[0-9]</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split</span>
+            <span class="arrow multi">→→→</span>
+            <span class="node node-delay">Delay<br><small>(1msg/秒)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="timeline">
+            <p><strong>レート制限の動作:</strong></p>
+            <div class="timeline-row">
+                <span class="timeline-label">入力</span>
+                <div class="timeline-bar">
+                    <div class="timeline-msg" style="left: 2%; width: 30%;">0,1,2,3,4...一斉に</div>
+                </div>
+            </div>
+            <div class="timeline-row">
+                <span class="timeline-label">出力</span>
+                <div class="timeline-bar">
+                    <div class="timeline-msg output" style="left: 5%; width: 8%;">0</div>
+                    <div class="timeline-msg output" style="left: 20%; width: 8%;">1</div>
+                    <div class="timeline-msg output" style="left: 35%; width: 8%;">2</div>
+                    <div class="timeline-msg output" style="left: 50%; width: 8%;">3</div>
+                    <div class="timeline-msg output" style="left: 65%; width: 8%;">...</div>
+                </div>
+            </div>
+            <p style="text-align: center; color: #666; font-size: 12px;">↑ 1秒ごとに1メッセージずつ出力</p>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">動作: メッセージの流量制限
+流量: 1メッセージ / 1秒
+
+入力: 10個のメッセージを一斉に送信
+出力: 1秒ごとに1メッセージずつ出力（10秒かかる）</div>
+        
+        <h3>パターン5: トピック別レート制限</h3>
+        <p><strong>用途:</strong> トピックごとに最新メッセージのみを通過</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">データ</span>
+            <span class="arrow">→</span>
+            <span class="node node-split">Split</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">topic設定</span>
+            <span class="arrow">→</span>
+            <span class="node node-delay">Delay<br><small>(トピック別)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>トピック別レート制限の動作:</strong></p>
+            <ul>
+                <li>同じtopicのメッセージが連続すると、最新のものだけが通過</li>
+                <li>中間のメッセージは破棄される</li>
+                <li>センサーデータのサンプリングレート調整に向く</li>
+            </ul>
+        </div>
+        
+        <p><strong>設定例:</strong></p>
+        <div class="code-block">動作: メッセージの流量制限（msg.topic毎）
+流量: 1メッセージ / 2秒
+中間メッセージの扱い: 中間メッセージを削除
+
+入力:
+  apple:1 → apple:2 → apple:3
+  orange:1 → orange:2 → orange:3
+  banana:1 → banana:2 → banana:3
+
+出力（2秒ごとの区切りで。押してから2秒以内）:
+  apple:3（最新のみ）
+  orange:3（最新のみ）
+  banana:3（最新のみ）</div>
+        
+        <h2>4. 実践演習</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 基本的な遅延<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>メッセージを5秒遅延させて出力するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 受け取ったメッセージの出力タイミングを一定時間だけ後ろにずらしたい場面で使います。</p>
+            
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Delay、Debugノードを使用</li>
+                <li>Injectで "遅延テスト" というメッセージを送信</li>
+                <li>5秒後にDebugに出力</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>Injectボタンをクリック → 5秒後にDebugに表示</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Injectボタンを押した直後はデバッグパネルに何も表示されない</li>
+                <li>ボタンを押してから約5秒後に <code>"遅延テスト"</code> がデバッグパネルに表示される</li>
+                <li>複数回ボタンを押すと、押した回数分のメッセージが各5秒後に順次表示される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>payload: 文字列 "遅延テスト"</li>
+                </ul>
+                <p><strong>Delayノードの設定:</strong></p>
+                <ul>
+                    <li>動作: メッセージの遅延（指定した時間遅延）</li>
+                    <li>遅延時間: 5秒</li>
+                </ul>
+                <p><strong>Debugノードの設定:</strong></p>
+                <ul>
+                    <li>出力: msg.payload</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "delay_node_guide_tab_1",
+        "type": "tab",
+        "label": "delay_node_guide 例2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex1_inject",
+        "type": "inject",
+        "z": "delay_node_guide_tab_1",
+        "name": "遅延テスト",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "遅延テスト",
+        "payloadType": "str",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_delay"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_delay",
+        "type": "delay",
+        "z": "delay_node_guide_tab_1",
+        "name": "5秒遅延",
+        "pauseType": "delay",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 300,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_debug",
+        "type": "debug",
+        "z": "delay_node_guide_tab_1",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 450,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: 動的遅延の実装<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>優先度に応じて遅延時間を変える仕組みを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 重要度によって出力までの待ち時間を変えたい場面で使います。</p>
+            
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>高優先度（priority: "high"）: 1秒遅延</li>
+                <li>低優先度（priority: "low"）: 5秒遅延</li>
+                <li>FunctionノードまたはChangeノードでmsg.delayを設定</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>高優先度ボタン → 1秒後に出力</li>
+                <li>低優先度ボタン → 5秒後に出力</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>「高優先度」Injectを押すと、約1秒後にデバッグパネルに <code>"高優先度メッセージ"</code> が表示される</li>
+                <li>「低優先度」Injectを押すと、約5秒後にデバッグパネルに <code>"低優先度メッセージ"</code> が表示される</li>
+                <li>両方を同時に押した場合、高優先度が先に出力され、その約4秒後に低優先度が出力される</li>
+                <li>Delayノードの設定で <code>msg.delay</code> を参照して動的に遅延時間が変わっている</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Inject（高優先度）の設定:</strong></p>
+                <ul>
+                    <li>payload: "高優先度メッセージ"</li>
+                    <li>delay: 1000（数値）</li>
+                </ul>
+                <p><strong>Inject（低優先度）の設定:</strong></p>
+                <ul>
+                    <li>payload: "低優先度メッセージ"</li>
+                    <li>delay: 5000（数値）</li>
+                </ul>
+                <p><strong>Delayノードの設定:</strong></p>
+                <ul>
+                    <li>動作: メッセージの遅延（msg.delay に遅延を設定）</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "delay_node_guide_tab_2",
+        "type": "tab",
+        "label": "delay_node_guide 例3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex2_inject_high",
+        "type": "inject",
+        "z": "delay_node_guide_tab_2",
+        "name": "高優先度",
+        "props": [
+            {
+                "p": "payload",
+                "v": "高優先度メッセージ",
+                "vt": "str"
+            },
+            {
+                "p": "delay",
+                "v": "1000",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 140,
+        "y": 80,
+        "wires": [
+            [
+                "ex2_delay"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_inject_low",
+        "type": "inject",
+        "z": "delay_node_guide_tab_2",
+        "name": "低優先度",
+        "props": [
+            {
+                "p": "payload",
+                "v": "低優先度メッセージ",
+                "vt": "str"
+            },
+            {
+                "p": "delay",
+                "v": "5000",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 140,
+        "y": 140,
+        "wires": [
+            [
+                "ex2_delay"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_delay",
+        "type": "delay",
+        "z": "delay_node_guide_tab_2",
+        "name": "動的遅延",
+        "pauseType": "delayv",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 320,
+        "y": 110,
+        "wires": [
+            [
+                "ex2_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_debug",
+        "type": "debug",
+        "z": "delay_node_guide_tab_2",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 470,
+        "y": 110,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: APIレート制限シミュレーション<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>1秒に2回までしかAPIを呼べない制限をシミュレートしてください。</p>
+            <p><strong>💼 使いどころ:</strong> 短時間に大量発生したメッセージを、一定間隔に抑えて送り出す場面で使います。</p>
+            
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>10件のリクエストを一斉に送信</li>
+                <li>1秒に2件ずつ処理されるようにレート制限</li>
+                <li>全件処理に約5秒かかることを確認</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>10件が0.5秒間隔で順次出力される</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Injectボタンを押すと、デバッグパネルに <code>1</code> から <code>10</code> まで順番に表示される</li>
+                <li>各メッセージは約0.5秒間隔で出力される（1秒に2件のレートが効いている）</li>
+                <li>10件全部の出力完了まで約5秒かかる</li>
+                <li>Injectボタンを素早く2回押しても、メッセージが詰まって順番に処理されていく</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>payload: JSON型で [1,2,3,4,5,6,7,8,9,10]</li>
+                </ul>
+                <p><strong>Splitノードの設定:</strong></p>
+                <ul>
+                    <li>デフォルト設定でOK（配列を分割）</li>
+                </ul>
+                <p><strong>Delayノードの設定:</strong></p>
+                <ul>
+                    <li>動作: メッセージの流量制限</li>
+                    <li>レート: 2メッセージ / 1秒</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "delay_node_guide_tab_3",
+        "type": "tab",
+        "label": "delay_node_guide 例4",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex3_inject",
+        "type": "inject",
+        "z": "delay_node_guide_tab_3",
+        "name": "10件送信",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[1,2,3,4,5,6,7,8,9,10]",
+        "payloadType": "json",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_split",
+        "type": "split",
+        "z": "delay_node_guide_tab_3",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "x": 290,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_delay"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_delay",
+        "type": "delay",
+        "z": "delay_node_guide_tab_3",
+        "name": "2msg/秒",
+        "pauseType": "rate",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "2",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 420,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_debug",
+        "type": "debug",
+        "z": "delay_node_guide_tab_3",
+        "name": "API呼び出し",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 570,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: センサーデータのサンプリング<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>課題:</strong></p>
+            <p>複数センサーからの高頻度データを、センサーごとに最新値のみ定期送信する仕組みを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 同じ種類のデータが短時間に何度も届くとき、直近の値だけを取り出したい場面で使います。</p>
+            
+            <p><strong>要求仕様:</strong></p>
+            <ul>
+                <li>3つのセンサー（温度、湿度、気圧）からデータ受信をシミュレート</li>
+                <li>各センサーから複数回データが来ても、3秒に1回、最新値のみ送信</li>
+                <li>中間のデータは破棄</li>
+            </ul>
+            
+            <p><strong>期待される動作:</strong></p>
+            <ul>
+                <li>各センサーの最新値だけが3秒ごとに出力される</li>
+            </ul>
+
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Injectボタンを押すと、9件入力したにも関わらず、デバッグパネルには温度・湿度・気圧それぞれ1件ずつ、合計3件のメッセージしか表示されない</li>
+                <li>表示される値が各センサーの最後の値（temp: 25.3、humidity: 62、pressure: 1015）になっている</li>
+                <li>3つのセンサーデータが3秒以内に順次表示される（トピック別に独立して動作している）</li>
+                <li>中間のデータ（25.1、25.2、60、61、1013、1014）がデバッグパネルに表示されない</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>JSON配列でセンサーデータをシミュレート</li>
+                    <li>各データにtopicを設定</li>
+                </ul>
+                <p><strong>Splitノードの設定:</strong></p>
+                <ul>
+                    <li>デフォルト設定でOK</li>
+                </ul>
+                <p><strong>Changeノードの設定:</strong></p>
+                <ul>
+                    <li>msg.topic = msg.payload.sensor</li>
+                    <li>msg.payload = msg.payload.value</li>
+                </ul>
+                <p><strong>Delayノードの設定:</strong></p>
+                <ul>
+                    <li>動作: メッセージの流量制限</li>
+                    <li>流量: 1メッセージ / 3秒</li>
+                    <li>中間メッセージの扱い: 中間メッセージを削除</li>
+                    <li>全てのメッセージ／msg.topic毎: msg.topic毎</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "delay_node_guide_tab_4",
+        "type": "tab",
+        "label": "delay_node_guide 例5",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex4_inject",
+        "type": "inject",
+        "z": "delay_node_guide_tab_4",
+        "name": "センサーデータ",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[{\"sensor\":\"temp\",\"value\":25.1},{\"sensor\":\"temp\",\"value\":25.2},{\"sensor\":\"temp\",\"value\":25.3},{\"sensor\":\"humidity\",\"value\":60},{\"sensor\":\"humidity\",\"value\":61},{\"sensor\":\"humidity\",\"value\":62},{\"sensor\":\"pressure\",\"value\":1013},{\"sensor\":\"pressure\",\"value\":1014},{\"sensor\":\"pressure\",\"value\":1015}]",
+        "payloadType": "json",
+        "x": 160,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_split"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_split",
+        "type": "split",
+        "z": "delay_node_guide_tab_4",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "x": 310,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_change"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_change",
+        "type": "change",
+        "z": "delay_node_guide_tab_4",
+        "name": "topic設定",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "payload.sensor",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.value",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 460,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_delay"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_delay",
+        "type": "delay",
+        "z": "delay_node_guide_tab_4",
+        "name": "トピック別最新",
+        "pauseType": "timed",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "3",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": true,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 620,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_debug",
+        "type": "debug",
+        "z": "delay_node_guide_tab_4",
+        "name": "最新値のみ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "true",
+        "targetType": "full",
+        "x": 790,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <h2>5. まとめ</h2>
+
+        <div class="important">
+            <h3>Delayノードの重要ポイント</h3>
+            <ul>
+                <li><strong>4つの動作モード</strong>: 固定遅延、ランダム遅延、レート制限、トピック別レート</li>
+                <li><strong>msg.delay</strong>: メッセージごとに遅延時間を動的に設定（ミリ秒）</li>
+                <li><strong>msg.reset</strong>: キュー内のメッセージを破棄</li>
+                <li><strong>msg.flush</strong>: キュー内のメッセージを即座に全て送信</li>
+                <li><strong>トピック別制御</strong>: msg.topicで個別にレート制限が可能</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <h3>よくある間違い</h3>
+            <ul>
+                <li><strong>msg.delayの単位</strong>: ミリ秒で指定（秒ではない）</li>
+                <li><strong>キューの蓄積</strong>: レート制限時、大量メッセージでメモリ使用量が増加</li>
+                <li><strong>Node-RED再起動時</strong>: キュー内のメッセージは失われる</li>
+                <li><strong>レートの設定</strong>: "1/秒"は1秒に1メッセージ、"2/秒"は0.5秒に1メッセージ</li>
+                <li><strong>ドロップモードの誤解</strong>: 中間メッセージは完全に破棄される</li>
+                <li><strong>flushとresetの混同</strong>: flushは送信、resetは破棄</li>
+            </ul>
+        </div>
+        
+        <div class="tip">
+            <h3>次のステップ</h3>
+            <p>Delayノードを習得したら、以下のノードも学んでみましょう:</p>
+            <ul>
+                <li><strong>Triggerノード</strong>: 条件付きの遅延やタイムアウト処理</li>
+                <li><strong>Splitノード</strong>: 配列やストリームの分割（Delayと組み合わせ）</li>
+                <li><strong>Joinノード</strong>: 分割したメッセージの再結合</li>
+                <li><strong>Rate Limit（node-red-contrib）</strong>: より高度なレート制限</li>
+            </ul>
+        </div>
+        
+        <h2>6. トラブルシューティング</h2>
+        
+        <h3>よくある問題と解決方法</h3>
+        
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>メッセージが出力されない</td>
+                <td>遅延時間が長すぎる</td>
+                <td>遅延時間を確認、flushで強制出力</td>
+            </tr>
+            <tr>
+                <td>msg.delayが効かない</td>
+                <td>モードが固定遅延になっている</td>
+                <td>「msg.delay に遅延を設定」を選択</td>
+            </tr>
+            <tr>
+                <td>メモリ使用量が増加</td>
+                <td>レート制限でキューが蓄積</td>
+                <td>ドロップモードを使用、またはresetで定期クリア</td>
+            </tr>
+            <tr>
+                <td>再起動後にメッセージが消えた</td>
+                <td>キューは永続化されない</td>
+                <td>重要なメッセージは別途保存</td>
+            </tr>
+            <tr>
+                <td>トピック別が動作しない</td>
+                <td>msg.topicが設定されていない</td>
+                <td>Changeノードでmsg.topicを設定</td>
+            </tr>
+            <tr>
+                <td>flushしても出力されない</td>
+                <td>キューが空</td>
+                <td>メッセージがキューに入っているか確認</td>
+            </tr>
+        </table>
+        
+        <h2>7. 実務での活用例</h2>
+        
+        <h3>ケース1: API呼び出しのレート制限</h3>
+        <div class="code-block">外部API（1秒に10回まで）への連続リクエスト
+↓
+Delayノード（レート: 10msg/秒）
+↓
+HTTP Request → API呼び出し
+↓
+レート制限エラーを回避しながら大量処理</div>
+        
+        <h3>ケース2: センサーデータのサンプリング</h3>
+        <div class="code-block">温度センサー（100ms間隔で送信）
+↓
+Delayノード（トピック別、1msg/5秒、ドロップ）
+↓
+最新値のみ5秒ごとにダッシュボードに表示
+↓
+通信量とCPU負荷を大幅削減</div>
+        
+        <h3>ケース3: IoTデバイスの起動シーケンス</h3>
+        <div class="code-block">Raspberry Pi起動
+↓
+Delay 10秒（ネットワーク接続待ち）
+↓
+Delay 5秒（センサー初期化待ち）
+↓
+メイン処理開始
+
+※ 起動直後の不安定な状態を回避</div>
+        
+        <h3>ケース4: 通知のバースト防止</h3>
+        <div class="code-block">アラート発生（短時間に大量）
+↓
+Delayノード（レート: 1msg/分）
+↓
+メール/Slack通知
+↓
+通知の洪水を防止、最新の状態を伝達</div>
+        
+        <h2>8. 詳細設定リファレンス</h2>
+        
+        <h3>遅延時間の単位</h3>
+        
+        <table>
+            <tr>
+                <th>単位</th>
+                <th>設定値</th>
+                <th>msg.delay換算</th>
+            </tr>
+            <tr>
+                <td>ミリ秒</td>
+                <td>milliseconds</td>
+                <td>そのまま</td>
+            </tr>
+            <tr>
+                <td>秒</td>
+                <td>seconds</td>
+                <td>× 1000</td>
+            </tr>
+            <tr>
+                <td>分</td>
+                <td>minutes</td>
+                <td>× 60000</td>
+            </tr>
+            <tr>
+                <td>時間</td>
+                <td>hours</td>
+                <td>× 3600000</td>
+            </tr>
+            <tr>
+                <td>日</td>
+                <td>days</td>
+                <td>× 86400000</td>
+            </tr>
+        </table>
+        
+        <h3>ノードステータスの意味</h3>
+        
+        <div style="margin: 15px 0;">
+            <span class="status-indicator status-queued">🔵 3</span>
+            <span style="margin-left: 10px;">= 待っているメッセージが3件ある（青い丸と数字。遅延では、待たせる時間が1秒より長いときに表示される）</span>
+        </div>
+        <div style="margin: 15px 0;">
+            <span class="status-indicator status-active">🔵 0</span>
+            <span style="margin-left: 10px;">= 待っているメッセージが無い</span>
+        </div>
+        
+        <h2>9. 追加リソース</h2>
+        
+        <ul>
+            <li><a href="https://nodered.org/docs/user-guide/nodes#delay" target="_blank">Node-RED公式ドキュメント: Delayノード</a></li>
+            <li><a href="https://cookbook.nodered.org/basic/rate-limit-messages" target="_blank">Node-RED Cookbook: メッセージのレート制限</a></li>
+            <li><a href="https://cookbook.nodered.org/basic/trigger-on-start" target="_blank">Node-RED Cookbook: 起動時トリガー</a></li>
+            <li><a href="https://flows.nodered.org/node/node-red-contrib-rate-limit" target="_blank">node-red-contrib-rate-limit（高度なレート制限）</a></li>
+        </ul>
+        
+        <hr>
+        
+        <p style="text-align: center; color: #999; margin-top: 40px;">
+            <small>このガイドが役に立ちましたら、実際のプロジェクトで練習してみてください!<br>
+            Delayノードはフロー制御とAPI連携に役立つツールです。</small><br>
+            <small>参照元：NodeREDエディター内サンプルフロー</small>
+        </p>
+    </div>
+    
+    <script>
+        // ページ読み込み時にコピーボタンを追加
+        document.addEventListener('DOMContentLoaded', function() {
+            var codeBlocks = document.querySelectorAll('.flow-json, .js-code[data-copy="true"]');
+            
+            codeBlocks.forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    
+                    if (block.classList.contains('js-code')) {
+                        code = block.innerText.replace(/コピー(しました!)?$/, '').trim();
+                    }
+                    
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(function(err) {
+                        console.error('コピーに失敗しました:', err);
+                        button.textContent = 'エラー';
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                        }, 2000);
+                    });
+                });
+                
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>
