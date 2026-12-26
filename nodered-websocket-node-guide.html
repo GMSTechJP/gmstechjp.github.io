@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED WebSocket ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        h4 { color: #666; margin-top: 20px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .arrow-double { color: #4caf50; font-size: 20px; margin: 0 10px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        .sys-map { background-color: #2d3133; padding: 20px 15px; border-radius: 5px; margin: 12px 0; display: flex; align-items: center; justify-content: safe center; flex-wrap: nowrap; gap: 6px; overflow-x: auto; }
+        .sys-actor { flex: 0 0 auto; border: 2px solid #78909c; border-radius: 6px; padding: 12px 14px; text-align: center; background-color: #37474f; max-width: 215px; }
+        .sys-name { font-weight: bold; font-size: 14px; color: #eceff1; }
+        .sys-role { font-size: 11px; line-height: 1.7; margin-top: 5px; color: #b0bec5; }
+        .sys-build { border-color: #ffca28; border-width: 3px; background-color: #3f3722; }
+        .sys-badge { display: inline-block; background-color: #ffca28; color: #3e2723; font-size: 11px; font-weight: bold; padding: 2px 10px; border-radius: 10px; margin-bottom: 6px; }
+        .sys-link { flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px; padding: 0 4px; font-family: 'Courier New', Consolas, monospace; font-size: 11px; white-space: nowrap; text-align: center; }
+        .sys-req { color: #4fc3f7; }
+        .sys-res { color: #a6e22e; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-btn { position: absolute; top: 5px; right: 5px; background-color: #666; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+        .copy-btn:hover { background-color: #888; }
+        .node-compare { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .node-card { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; flex: 1; min-width: 280px; }
+        .node-card h4 { margin-top: 0; color: #b92d5d; }
+        .compare-box { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .compare-item { flex: 1; min-width: 200px; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 2px solid #ddd; }
+        .compare-item h4 { margin-top: 0; }
+        .compare-item.http { border-color: #2196f3; }
+        .compare-item.websocket { border-color: #4caf50; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+            /* カードは1列に並べ、本文の幅に収める */
+            .node-card { flex-basis: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 Node-RED WebSocket ノード完全ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#ede7f6;color:#4527a0;border:1px solid #b39ddb;">🖥️ ローカル/ラズパイ</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <div class="tip">
+            🧭 <strong>通信が初めての方へ：</strong> サーバー／クライアント、ポート、プロトコルの全体像は <a href="nodered-network-basics-guide.html">通信の基礎（ネットワーク入門）</a> でまとめて解説しています。先に読むと本ガイドが理解しやすくなります。
+        </div>
+        
+        <div class="toc">
+            <h3>📚 目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. WebSocket設定ノード</a></li>
+                <li><a href="#section3">3. WebSocket In / Out ノード</a></li>
+                <li><a href="#section4">4. 実用的な使用パターン</a></li>                <li><a href="#section5">5. 演習問題</a></li>
+                <li><a href="#section6">6. まとめ</a></li>
+                <li><a href="#section7">7. トラブルシューティング</a></li>
+                <li><a href="#section8">8. 実務活用例</a></li>
+                <li><a href="#section9">9. 用語集（ハンドシェイク・フレーム・Ping/Pong・ステートフル・再接続）</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">📖 1. 概要</h2>
+        
+        <p>WebSocket ノードは、<strong>双方向リアルタイム通信</strong>を実現するためのノードです。HTTPと異なり、一度接続を確立すると、サーバーからクライアントへプッシュ送信が可能になります。</p>
+        
+        <h3>HTTP vs WebSocket</h3>
+        <div class="compare-box">
+            <div class="compare-item http">
+                <h4>🔄 HTTP（リクエスト-レスポンス）</h4>
+                <p>クライアントが毎回リクエストを送信</p>
+                <ul>
+                    <li>リクエスト → レスポンス → 接続終了</li>
+                    <li>サーバーからプッシュ不可</li>
+                    <li>オーバーヘッドが大きい</li>
+                </ul>
+            </div>
+            <div class="compare-item websocket">
+                <h4>⚡ WebSocket（双方向通信）</h4>
+                <p>一度接続したら維持</p>
+                <ul>
+                    <li>接続確立 → 双方向通信 → 切断</li>
+                    <li>サーバーからプッシュ可能</li>
+                    <li>低オーバーヘッド</li>
+                </ul>
+            </div>
+        </div>
+
+        <p>💡 <strong>オーバーヘッド</strong>とは、通信のたびにかかる余分な手間・データ量のことです。上の表の「低オーバーヘッド」「オーバーヘッドが大きい」はこれを指しています。</p>
+
+        <p>📞 <strong>電話に例えると</strong>：HTTPは「毎回電話をかけ直す」、WebSocketは「電話をつなぎっぱなしにしておく」イメージです。つなぎっぱなしなので、相手からも自由に話しかけることができます。</p>
+        
+        <div class="node-compare">
+            <div class="node-card">
+                <h4>📥 WebSocket In</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-websocket-in">WebSocket In</span>
+                </div>
+                <p><strong>役割:</strong> WebSocketメッセージを受信</p>
+                <ul>
+                    <li>サーバーモード: クライアントからの接続受付</li>
+                    <li>クライアントモード: サーバーへ接続</li>
+                </ul>
+            </div>
+            
+            <div class="node-card">
+                <h4>📤 WebSocket Out</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-websocket-out">WebSocket Out</span>
+                </div>
+                <p><strong>役割:</strong> WebSocketメッセージを送信</p>
+                <ul>
+                    <li>接続中のクライアント全員に送信</li>
+                    <li>特定クライアントに送信</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>websocket in ノードは届いたデータを msg にして送り出し、websocket out ノードは msg.payload を接続中の相手へ送ります。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin websocket-basic -->
+            <svg class="comic" viewBox="0 0 560 200" role="img" aria-label="websocket in ノードはブラウザから届いた文字列を msg.payload にして送り出し、websocket out ノードは msg.payload を接続中のブラウザ全員に送る" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mwskk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mwskr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mwskg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mwskb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mwsko" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="28" y="33" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="32" y="37" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="46" y="65" width="8" height="5" fill="#37474f"/><rect x="38" y="70" width="24" height="3" rx="1" fill="#37474f"/><path d="M42 45 q3 -4 6 0 M52 45 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M43 51 Q50 59 57 51" fill="none" stroke="#37474f" stroke-width="2"/><text x="50" y="87" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブラウザ A</text><rect x="28" y="128" width="44" height="32" rx="4" fill="#fff" stroke="#37474f" stroke-width="2"/><rect x="32" y="132" width="36" height="24" rx="2" fill="#e3f2fd"/><rect x="46" y="160" width="8" height="5" fill="#37474f"/><rect x="38" y="165" width="24" height="3" rx="1" fill="#37474f"/><path d="M42 140 q3 -4 6 0 M52 140 q3 -4 6 0" fill="none" stroke="#37474f" stroke-width="1.8"/><path d="M43 146 Q50 154 57 146" fill="none" stroke="#37474f" stroke-width="2"/><text x="50" y="182" font-size="12" fill="#37474f" text-anchor="middle" font-weight="normal">ブラウザ B</text><rect x="155.0" y="30.0" width="130" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="155.0" y="30.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M163.0 46 q2.5 -3.5 5 0 M172.0 46 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M165.0 52 Q170.0 58 175.0 52" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="235.0" y="53.85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">websocket in</text><rect x="280.0" y="45" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M290.0 50 C310.0 50 310.0 50 330 50" fill="none" stroke="#999" stroke-width="2"/><rect x="331.2" y="40" width="117.6" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="390" y="54" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: "hello"</text><line x1="78" y1="42" x2="150" y2="44" stroke="#1976d2" stroke-width="2" marker-end="url(#mwskb)"/><text x="115" y="32" font-size="10" fill="#1976d2" text-anchor="middle" font-weight="bold">"hello"</text><rect x="411.2" y="130" width="117.6" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="470" y="144" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: "全員へ"</text><path d="M425 140 C327.5 140 327.5 140 230.0 140" fill="none" stroke="#999" stroke-width="2"/><rect x="235.0" y="120.0" width="130" height="40" rx="6" fill="#C0DEED" stroke="#999" stroke-width="1.5"/><rect x="235.0" y="120.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M243.0 136 q2.5 -3.5 5 0 M252.0 136 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M245.0 142 Q250.0 148 255.0 142" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="315.0" y="143.85" font-size="11" fill="#37474f" text-anchor="middle" font-weight="bold">websocket out</text><rect x="230.0" y="135" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M235 140 C170 140 120 80 80 62" fill="none" stroke="#ef6c00" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mwsko)"/><path d="M235 146 C170 150 120 150 80 150" fill="none" stroke="#ef6c00" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#mwsko)"/><text x="160" y="185" font-size="10" fill="#ef6c00" text-anchor="middle" font-weight="bold">接続中の全員に届く</text></svg>
+            <!-- comic:end -->
+            <figcaption>受け取ったデータは msg に、送る msg は接続中の全員に届く</figcaption>
+        </figure>
+
+        <h2 id="section2">⚙️ 2. WebSocket設定ノード</h2>
+        
+        <p>WebSocket In/Out ノードは、<strong>設定ノード</strong>（WebSocket-listener または WebSocket-client）を共有します。In/Out ノード側では「種類」で「待ち受け」（サーバー）か「接続」（クライアント）を選び、対応する設定ノードを指定します。「待ち受け」を選ぶと「パス」欄（WebSocket-listener を選ぶ）が、「接続」を選ぶと「URL」欄（WebSocket-client を選ぶ）が表示され、もう一方は隠れます。</p>
+
+        <h3>待ち受け（サーバー）</h3>
+        <p>Node-REDがWebSocketサーバーとして動作し、クライアントからの接続を受け付けます。設定ノード WebSocket-listener の項目は次のとおりです。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr>
+                <td><strong>パス</strong></td>
+                <td>待ち受けるWebSocket<a href="nodered-network-basics-guide.html#glossary">エンドポイント</a>のパス。Node-RED のベースURL（例 <code>ws://localhost:1880</code>）からの相対パスになります。</td>
+                <td>（必須・既定なし）</td>
+            </tr>
+            <tr>
+                <td><strong>送信/受信</strong></td>
+                <td>やり取りするデータの単位を選びます。「ペイロードを送信/受信」は <code>msg.payload</code> だけを送受信します。「メッセージ全体を送信/受信」は msg 全体をJSON文字列にして送受信します（→ <a href="#term-message-format">用語集</a>）。</td>
+                <td>ペイロードを送信/受信</td>
+            </tr>
+        </table>
+
+        <div class="code-block">// クライアントからの接続URL
+ws://localhost:1880/ws/chat</div>
+
+        <p>待ち受け（サーバー）側の設定ノードには、TLS設定の欄はありません。<code>wss://</code> で待ち受けるかどうかは、このノードではなく Node-RED 本体の設定（settings.js の <code>https</code>）で決まります。Node-RED 本体を https で動かしていれば、同じパスに <code>wss://</code> で接続できます（→ <a href="nodered-tls-guide.html#s10">TLSと証明書ガイド「各ノードでの使い方」</a>）。</p>
+
+        <h3>接続（クライアント）</h3>
+        <p>Node-REDがWebSocketクライアントとして、外部サーバーに接続します。設定ノード WebSocket-client の項目は次のとおりです。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr>
+                <td><strong>URL</strong></td>
+                <td>接続先WebSocketサーバーのURL。<code>ws://</code> または <code>wss://</code> で始めます。</td>
+                <td>（必須・既定なし）</td>
+            </tr>
+            <tr>
+                <td><strong>TLS設定</strong></td>
+                <td><code>wss://</code> で接続するときのTLS設定ノード。<strong>この欄は、URLを <code>wss://</code> で始めたときだけ表示されます</strong>（<code>ws://</code> のままでは表示されません）。TLSは通信を暗号化する仕組みです（<code>https://</code>の「s」と同じ、→ <a href="nodered-network-basics-guide.html#glossary">用語集</a>）。自己署名証明書やクライアント証明書を使う場合に指定します。TLS設定ノードの各欄は<a href="nodered-tls-guide.html">TLSと証明書ガイド</a>で解説しています。</td>
+                <td>（なし）</td>
+            </tr>
+            <tr>
+                <td><strong>サブプロトコル</strong></td>
+                <td>サーバーとクライアントが事前に取り決める、メッセージのやり取り方式の名前（例: <code>chat</code>, <code>soap</code>）。サーバーが特定の方式を要求する場合に、ここで名前を指定して伝えます。</td>
+                <td>（空）</td>
+            </tr>
+            <tr>
+                <td><strong>送信/受信</strong></td>
+                <td>やり取りするデータの単位。「ペイロードを送信/受信」か「メッセージ全体を送信/受信」を選びます（→ <a href="#term-message-format">用語集</a>）。</td>
+                <td>ペイロードを送信/受信</td>
+            </tr>
+            <tr>
+                <td><strong>ハートビートを送信</strong></td>
+                <td>チェックを入れると秒数の入力欄が現れ、その秒間隔で <a href="#term-ping-pong">Ping/Pong フレーム</a>を送り、接続を維持します。</td>
+                <td>オフ</td>
+            </tr>
+            <tr>
+                <td><strong>ヘッダ</strong></td>
+                <td>接続要求（HTTP Upgrade）時に付与するHTTPヘッダ。認証トークンなどを渡すときに使います。</td>
+                <td>（なし）</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <p><strong>💡 送信/受信の選択肢（補足）:</strong> 上の2つの設定表の「送信/受信」欄は、以下の2つから選べます（詳細は<a href="#term-message-format">用語集</a>参照）。</p>
+            <table>
+                <tr><th>選択肢</th><th>説明</th><th>用途</th></tr>
+                <tr><td><strong>メッセージ全体を送信/受信</strong></td><td>msg全体をJSON文字列にして送受信</td><td>Node-RED間通信</td></tr>
+                <tr><td><strong>ペイロードを送信/受信</strong></td><td><code>msg.payload</code> のみ送受信</td><td>一般的なWebSocket通信</td></tr>
+            </table>
+        </div>
+
+        <h2 id="section3">⚙️ 3. WebSocket In / Out ノード</h2>
+        
+        <h3>WebSocket In ノード</h3>
+        <p>受信時に設定される msg プロパティ：</p>
+        <table>
+            <tr><th>プロパティ</th><th>説明</th></tr>
+            <tr><td><strong>msg.payload</strong></td><td>受信データ</td></tr>
+            <tr><td><strong>msg._session</strong></td><td>セッションID（個々の接続を区別するための一時的なID。クライアント識別用）</td></tr>
+        </table>
+        
+        <h3>WebSocket Out ノード</h3>
+        <p>送信時に使用できる msg プロパティ：</p>
+        <table>
+            <tr><th>プロパティ</th><th>説明</th></tr>
+            <tr><td><strong>msg.payload</strong></td><td>送信データ。「ペイロードを送信」モードでは、オブジェクトはJSON文字列に自動変換して送信される（受信側には文字列で届く）</td></tr>
+            <tr><td><strong>msg._session</strong></td><td>特定クライアントに送信（省略時は全員）</td></tr>
+        </table>
+        
+        <div class="tip">
+            <p><strong>💡 ポイント:</strong></p>
+            <ul>
+                <li><code>msg._session</code> を指定すると特定のクライアントのみに送信</li>
+                <li><code>msg._session</code> を削除すると全クライアントにブロードキャスト</li>
+                <li>WebSocket In で受け取った msg をそのまま WebSocket Out に渡すと、送信元に返信</li>
+            </ul>
+        </div>
+        
+        <h2 id="section4">🔧 4. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>📥 サンプルフローを試す手順:</strong></p>
+            <p>フローJSONは、Node-REDエディタの「読み込み」画面に貼り付けるためのものです。ブラウザの開発者ツール（Console）に貼り付けても何も起きません。</p>
+            <ol>
+                <li>Node-REDを起動し、ブラウザでエディタを開く（<code>http://localhost:1880</code>）</li>
+                <li>下の「公式サンプルフローJSON」を「コピー」ボタンでコピー</li>
+                <li>エディタ右上の <strong>メニュー → 読み込み</strong> を選択し、JSONを貼り付けて「読み込み」をクリック</li>
+                <li>エディタ右上の<strong>「デプロイ」ボタンをクリック</strong>（クリックするまでフローは動きません）</li>
+                <li>後述の「<a href="#test-methods">動作確認方法</a>」の手順で、動作を確認する</li>
+            </ol>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル（「Connect to websocket in server」「Connect to websocket out server」の2例）を1つのタブにまとめ、ノード名を日本語化したものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → network → websocket</strong> からも同じものを開けます。</p>
+        <p><strong>💼 使いどころ:</strong></p>
+        <ul>
+            <li>例1（Connect to websocket in server）: WebSocketの受け口を用意し、クライアントから届いたメッセージを受け取って処理につなぐ場面で使います。</li>
+            <li>例2（Connect to websocket out server）: 接続中のクライアントへサーバー側からメッセージを送り出し、クライアント側で受け取る場面で使います。</li>
+        </ul>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "ws_examples_tab",
+        "type": "tab",
+        "label": "websocket",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c88f97a9.4410f8",
+        "type": "comment",
+        "z": "ws_examples_tab",
+        "name": "Connect to websocket in server",
+        "info": "`websocket out` node can connect to web socket server.  `websocket in` node can serve a web socket server.\n",
+        "x": 290,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "6788839e.04576c",
+        "type": "inject",
+        "z": "ws_examples_tab",
+        "name": "「Hello, World!」を送信",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "x": 290,
+        "y": 120,
+        "wires": [
+            [
+                "438c232a.06c2cc"
+            ]
+        ]
+    },
+    {
+        "id": "438c232a.06c2cc",
+        "type": "websocket out",
+        "z": "ws_examples_tab",
+        "name": "clientとして送信",
+        "server": "",
+        "client": "63620788.bda128",
+        "x": 500,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "13410716.69c9d9",
+        "type": "websocket in",
+        "z": "ws_examples_tab",
+        "name": "サーバー(/ws1)で受信",
+        "server": "89db22b6.9aa36",
+        "client": "",
+        "x": 300,
+        "y": 180,
+        "wires": [
+            [
+                "c2541f10.59544"
+            ]
+        ]
+    },
+    {
+        "id": "c2541f10.59544",
+        "type": "debug",
+        "z": "ws_examples_tab",
+        "name": "受信確認1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "c3fbc602.2e7f08",
+        "type": "comment",
+        "z": "ws_examples_tab",
+        "name": "Connect to websocket out server",
+        "info": "`websocket out` node can connect to web socket server.  `websocket in` node can serve a web socket server.\n",
+        "x": 290,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "aa2fe781.e92b28",
+        "type": "inject",
+        "z": "ws_examples_tab",
+        "name": "「Goodbye, World!」を送信",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Goodbye, World!",
+        "payloadType": "str",
+        "x": 300,
+        "y": 300,
+        "wires": [
+            [
+                "f8bdbc9b.d82dd"
+            ]
+        ]
+    },
+    {
+        "id": "f8bdbc9b.d82dd",
+        "type": "websocket out",
+        "z": "ws_examples_tab",
+        "name": "サーバー(/ws2)から配信",
+        "server": "40bd4295.3e4ecc",
+        "client": "",
+        "x": 530,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "759c0b2b.8a0484",
+        "type": "websocket in",
+        "z": "ws_examples_tab",
+        "name": "clientとして受信",
+        "server": "",
+        "client": "1d80bd86.93f372",
+        "x": 300,
+        "y": 360,
+        "wires": [
+            [
+                "1f7a7454.cb65ec"
+            ]
+        ]
+    },
+    {
+        "id": "1f7a7454.cb65ec",
+        "type": "debug",
+        "z": "ws_examples_tab",
+        "name": "受信確認2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "89db22b6.9aa36",
+        "type": "websocket-listener",
+        "path": "/ws1",
+        "wholemsg": "false"
+    },
+    {
+        "id": "63620788.bda128",
+        "type": "websocket-client",
+        "path": "ws://localhost:1880/ws1",
+        "tls": "",
+        "wholemsg": "false"
+    },
+    {
+        "id": "40bd4295.3e4ecc",
+        "type": "websocket-listener",
+        "path": "/ws2",
+        "wholemsg": "false"
+    },
+    {
+        "id": "1d80bd86.93f372",
+        "type": "websocket-client",
+        "path": "ws://localhost:1880/ws2",
+        "tls": "",
+        "wholemsg": "false"
+    }
+]</div>
+        </details>
+
+        <h3 id="test-methods">動作確認方法</h3>
+        <div class="warning">
+            <p><strong>⚠️ 動作確認の前提:</strong> フローを読み込んで「デプロイ」ボタンをクリックした後に行ってください。デプロイ前は接続先がまだ存在しないため、接続に失敗します。</p>
+        </div>
+        <p>公式サンプルフローの動作確認は、エディタ内だけで完結します。ブラウザの操作も追加ツールも不要です。</p>
+        <ol>
+            <li>「Hello, World!」injectノードの左端のボタンをクリックする</li>
+            <li>debugサイドバー（右パネルの虫アイコン）に <code>Hello, World!</code> と表示されれば、例1（clientとして送信 → サーバー(/ws1)で受信）の成功です</li>
+            <li>「Goodbye, World!」側のボタンもクリックし、例2（サーバー(/ws2)から配信 → clientとして受信）も確認する</li>
+        </ol>
+        <div class="important">
+            <p><strong>🖥️ 本ガイドはローカル環境前提です:</strong> サンプルフローのwebsocket-clientは <code>ws://localhost:1880/ws1</code> へ接続する設定です。httpsで公開された共有クラウド環境では、この接続先が存在しないため公式サンプルは動作しません（実測確認済み）。自分のPCにインストールしたNode-REDで学習してください（<a href="nodered-windows-install-guide.html">Windowsインストールガイド</a>／<a href="nodered-raspberry-pi-install-guide.html">Raspberry Piインストールガイド</a>）。なお、Raspberry Pi上のNode-REDを別のPCのブラウザから操作している場合、ブラウザで開くURLの <code>localhost</code> はPiのアドレス（例: <code>http://raspberrypi.local:1880</code>）になります。フロー内部の <code>localhost:1880</code> はPi自身への接続なので、そのままで動きます。</p>
+        </div>
+
+        <h3>応用（サイト独自）: ブラウザからWebSocketに接続する</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。ブラウザのJavaScriptからNode-REDのWebSocketサーバーに接続します。エコーサーバー、チャット（ブロードキャスト）、ブラウザテスト用ページ（/ws-test）が含まれ、以下で説明する使用パターンの実例になっています。ブラウザを使わずに試せるよう、Node-RED 自身がクライアントとして接続する部分（「Node-RED の中から試す」）も含めています。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "ws_sample_tab",
+        "type": "tab",
+        "label": "WebSocket サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "ws_listener_echo",
+        "type": "websocket-listener",
+        "path": "/ws/echo",
+        "wholemsg": "false"
+    },
+    {
+        "id": "ws_listener_chat",
+        "type": "websocket-listener",
+        "path": "/ws/chat",
+        "wholemsg": "false"
+    },
+    {
+        "id": "ws_client_echo",
+        "type": "websocket-client",
+        "path": "ws://localhost:1880/ws/echo",
+        "tls": "",
+        "wholemsg": "false",
+        "hb": "",
+        "subprotocol": "",
+        "headers": []
+    },
+    {
+        "id": "ws_client_chat",
+        "type": "websocket-client",
+        "path": "ws://localhost:1880/ws/chat",
+        "tls": "",
+        "wholemsg": "false",
+        "hb": "",
+        "subprotocol": "",
+        "headers": []
+    },
+    {
+        "id": "ws_client_echo_other",
+        "type": "websocket-client",
+        "path": "ws://localhost:1880/ws/echo",
+        "tls": "",
+        "wholemsg": "false",
+        "hb": "",
+        "subprotocol": "",
+        "headers": []
+    },
+    {
+        "id": "ws_client_chat_other",
+        "type": "websocket-client",
+        "path": "ws://localhost:1880/ws/chat",
+        "tls": "",
+        "wholemsg": "false",
+        "hb": "",
+        "subprotocol": "",
+        "headers": []
+    },
+    {
+        "id": "ws_comment1",
+        "type": "comment",
+        "z": "ws_sample_tab",
+        "name": "━━━ エコーサーバー（受信→返信） ━━━",
+        "info": "ws://localhost:1880/ws/echo\n受け取った文字に時刻などを付けて、送ってきた相手にだけ返す（websocket in が付けた msg._session が残っているため）。\nWebSocket Out はオブジェクトの payload を JSON の文字列にして送る。\nブラウザを使わずに試すときは、下の「Node-RED の中から試す」の「エコーを頼む」を押す。",
+        "x": 220,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "ws_in_echo",
+        "type": "websocket in",
+        "z": "ws_sample_tab",
+        "name": "WS Echo In",
+        "server": "ws_listener_echo",
+        "client": "",
+        "x": 150,
+        "y": 100,
+        "wires": [["ws_change_echo", "ws_debug1"]]
+    },
+    {
+        "id": "ws_change_echo",
+        "type": "change",
+        "z": "ws_sample_tab",
+        "name": "返信を作る",
+        "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"type\": \"echo\", \"original\": payload, \"timestamp\": $now(), \"message\": \"あなたは「\" &amp; payload &amp; \"」と言いました\"}", "tot": "jsonata"}],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 360,
+        "y": 100,
+        "wires": [["ws_out_echo"]]
+    },
+    {
+        "id": "ws_out_echo",
+        "type": "websocket out",
+        "z": "ws_sample_tab",
+        "name": "WS Echo Out",
+        "server": "ws_listener_echo",
+        "client": "",
+        "x": 580,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "ws_debug1",
+        "type": "debug",
+        "z": "ws_sample_tab",
+        "name": "受信ログ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"受信\"",
+        "statusType": "jsonata",
+        "x": 350,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "ws_comment2",
+        "type": "comment",
+        "z": "ws_sample_tab",
+        "name": "━━━ ブロードキャスト（全員に配信） ━━━",
+        "info": "ws://localhost:1880/ws/chat\n受け取った発言を、接続している全員に配る。\nJSON（{\"name\":\"太郎\",\"message\":\"こんにちは\"}）なら名前と発言を、JSON でない文字なら「匿名」の発言として配る。\nmsg._session を消すと、WebSocket Out は送ってきた相手だけでなく全員に送る。",
+        "x": 230,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "ws_in_chat",
+        "type": "websocket in",
+        "z": "ws_sample_tab",
+        "name": "WS Chat In",
+        "server": "ws_listener_chat",
+        "client": "",
+        "x": 150,
+        "y": 260,
+        "wires": [["ws_json_chat", "ws_debug2"]]
+    },
+    {
+        "id": "ws_json_chat",
+        "type": "json",
+        "z": "ws_sample_tab",
+        "name": "文字列→オブジェクト",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 370,
+        "y": 260,
+        "wires": [["ws_change_chat"]]
+    },
+    {
+        "id": "ws_change_chat",
+        "type": "change",
+        "z": "ws_sample_tab",
+        "name": "チャットの形にして全員へ",
+        "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"type\": \"chat\", \"name\": payload.name ? payload.name : \"匿名\", \"message\": payload.message ? payload.message : payload, \"timestamp\": $now()}", "tot": "jsonata"}, {"t": "delete", "p": "_session", "pt": "msg"}],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 610,
+        "y": 260,
+        "wires": [["ws_out_chat"]]
+    },
+    {
+        "id": "ws_debug2",
+        "type": "debug",
+        "z": "ws_sample_tab",
+        "name": "チャットログ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"チャット受信\"",
+        "statusType": "jsonata",
+        "x": 350,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "ws_catch_chat",
+        "type": "catch",
+        "z": "ws_sample_tab",
+        "name": "JSON でない発言",
+        "scope": ["ws_json_chat"],
+        "uncaught": false,
+        "x": 360,
+        "y": 340,
+        "wires": [["ws_change_chat_anon"]]
+    },
+    {
+        "id": "ws_change_chat_anon",
+        "type": "change",
+        "z": "ws_sample_tab",
+        "name": "匿名の発言にして全員へ",
+        "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"type\": \"chat\", \"name\": \"匿名\", \"message\": payload, \"timestamp\": $now()}", "tot": "jsonata"}, {"t": "delete", "p": "_session", "pt": "msg"}],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 610,
+        "y": 340,
+        "wires": [["ws_out_chat"]]
+    },
+    {
+        "id": "ws_out_chat",
+        "type": "websocket out",
+        "z": "ws_sample_tab",
+        "name": "WS Chat Out (全員)",
+        "server": "ws_listener_chat",
+        "client": "",
+        "x": 860,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "ws_comment3",
+        "type": "comment",
+        "z": "ws_sample_tab",
+        "name": "━━━ サーバーからのプッシュ配信 ━━━",
+        "info": "サーバー（Node-RED）から、/ws/chat に接続している全員へ送る。\ninject の msg には _session が無いので、全員に届く。",
+        "x": 210,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "ws_inject_push",
+        "type": "inject",
+        "z": "ws_sample_tab",
+        "name": "プッシュ送信",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\":\"notification\",\"message\":\"サーバーからのお知らせです\"}",
+        "payloadType": "json",
+        "x": 160,
+        "y": 440,
+        "wires": [["ws_out_chat"]]
+    },
+    {
+        "id": "ws_inject_timer",
+        "type": "inject",
+        "z": "ws_sample_tab",
+        "name": "5秒ごとに時刻配信",
+        "props": [{"p": "payload"}],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 180,
+        "y": 480,
+        "wires": [["ws_change_time"]]
+    },
+    {
+        "id": "ws_change_time",
+        "type": "change",
+        "z": "ws_sample_tab",
+        "name": "時刻のメッセージを作る",
+        "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"type\": \"time\", \"serverTime\": $now()}", "tot": "jsonata"}],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 480,
+        "wires": [["ws_out_chat"]]
+    },
+    {
+        "id": "ws_comment4",
+        "type": "comment",
+        "z": "ws_sample_tab",
+        "name": "━━━ ブラウザテスト用HTMLページ ━━━",
+        "info": "http://localhost:1880/ws-test",
+        "x": 210,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "ws_http_in_test",
+        "type": "http in",
+        "z": "ws_sample_tab",
+        "name": "GET /ws-test",
+        "url": "/ws-test",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 600,
+        "wires": [["ws_template_test"]]
+    },
+    {
+        "id": "ws_template_test",
+        "type": "template",
+        "z": "ws_sample_tab",
+        "name": "テストページHTML",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "plain",
+        "template": "&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;meta charset=\"UTF-8\"&gt;\n    &lt;title&gt;WebSocket テスト&lt;/title&gt;\n    &lt;style&gt;\n        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }\n        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }\n        h1 { color: #b92d5d; }\n        .status { padding: 10px; border-radius: 5px; margin: 10px 0; }\n        .connected { background: #c8e6c9; color: #2e7d32; }\n        .disconnected { background: #ffcdd2; color: #c62828; }\n        #messages { height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin: 10px 0; background: #fafafa; }\n        .message { padding: 5px; border-bottom: 1px solid #eee; }\n        input, button { padding: 10px; margin: 5px 0; }\n        input { width: 70%; }\n        button { background: #b92d5d; color: white; border: none; cursor: pointer; border-radius: 5px; }\n        button:hover { background: #8e2347; }\n    &lt;/style&gt;\n&lt;/head&gt;\n&lt;body&gt;\n    &lt;div class=\"container\"&gt;\n        &lt;h1&gt;🔌 WebSocket テスト&lt;/h1&gt;\n        \n        &lt;div id=\"status\" class=\"status disconnected\"&gt;切断中&lt;/div&gt;\n        \n        &lt;div&gt;\n            &lt;button onclick=\"connectEcho()\"&gt;Echoサーバーに接続&lt;/button&gt;\n            &lt;button onclick=\"connectChat()\"&gt;Chatサーバーに接続&lt;/button&gt;\n            &lt;button onclick=\"disconnect()\"&gt;切断&lt;/button&gt;\n        &lt;/div&gt;\n        \n        &lt;div id=\"messages\"&gt;&lt;/div&gt;\n        \n        &lt;div&gt;\n            &lt;input type=\"text\" id=\"messageInput\" placeholder=\"メッセージを入力...\"&gt;\n            &lt;button onclick=\"sendMessage()\"&gt;送信&lt;/button&gt;\n        &lt;/div&gt;\n    &lt;/div&gt;\n    \n    &lt;script&gt;\n        let ws = null;\n        \n        function connectEcho() {\n            connect((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/echo');\n        }\n        \n        function connectChat() {\n            connect((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/chat');\n        }\n        \n        function connect(url) {\n            if (ws) ws.close();\n            \n            ws = new WebSocket(url);\n            \n            ws.onopen = function() {\n                document.getElementById('status').className = 'status connected';\n                document.getElementById('status').textContent = '接続中: ' + url;\n                addMessage('システム', '接続しました');\n            };\n            \n            ws.onmessage = function(event) {\n                try {\n                    const data = JSON.parse(event.data);\n                    addMessage('受信', JSON.stringify(data, null, 2));\n                } catch(e) {\n                    addMessage('受信', event.data);\n                }\n            };\n            \n            ws.onclose = function() {\n                document.getElementById('status').className = 'status disconnected';\n                document.getElementById('status').textContent = '切断中';\n                addMessage('システム', '切断しました');\n            };\n            \n            ws.onerror = function(error) {\n                addMessage('エラー', 'WebSocket エラー');\n            };\n        }\n        \n        function disconnect() {\n            if (ws) ws.close();\n        }\n        \n        function sendMessage() {\n            const input = document.getElementById('messageInput');\n            if (ws &amp;&amp; ws.readyState === WebSocket.OPEN &amp;&amp; input.value) {\n                ws.send(input.value);\n                addMessage('送信', input.value);\n                input.value = '';\n            }\n        }\n        \n        function addMessage(type, text) {\n            const messages = document.getElementById('messages');\n            const div = document.createElement('div');\n            div.className = 'message';\n            // 受け取った文字は textContent で入れる（innerHTML だと、チャットで送られた HTML が動いてしまう）\n            const label = document.createElement('strong');\n            label.textContent = type + ':';\n            const pre = document.createElement('pre');\n            pre.style.margin = '0';\n            pre.style.whiteSpace = 'pre-wrap';\n            pre.textContent = text;\n            div.append(label, ' ', pre);\n            messages.appendChild(div);\n            messages.scrollTop = messages.scrollHeight;\n        }\n        \n        document.getElementById('messageInput').addEventListener('keypress', function(e) {\n            if (e.key === 'Enter') sendMessage();\n        });\n    &lt;/script&gt;\n&lt;/body&gt;\n&lt;/html&gt;",
+        "output": "str",
+        "x": 370,
+        "y": 600,
+        "wires": [["ws_http_response_test"]]
+    },
+    {
+        "id": "ws_http_response_test",
+        "type": "http response",
+        "z": "ws_sample_tab",
+        "name": "Response",
+        "statusCode": "200",
+        "headers": {"Content-Type": "text/html; charset=utf-8"},
+        "x": 560,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "ws_comment_client",
+        "type": "comment",
+        "z": "ws_sample_tab",
+        "name": "━━━ Node-RED の中から試す（ブラウザ不要） ━━━",
+        "info": "Node-RED 自身がクライアントとして /ws/echo と /ws/chat に接続する。デプロイ後、「clientとして」で始まるノードの下に緑色の丸印が出てからボタンを押す。\n「エコーを頼む」: /ws/echo へ送り、自分にだけ返ってくる返信を表示する。\n「チャットで発言する」「名前なしで発言する」: /ws/chat へ送る。全員に配られた発言が、このクライアントにも届く。\n上の「プッシュ送信」「5秒ごとに時刻配信」も、このクライアントに届く。\n「別の参加者として」の2つは、ボタンを押さずに受け取るだけの、もう1つのクライアント。チャットの発言は別の参加者にも届くが、エコーの返信は送った本人にしか届かない（msg._session があるため）。",
+        "x": 250,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "ws_inject_echo",
+        "type": "inject",
+        "z": "ws_sample_tab",
+        "name": "エコーを頼む",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "こんにちは",
+        "payloadType": "str",
+        "x": 160,
+        "y": 740,
+        "wires": [["ws_out_echo_client"]]
+    },
+    {
+        "id": "ws_out_echo_client",
+        "type": "websocket out",
+        "z": "ws_sample_tab",
+        "name": "clientとして /ws/echo へ送信",
+        "server": "",
+        "client": "ws_client_echo",
+        "x": 420,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "ws_in_echo_client",
+        "type": "websocket in",
+        "z": "ws_sample_tab",
+        "name": "clientとして /ws/echo から受信",
+        "server": "",
+        "client": "ws_client_echo",
+        "x": 200,
+        "y": 780,
+        "wires": [["ws_debug_echo_client"]]
+    },
+    {
+        "id": "ws_debug_echo_client",
+        "type": "debug",
+        "z": "ws_sample_tab",
+        "name": "クライアント側: エコーの返信",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 480,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "ws_inject_chat",
+        "type": "inject",
+        "z": "ws_sample_tab",
+        "name": "チャットで発言する",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"name\":\"太郎\",\"message\":\"こんにちは\"}",
+        "payloadType": "json",
+        "x": 180,
+        "y": 840,
+        "wires": [["ws_out_chat_client"]]
+    },
+    {
+        "id": "ws_inject_chat_anon",
+        "type": "inject",
+        "z": "ws_sample_tab",
+        "name": "名前なしで発言する",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "やあ",
+        "payloadType": "str",
+        "x": 180,
+        "y": 880,
+        "wires": [["ws_out_chat_client"]]
+    },
+    {
+        "id": "ws_out_chat_client",
+        "type": "websocket out",
+        "z": "ws_sample_tab",
+        "name": "clientとして /ws/chat へ送信",
+        "server": "",
+        "client": "ws_client_chat",
+        "x": 440,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "ws_in_chat_client",
+        "type": "websocket in",
+        "z": "ws_sample_tab",
+        "name": "clientとして /ws/chat から受信",
+        "server": "",
+        "client": "ws_client_chat",
+        "x": 200,
+        "y": 920,
+        "wires": [["ws_debug_chat_client"]]
+    },
+    {
+        "id": "ws_debug_chat_client",
+        "type": "debug",
+        "z": "ws_sample_tab",
+        "name": "クライアント側: チャットに届いた内容",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 500,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "ws_in_echo_other",
+        "type": "websocket in",
+        "z": "ws_sample_tab",
+        "name": "別の参加者として /ws/echo から受信",
+        "server": "",
+        "client": "ws_client_echo_other",
+        "x": 220,
+        "y": 980,
+        "wires": [["ws_debug_echo_other"]]
+    },
+    {
+        "id": "ws_debug_echo_other",
+        "type": "debug",
+        "z": "ws_sample_tab",
+        "name": "別の参加者: エコーに届いた内容",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 520,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "ws_in_chat_other",
+        "type": "websocket in",
+        "z": "ws_sample_tab",
+        "name": "別の参加者として /ws/chat から受信",
+        "server": "",
+        "client": "ws_client_chat_other",
+        "x": 220,
+        "y": 1020,
+        "wires": [["ws_debug_chat_other"]]
+    },
+    {
+        "id": "ws_debug_chat_other",
+        "type": "debug",
+        "z": "ws_sample_tab",
+        "name": "別の参加者: チャットに届いた内容",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 520,
+        "y": 1020,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h3>応用フローの動作確認</h3>
+
+        <div class="warning">
+            <p><strong>⚠️ 動作確認の前提:</strong> 以下のテストはすべて、応用フローを読み込んで「デプロイ」ボタンをクリックした後に行ってください。デプロイ前は接続先（<code>/ws/echo</code> など）がまだ存在しないため、どの方法でも接続に失敗します。</p>
+        </div>
+
+        <h4>方法1: テスト用ページで確認する（おすすめ）</h4>
+        <p>応用フローには、WebSocketの送受信を画面操作だけで試せるテスト用ページが含まれています（後述のパターン4）。追加のツールもコードの入力も不要なので、初心者の方はまずこの方法で試してください。</p>
+        <ol>
+            <li>ブラウザで、Node-REDエディタと同じアドレスの <code>/ws-test</code> を開く（ローカル環境なら <code>http://localhost:1880/ws-test</code>）</li>
+            <li>「Echoサーバーに接続」ボタンをクリックし、ステータスが「接続中」に変わることを確認する</li>
+            <li>メッセージを入力して「送信」をクリックする。受信欄に、入力した内容を含むJSON（<code>original</code> に入力値、<code>timestamp</code> に時刻など）が表示されれば成功です</li>
+        </ol>
+
+        <h4>方法2: 開発者ツールのConsoleで確認する</h4>
+        <p>ブラウザの開発者ツール（F12キーなど）のConsoleタブから、JavaScriptで直接WebSocket接続をテストすることもできます。実行前に次の2点に注意してください。</p>
+        <ul>
+            <li><strong>Node-REDエディタのページ上で実行する:</strong> エディタ（<code>http://localhost:1880</code> など）を開いたタブで開発者ツールを起動してください。下のコードは、開いているページのアドレスから接続先を自動的に組み立てるため、無関係のサイトを開いたまま実行すると失敗します。</li>
+            <li><strong>Chromeの貼り付けブロックに対処する:</strong> Consoleへの貼り付け時に、警告が表示されて貼り付けが無効化されることがあります。表示された場合は、貼り付けようとしている内容を自分で確認したうえで、警告の指示どおり <code>allow pasting</code> をキーボードから直接入力してEnterキーを押すと、貼り付けられるようになります。</li>
+        </ul>
+        <p>以下のコードを貼り付けて実行すると、応用フローのエコーサーバーと通信できます。接続先のアドレスとプロトコル（<code>ws://</code> / <code>wss://</code>）は、開いているページから自動で決まるため、書き換えは不要です。</p>
+        <p>このコードだけ <code>var</code> を使っているのは、Consoleの制約によるものです。<code>const</code> や <code>let</code> で宣言すると、同じコードをもう一度貼り付けたときに「already been declared」というエラーになるブラウザがあります（Chromeは2回目以降も実行できますが、FirefoxやSafariでは失敗することがあります）。フロー内のfunctionノードなど、通常のコードでは <code>const</code> と <code>let</code> を使ってください。</p>
+        <div class="code-block">// Node-REDエディタを開いたタブの開発者ツール (Console) で実行
+var ws = new WebSocket(
+    (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/echo"
+);
+
+ws.onopen = function() {
+    console.log("接続成功!");
+    ws.send("Hello WebSocket!");
+};
+
+ws.onmessage = function(event) {
+    console.log("受信:", event.data);
+};
+
+ws.onclose = function() {
+    console.log("切断");
+};
+
+// 追加でメッセージを送りたいときは、Consoleに「接続成功!」と
+// 表示されるのを待ってから、次の1行を入力して実行する
+// ws.send("テストメッセージ");</div>
+
+        <h4>方法3: 専用ツールで確認する</h4>
+        <p>次のようなツールでもWebSocket通信をテストできます。いずれも別途インストールが必要です。</p>
+        <ul>
+            <li><strong>wscat:</strong> ターミナル（コマンドプロンプト）からWebSocket通信を試せるコマンドラインツールです。事前に <code>npm install -g wscat</code> でのインストールが必要です。</li>
+            <li><strong>Postman:</strong> 無料でダウンロードできる、画面操作でAPIやWebSocket通信を試せる専用アプリです。WebSocketのテスト機能も搭載しています。</li>
+            <li><strong>Simple WebSocket Client:</strong> ブラウザに追加できる拡張機能です。画面操作でWebSocket接続をテストできます。</li>
+        </ul>
+
+        <h4>方法4: Node-RED の中で確かめる（ブラウザ不要）</h4>
+        <p>応用フローの「Node-RED の中から試す（ブラウザ不要）」では、Node-RED 自身がクライアントとして <code>/ws/echo</code> と <code>/ws/chat</code> に接続します。デプロイ後、「clientとして」で始まるノードの下に緑色の丸印（接続中を示すステータス）が出てから、ボタンを押します。</p>
+        <ul>
+            <li>「エコーを頼む」: debug サイドバーの「クライアント側: エコーの返信」に、<code>"message":"あなたは「こんにちは」と言いました"</code> を含む返信が表示されます</li>
+            <li>「チャットで発言する」「名前なしで発言する」: 「クライアント側: チャットに届いた内容」に、全員に配られた発言（<code>"name":"太郎"</code> と <code>"name":"匿名"</code>）が表示されます</li>
+            <li>「プッシュ送信」「5秒ごとに時刻配信」: サーバーから配った内容も、同じ「クライアント側: チャットに届いた内容」に表示されます</li>
+            <li>「別の参加者として」で始まる2つのクライアントは、ボタンを押さずに受け取るだけです。チャットの発言は「別の参加者: チャットに届いた内容」にも表示されますが、エコーの返信は「別の参加者: エコーに届いた内容」には表示されません。エコーは <code>msg._session</code> が残っているので送った本人にだけ返り、チャットは <code>msg._session</code> を消しているので全員に配られるためです</li>
+        </ul>
+
+        <h3>使用パターン</h3>
+        <p>応用フローに含まれる代表的な使用パターンを紹介します。</p>
+
+        <h3>パターン1: エコーサーバー（受信→返信）</h3>
+        <p>応用フローの「エコーサーバー（受信→返信）」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-websocket-in">WS Echo In</span>
+            <span class="branch">
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-change">返信を作る</span>
+                    <span class="arrow">→</span>
+                    <span class="node node-websocket-out">WS Echo Out</span>
+                </span>
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-debug">受信ログ</span>
+                </span>
+            </span>
+        </div>
+        <p><strong>用途:</strong> 疎通の確認や、受け取った内容をその場で加工して返す対話的なやり取り</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>msg._session が保持されていると、送信元クライアントにのみ返信</li>
+            <li>受信したメッセージを change ノードの JSONata で加工して返信できる。WebSocket Out はオブジェクトの payload を JSON の文字列にして送る</li>
+        </ul>
+        
+        <h3 id="pattern-broadcast">パターン2: ブロードキャスト（全員に配信）</h3>
+        <p>応用フローの「ブロードキャスト（全員に配信）」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-websocket-in">WS Chat In</span>
+            <span class="branch">
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-json">文字列→オブジェクト</span>
+                    <span class="arrow">→</span>
+                    <span class="node node-change">チャットの形にして全員へ</span>
+                    <span class="arrow">→</span>
+                    <span class="node node-websocket-out">WS Chat Out (全員)</span>
+                </span>
+                <span class="branch-row">
+                    <span class="arrow">→</span>
+                    <span class="node node-debug">チャットログ</span>
+                </span>
+            </span>
+        </div>
+        <p>JSON でない発言（catch ノードで受ける）:</p>
+        <div class="node-example">
+            <span class="node node-catch">JSON でない発言</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">匿名の発言にして全員へ</span>
+            <span class="arrow">→</span>
+            <span class="node node-websocket-out">WS Chat Out (全員)</span>
+        </div>
+        <p><strong>用途:</strong> チャットの発言やアラートなど、同じ内容の全クライアントへの一斉配信</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li><code>msg._session</code> を削除すると、接続中の全クライアントに送信（change ノードの「削除」のルールで消す）</li>
+            <li>JSON でない文字が届くと json ノードがエラーを出す。catch ノードで受けて、「匿名」の発言として配る</li>
+            <li>WebSocket In が受信した <code>msg</code> には送信元を示す <code>_session</code> が付くため、全員へ配るには削除が必要</li>
+            <li>パターン3の <code>Inject</code> ノードは <code>_session</code> を設定していないため、削除は不要</li>
+        </ul>
+        
+        <h3>パターン3: サーバーからのプッシュ配信</h3>
+        <p>応用フローの「サーバーからのプッシュ配信」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">5秒ごとに時刻配信</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">時刻のメッセージを作る</span>
+            <span class="arrow">→</span>
+            <span class="node node-websocket-out">WS Chat Out (全員)</span>
+        </div>
+        <p><strong>用途:</strong> 一定間隔でのデータ送信による画面の自動更新</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>Injectノードのrepeat設定で定期的にデータを配信</li>
+        </ul>
+        
+        <h3>パターン4: ブラウザテスト用HTMLページ</h3>
+        <p>応用フローの「ブラウザテスト用HTMLページ」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-http-in">HTTP In</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">テストHTML</span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">HTTP Response</span>
+        </div>
+        <p><strong>用途:</strong> WebSocket の送受信を画面操作だけで試せる確認用ページの配信</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li>ブラウザから /ws-test にアクセスしてテスト可能</li>
+            <li>JavaScript の WebSocket API でサーバーに接続</li>
+            <li>受け取った文字は <code>textContent</code> で画面に入れる。<code>innerHTML</code> で入れると、チャットでほかの人が送った HTML（<code>&lt;img onerror=...&gt;</code> など）が自分のブラウザで動いてしまう</li>
+        </ul>
+        
+        <h2 id="section5">📝 5. 演習問題</h2>
+
+        <div class="important">
+            <p><strong>🔍 演習を始める前に: 動作確認のしかた</strong></p>
+            <p><code>ws://localhost:1880/ws/...</code> のようなアドレスは、<strong>ブラウザのアドレスバーに入力しても開けません</strong>。ブラウザのアドレスバーはWebページを開くためのもので、<code>ws://</code> で始まるアドレスは扱えません（入力すると、多くのブラウザで「このサイトにアクセスできません」のようなエラーになります）。これはWebページのアドレスではなく、プログラムがWebSocket接続を開くときに指定する文字列です。</p>
+            <p>そのため各演習には、<strong>ブラウザを使わずエディタ内だけで動作を確認できる「動作確認用フロー」</strong>を、解答例フローとは別に用意しています。Node-RED自身をクライアントとして接続させる方式で、injectノードのボタンを押すだけで結果がdebugサイドバーに表示されます。これは公式サンプルフロー（<code>/ws1</code>・<code>/ws2</code>）のループバック構成にならった、<strong>本サイト独自の動作確認用フロー</strong>です。</p>
+            <p><strong>サーバーとクライアントの分担:</strong> 演習で作るのは<strong>サーバー側（待ち受け）</strong>です。<code>/ws/myecho</code> などの接続先は、自分でフローを作ってデプロイするまで存在しません。動作確認用フローは、その接続先へ<strong>接続しに行くクライアント</strong>で、接続先を持っていません。そのため、動作確認用フローだけを読み込んでも接続できません。また、応用フローのテスト用ページ（<code>/ws-test</code>）は <code>/ws/echo</code> と <code>/ws/chat</code> 専用なので、演習の確認には使えません。</p>
+            <p><strong>同じパスの待ち受けは1つだけ:</strong> WebSocketの待ち受け（サーバー側の設定ノード）は、1つのパスに1つしか置けません。自分で作ったフローと解答例フロー（サーバー側）を両方デプロイすると、<code>Cannot have two WebSocket listeners on the same path: /ws/myecho</code> のようなエラーになり、片方の待ち受けが動きません。</p>
+            <ul>
+                <li>自分で作ったフローを確かめるとき：動作確認用フローだけを読み込む</li>
+                <li>解答例フロー（サーバー側）を試すとき：自分で作ったWebSocketノードを削除したうえで、右上のメニュー（≡）の「設定ノード」を開き、同じパスの設定ノードも削除してから読み込む。サイドバー上部の「未使用」を押すと、どのノードからも使われていない設定ノードだけに絞り込める</li>
+            </ul>
+            <p>WebSocketノードを削除しても、パスを持つ設定ノードは「未使用」として残ります。また、設定ノードはタブに属さないため、タブを無効にしても止まりません。設定ノードを削除しないと、エラーは消えません。</p>
+            <p><strong>ボタンを押しても何も表示されないときは:</strong> デプロイ直後はWebSocketの接続がまだ確立していないことがあります。フロー上のWebSocketノードの下に緑色の丸印（接続中を示すステータス）が出たことを確認してから、もう一度ボタンを押してください。灰色や赤色の丸印の間は、まだ接続できていません。</p>
+            <p>ブラウザから接続して試したい場合は、<a href="#test-methods">動作確認方法</a>の「方法2: 開発者ツールのConsoleで確認する」の手順を使い、コード内の <code>/ws/echo</code> を演習のパス（<code>/ws/myecho</code> など）に置き換えてください。</p>
+        </div>
+
+        <div class="exercise">
+            <h3>演習1: シンプルなエコーサーバー <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>📋 課題:</strong> 受信したメッセージをそのまま送信元に返すエコーサーバーを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> WebSocketの経路とエコー処理が動いているかを確かめる、疎通の確認に使います。</p>
+            
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">動作確認用フロー</div>
+                    <div class="sys-role">WebSocketクライアント<br>（本ページで用意）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">送信 "Hello" &rarr;</div>
+                    <div class="sys-res">&larr; そのまま返信</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側<br>/ws/myecho で待ち受け<br>受けた内容を返す</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>エンドポイント: <code>/ws/myecho</code></li>
+                <li>受信したデータをそのまま返信</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>WebSocketクライアントから <code>/ws/myecho</code> に接続できる</li>
+                <li>送信したメッセージがそのまま同じ内容で返ってくる（エコー）</li>
+                <li>デバッグパネルに受信メッセージが表示され、ステータスが「受信」になる</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>WebSocket In ノード:</strong></p>
+                <ul>
+                    <li>種類: 待ち受け</li>
+                    <li>パス: /ws/myecho</li>
+                </ul>
+                <p><strong>WebSocket Out ノード:</strong> 同じ設定ノードを選択</p>
+                <p>WebSocket In の出力を直接 WebSocket Out に接続すれば、msg._session が保持されて送信元に返信されます。</p>
+            </details>
+            
+            <details>
+                <summary>🧪 動作確認用フロー（自分で作ったフローにも使えます）</summary>
+                <p>Node-RED自身をクライアントとして <code>ws://localhost:1880/ws/myecho</code> に接続させるフローです。接続先のURLはキャンバス上には表示されず、設定ノードに入っています。「clientとして受信」ノードをダブルクリックし、「接続先」欄の右にある鉛筆アイコンを押すと確認できます。待ち受け（サーバー側）は含まないため、自分で作ったフローと一緒にデプロイできます。</p>
+                <div class="flow-json">[
+    {"id": "ex1_test_tab", "type": "tab", "label": "演習1 動作確認"},
+    {"id": "ex1_test_comment", "type": "comment", "z": "ex1_test_tab", "name": "━━━ 動作確認用（ブラウザ不要）━━━", "info": "デプロイ後、ノードの下に緑色の丸印が出てから、下の「テスト送信」ボタンを押してください。Node-RED自身がクライアントとして /ws/myecho に接続し、送った内容がそのまま返ってきます。", "x": 230, "y": 60, "wires": []},
+    {"id": "ex1_ws_client", "type": "websocket-client", "path": "ws://localhost:1880/ws/myecho", "tls": "", "wholemsg": "false", "hb": "", "subprotocol": "", "headers": []},
+    {"id": "ex1_test_in", "type": "websocket in", "z": "ex1_test_tab", "name": "clientとして受信", "server": "", "client": "ex1_ws_client", "x": 160, "y": 180, "wires": [["ex1_test_debug"]]},
+    {"id": "ex1_test_debug", "type": "debug", "z": "ex1_test_tab", "name": "クライアント側: エコー確認", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "statusVal": "", "statusType": "auto", "x": 390, "y": 180, "wires": []},
+    {"id": "ex1_test_inject", "type": "inject", "z": "ex1_test_tab", "name": "テスト送信", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "Hello", "payloadType": "str", "x": 150, "y": 120, "wires": [["ex1_test_out"]]},
+    {"id": "ex1_test_out", "type": "websocket out", "z": "ex1_test_tab", "name": "clientとして送信", "server": "", "client": "ex1_ws_client", "x": 380, "y": 120, "wires": []}
+]</div>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー（サーバー側）</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_ws_listener", "type": "websocket-listener", "path": "/ws/myecho", "wholemsg": "false"},
+    {"id": "ex1_ws_in", "type": "websocket in", "z": "ex1_tab", "name": "WS In", "server": "ex1_ws_listener", "client": "", "x": 150, "y": 100, "wires": [["ex1_ws_out", "ex1_debug"]]},
+    {"id": "ex1_ws_out", "type": "websocket out", "z": "ex1_tab", "name": "WS Out", "server": "ex1_ws_listener", "client": "", "x": 350, "y": 100, "wires": []},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "サーバー側: 受信ログ", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "\"受信\"", "statusType": "jsonata", "x": 350, "y": 140, "wires": []}
+]</div>
+            </details>
+            <p><strong>🔍 動作確認:</strong> 自分で作ったフロー、または解答例フロー（サーバー側）をデプロイしたうえで、動作確認用フローを読み込んでデプロイします。WebSocketノードの下に緑色の丸印が表示されたら、「テスト送信」injectノードの左端のボタンをクリックします。debugサイドバーの「クライアント側: エコー確認」に <code>Hello</code> が表示されれば、送った内容がそのまま返っています。解答例フローを使っている場合は、サーバーが受け取った記録として「サーバー側: 受信ログ」にも同じ <code>Hello</code> が表示されます。debugサイドバーの各行の上に出るノード名で、どちら側の表示かを見分けてください。</p>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: 時刻付きレスポンス <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>📋 課題:</strong> 受信したメッセージに現在時刻を追加して返信してください。</p>
+            <p><strong>💼 使いどころ:</strong> サーバーがメッセージを受け取った時刻を、返信内容に含めたい場面で使います。</p>
+            
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">動作確認用フロー</div>
+                    <div class="sys-role">WebSocketクライアント<br>（本ページで用意）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">送信 "こんにちは" &rarr;</div>
+                    <div class="sys-res">&larr; {"message":..,"receivedAt":..}</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側<br>/ws/time で待ち受け<br>時刻を足して返す</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>受信: <code>"こんにちは"</code></li>
+                <li>返信: <code>{"message": "こんにちは", "receivedAt": "2024-01-01T12:00:00.000Z"}</code></li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li><code>/ws/time</code> に接続してメッセージを送信すると、JSON形式の文字列が返ってくる</li>
+                <li>返信に <code>message</code>（送信した内容）と <code>receivedAt</code>（ISO 8601形式の日時）が含まれている</li>
+                <li>複数のメッセージを送るたびに <code>receivedAt</code> の値が更新される</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Change ノード</strong>に、次の2つのルールを上から順に並べます。</p>
+                <ol>
+                    <li>「値の移動」: <code>msg.payload</code> → <code>msg.payload.message</code>（受信した文字列を <code>message</code> の中へ移す）</li>
+                    <li>「値の代入」: <code>msg.payload.receivedAt</code> に「日時」型の <code>YYYY-MM-DDTHH:mm:ss.sssZ</code>（ISO 8601形式）を設定する</li>
+                </ol>
+                <p>1つ目のルールで <code>msg.payload</code> は <code>{"message": "こんにちは"}</code> というオブジェクトになり、2つ目のルールで <code>receivedAt</code> が加わります。オブジェクトのまま WebSocket Out に渡せば、送信時にJSON文字列へ自動で変換されます。<code>JSON.stringify()</code> を自分で書く必要はありません。</p>
+            </details>
+            
+            <details>
+                <summary>🧪 動作確認用フロー（自分で作ったフローにも使えます）</summary>
+                <p>Node-RED自身をクライアントとして <code>ws://localhost:1880/ws/time</code> に接続させるフローです。接続先のURLはキャンバス上には表示されず、設定ノードに入っています。「clientとして受信」ノードをダブルクリックし、「接続先」欄の右にある鉛筆アイコンを押すと確認できます。待ち受け（サーバー側）は含まないため、自分で作ったフローと一緒にデプロイできます。</p>
+                <div class="flow-json">[
+    {"id": "ex2_test_tab", "type": "tab", "label": "演習2 動作確認"},
+    {"id": "ex2_test_comment", "type": "comment", "z": "ex2_test_tab", "name": "━━━ 動作確認用（ブラウザ不要）━━━", "info": "デプロイ後、ノードの下に緑色の丸印が出てから、下の「テスト送信」ボタンを押してください。Node-RED自身がクライアントとして /ws/time に接続し、時刻が付いたJSONが返ってきます。", "x": 230, "y": 60, "wires": []},
+    {"id": "ex2_ws_client", "type": "websocket-client", "path": "ws://localhost:1880/ws/time", "tls": "", "wholemsg": "false", "hb": "", "subprotocol": "", "headers": []},
+    {"id": "ex2_test_in", "type": "websocket in", "z": "ex2_test_tab", "name": "clientとして受信", "server": "", "client": "ex2_ws_client", "x": 160, "y": 180, "wires": [["ex2_test_debug"]]},
+    {"id": "ex2_test_debug", "type": "debug", "z": "ex2_test_tab", "name": "クライアント側: 返信確認", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "statusVal": "", "statusType": "auto", "x": 390, "y": 180, "wires": []},
+    {"id": "ex2_test_inject", "type": "inject", "z": "ex2_test_tab", "name": "テスト送信", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "こんにちは", "payloadType": "str", "x": 150, "y": 120, "wires": [["ex2_test_out"]]},
+    {"id": "ex2_test_out", "type": "websocket out", "z": "ex2_test_tab", "name": "clientとして送信", "server": "", "client": "ex2_ws_client", "x": 380, "y": 120, "wires": []}
+]</div>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー（サーバー側）</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_ws_listener", "type": "websocket-listener", "path": "/ws/time", "wholemsg": "false"},
+    {"id": "ex2_ws_in", "type": "websocket in", "z": "ex2_tab", "name": "WS In", "server": "ex2_ws_listener", "client": "", "x": 150, "y": 100, "wires": [["ex2_change"]]},
+    {"id": "ex2_change", "type": "change", "z": "ex2_tab", "name": "時刻追加", "rules": [{"t": "move", "p": "payload", "pt": "msg", "to": "payload.message", "tot": "msg"}, {"t": "set", "p": "payload.receivedAt", "pt": "msg", "to": "iso", "tot": "date"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 320, "y": 100, "wires": [["ex2_ws_out"]]},
+    {"id": "ex2_ws_out", "type": "websocket out", "z": "ex2_tab", "name": "WS Out", "server": "ex2_ws_listener", "client": "", "x": 490, "y": 100, "wires": []}
+]</div>
+            </details>
+            <p><strong>🔍 動作確認:</strong> 自分で作ったフロー、または解答例フロー（サーバー側）をデプロイしたうえで、動作確認用フローを読み込んでデプロイします。WebSocketノードの下に緑色の丸印が出たことを確認したら、「テスト送信」injectノードのボタンをクリックします。debugサイドバーの「クライアント側: 返信確認」に <code>{"message":"こんにちは","receivedAt":"..."}</code> という<strong>文字列</strong>が表示されれば成功です。WebSocketでテキストとして送られたデータは、受信側では文字列として届きます（オブジェクトには戻りません）。オブジェクトとして項目を取り出したいときは、WebSocket In の直後に json ノードを置いて変換します。もう一度押すと <code>receivedAt</code> の値が変わります。</p>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: ブロードキャスト配信 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>📋 課題:</strong> Injectノードからメッセージを送信すると、接続中の全クライアントに配信されるフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> アラートや状態の変化を、接続中のすべての画面へ一斉に知らせる場面で使います。</p>
+            
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側<br>Injectを押すと<br>接続中の全員へ送る</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">配信 {"type":"broadcast",..} &rarr;</div>
+                </div>
+                <div class="sys-actor">
+                    <div class="sys-name">接続中の全クライアント</div>
+                    <div class="sys-role">動作確認用フロー<br>（本ページで用意）</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Injectノードでトリガー（手動）</li>
+                <li>送信メッセージ: <code>{"type": "broadcast", "content": "全員へのお知らせ"}</code></li>
+                <li>全クライアントに配信</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>複数のクライアントが <code>/ws/broadcast</code> に同時接続できる</li>
+                <li>Inject ボタンを押すとすべての接続済みクライアントに同じメッセージが届く</li>
+                <li>後から接続したクライアントも次の Inject 実行時にメッセージを受信できる</li>
+            </ul>
+            <p>動作確認用フローのクライアントは1つだけです。2つ目のクライアントや、後から接続したクライアントで確かめるときは、<a href="#test-methods">動作確認方法</a>の「方法2」のコードを、<code>/ws/echo</code> を <code>/ws/broadcast</code> に書き換えて Console で実行します。そのあとで Inject を押すと、Console にも同じ内容が表示されます。</p>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ブロードキャストのポイント:</strong></p>
+                <ul>
+                    <li>WebSocket Out に渡す msg に <code>_session</code> がないと全員に送信されます</li>
+                    <li>Inject ノードが作る msg には <code>_session</code> がないので、Inject を WebSocket Out に直接つなげば全員に届きます</li>
+                    <li><code>msg._session</code> の削除が必要になるのは、WebSocket In で受信した msg を全員へ転送するときです（<a href="#pattern-broadcast">パターン2</a>）。受信した msg には送信元の <code>_session</code> が付いているためです</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>🧪 動作確認用フロー（自分で作ったフローにも使えます）</summary>
+                <p>Node-RED自身をクライアントとして <code>ws://localhost:1880/ws/broadcast</code> に接続させるフローです。接続先のURLはキャンバス上には表示されず、設定ノードに入っています。「clientとして受信」ノードをダブルクリックし、「接続先」欄の右にある鉛筆アイコンを押すと確認できます。待ち受け（サーバー側）は含まないため、自分で作ったフローと一緒にデプロイできます。</p>
+                <div class="flow-json">[
+    {"id": "ex3_test_tab", "type": "tab", "label": "演習3 動作確認"},
+    {"id": "ex3_test_comment", "type": "comment", "z": "ex3_test_tab", "name": "━━━ 動作確認用（ブラウザ不要）━━━", "info": "デプロイ後、ノードの下に緑色の丸印が出てから、上の「ブロードキャスト」ボタンを押してください。クライアントとして接続しているこのフローが、配信されたメッセージを受信します。", "x": 230, "y": 60, "wires": []},
+    {"id": "ex3_ws_client", "type": "websocket-client", "path": "ws://localhost:1880/ws/broadcast", "tls": "", "wholemsg": "false", "hb": "", "subprotocol": "", "headers": []},
+    {"id": "ex3_test_in", "type": "websocket in", "z": "ex3_test_tab", "name": "clientとして受信", "server": "", "client": "ex3_ws_client", "x": 160, "y": 120, "wires": [["ex3_test_debug"]]},
+    {"id": "ex3_test_debug", "type": "debug", "z": "ex3_test_tab", "name": "クライアント側: 配信確認", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "statusVal": "", "statusType": "auto", "x": 390, "y": 120, "wires": []}
+]</div>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー（サーバー側）</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_ws_listener", "type": "websocket-listener", "path": "/ws/broadcast", "wholemsg": "false"},
+    {"id": "ex3_inject", "type": "inject", "z": "ex3_tab", "name": "ブロードキャスト", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "{\"type\":\"broadcast\",\"content\":\"全員へのお知らせ\"}", "payloadType": "json", "x": 170, "y": 100, "wires": [["ex3_ws_out"]]},
+    {"id": "ex3_ws_out", "type": "websocket out", "z": "ex3_tab", "name": "WS Out (全員)", "server": "ex3_ws_listener", "client": "", "x": 400, "y": 100, "wires": []},
+    {"id": "ex3_ws_in", "type": "websocket in", "z": "ex3_tab", "name": "WS In (クライアントからの受信)", "server": "ex3_ws_listener", "client": "", "x": 190, "y": 180, "wires": [["ex3_debug"]]},
+    {"id": "ex3_debug", "type": "debug", "z": "ex3_tab", "name": "サーバー側: クライアントからの受信", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "\"受信\"", "statusType": "jsonata", "x": 410, "y": 180, "wires": []}
+]</div>
+            </details>
+            <p><strong>🔍 動作確認:</strong> 自分で作ったフロー、または解答例フロー（サーバー側）をデプロイしたうえで、動作確認用フローを読み込んでデプロイします。WebSocketノードの下に緑色の丸印が出たことを確認したら、サーバー側で配信するinjectノード（解答例では「ブロードキャスト」）のボタンをクリックします。debugサイドバーの「クライアント側: 配信確認」に配信内容が表示されれば、接続中のクライアントに届いています。</p>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 簡易チャットシステム <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>📋 課題:</strong> 複数のクライアントが参加できるチャットルームを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 複数の作業者が同じ情報をその場で共有する、チャットや現場連絡板の通信部分に使います。</p>
+            
+            <p><strong>作る範囲:</strong></p>
+            <div class="sys-map">
+                <div class="sys-actor">
+                    <div class="sys-name">複数のクライアント</div>
+                    <div class="sys-role">動作確認用フロー<br>（AさんとBさんの2接続）</div>
+                </div>
+                <div class="sys-link">
+                    <div class="sys-req">発言 {"name":..,"message":..} &rarr;</div>
+                    <div class="sys-res">&larr; 全員へ配信 {"type":"chat",..}</div>
+                </div>
+                <div class="sys-actor sys-build">
+                    <div><span class="sys-badge">これを作る</span></div>
+                    <div class="sys-name">Node-RED</div>
+                    <div class="sys-role">サーバー側<br>/ws/chatroom で待ち受け<br>受けた発言を全員へ中継</div>
+                </div>
+            </div>
+
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>クライアントからのメッセージ形式: <code>{"name": "ユーザー名", "message": "内容"}</code></li>
+                <li>全員に配信する形式: <code>{"type": "chat", "name": "...", "message": "...", "timestamp": "..."}</code></li>
+                <li>接続/切断時も通知（任意）</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>複数のクライアントが <code>/ws/chatroom</code> に同時接続できる</li>
+                <li>あるクライアントが送信したメッセージが全ての接続中クライアントに届く</li>
+                <li>デバッグパネルに <code>type</code>, <code>name</code>, <code>message</code>, <code>timestamp</code> を含むJSONが表示される</li>
+            </ul>
+            <p>クライアントから届く発言は JSON 形式の文字列です。JSON 以外の文字列が届いたときは、json ノードが変換に失敗してエラーを出し、その発言は配信されません（debug サイドバーにエラーが表示されます）。</p>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>処理の流れ:</strong></p>
+                <ol>
+                    <li>WebSocket In で受信（<code>msg.payload</code> は JSON 形式の<strong>文字列</strong>）</li>
+                    <li>json ノードで文字列をオブジェクトに変換</li>
+                    <li>Change ノードの「値の代入」で <code>msg.payload.type</code> に文字列 <code>chat</code>、<code>msg.payload.timestamp</code> に「日時」型の <code>YYYY-MM-DDTHH:mm:ss.sssZ</code>（ISO 8601形式）を設定</li>
+                    <li>Change ノードの「値の削除」で <code>msg._session</code> を削除（受信した msg には送信元の <code>_session</code> が付いているため。<a href="#pattern-broadcast">パターン2</a>）</li>
+                    <li>WebSocket Out で全員に送信</li>
+                </ol>
+            </details>
+            
+            <details>
+                <summary>🧪 動作確認用フロー（自分で作ったフローにも使えます）</summary>
+                <p>Node-RED自身をクライアントとして <code>ws://localhost:1880/ws/chatroom</code> に接続させるフローです。接続先のURLはキャンバス上には表示されず、設定ノードに入っています。「Bさんとして受信」ノードをダブルクリックし、「接続先」欄の右にある鉛筆アイコンを押すと確認できます。待ち受け（サーバー側）は含まないため、自分で作ったフローと一緒にデプロイできます。</p>
+                <div class="flow-json">[
+    {"id": "ex4_test_tab", "type": "tab", "label": "演習4 動作確認"},
+    {"id": "ex4_test_comment", "type": "comment", "z": "ex4_test_tab", "name": "━━━ 動作確認用（ブラウザ不要）━━━", "info": "デプロイ後、ノードの下に緑色の丸印が出てから、下の「テスト送信」ボタンを押してください。Aさん役のクライアントが発言し、それがサーバーで整形されて全員に配信され、別のクライアントであるBさん役に届きます。送信役と受信役を別のクライアントにしているのは、エコーと違って全員に配信されるため、「他の参加者に届く」ことを確かめる必要があるからです。", "x": 230, "y": 60, "wires": []},
+    {"id": "ex4_ws_client_send", "type": "websocket-client", "path": "ws://localhost:1880/ws/chatroom", "tls": "", "wholemsg": "false", "hb": "", "subprotocol": "", "headers": []},
+    {"id": "ex4_ws_client_recv", "type": "websocket-client", "path": "ws://localhost:1880/ws/chatroom", "tls": "", "wholemsg": "false", "hb": "", "subprotocol": "", "headers": []},
+    {"id": "ex4_test_inject", "type": "inject", "z": "ex4_test_tab", "name": "テスト送信", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "{\"name\":\"太郎\",\"message\":\"こんにちは\"}", "payloadType": "json", "x": 150, "y": 120, "wires": [["ex4_test_out"]]},
+    {"id": "ex4_test_out", "type": "websocket out", "z": "ex4_test_tab", "name": "Aさんとして送信", "server": "", "client": "ex4_ws_client_send", "x": 380, "y": 120, "wires": []},
+    {"id": "ex4_test_in", "type": "websocket in", "z": "ex4_test_tab", "name": "Bさんとして受信", "server": "", "client": "ex4_ws_client_recv", "x": 160, "y": 180, "wires": [["ex4_test_debug"]]},
+    {"id": "ex4_test_debug", "type": "debug", "z": "ex4_test_tab", "name": "クライアント側: Bさんに届いた内容", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "statusVal": "", "statusType": "auto", "x": 390, "y": 180, "wires": []}
+]</div>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー（サーバー側）</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_ws_listener", "type": "websocket-listener", "path": "/ws/chatroom", "wholemsg": "false"},
+    {"id": "ex4_ws_in", "type": "websocket in", "z": "ex4_tab", "name": "WS Chat In", "server": "ex4_ws_listener", "client": "", "x": 130, "y": 100, "wires": [["ex4_json"]]},
+    {"id": "ex4_json", "type": "json", "z": "ex4_tab", "name": "JSON→オブジェクト", "property": "payload", "action": "", "pretty": false, "x": 320, "y": 100, "wires": [["ex4_change_set"]]},
+    {"id": "ex4_change_set", "type": "change", "z": "ex4_tab", "name": "type・時刻を追加", "rules": [{"t": "set", "p": "payload.type", "pt": "msg", "to": "chat", "tot": "str"}, {"t": "set", "p": "payload.timestamp", "pt": "msg", "to": "iso", "tot": "date"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 520, "y": 100, "wires": [["ex4_change_session"]]},
+    {"id": "ex4_change_session", "type": "change", "z": "ex4_tab", "name": "_session削除（全員へ）", "rules": [{"t": "delete", "p": "_session", "pt": "msg"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 730, "y": 100, "wires": [["ex4_ws_out", "ex4_debug"]]},
+    {"id": "ex4_ws_out", "type": "websocket out", "z": "ex4_tab", "name": "WS Chat Out", "server": "ex4_ws_listener", "client": "", "x": 950, "y": 100, "wires": []},
+    {"id": "ex4_debug", "type": "debug", "z": "ex4_tab", "name": "サーバー側: チャットログ", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 980, "y": 160, "wires": []}
+]</div>
+            </details>
+            <p><strong>🔍 動作確認:</strong> 自分で作ったフロー、または解答例フロー（サーバー側）をデプロイしたうえで、動作確認用フローを読み込んでデプロイします。WebSocketノードの下に緑色の丸印が出たことを確認したら、「テスト送信」injectノードのボタンをクリックします。debugサイドバーの「クライアント側: Bさんに届いた内容」に <code>type</code>・<code>name</code>・<code>message</code>・<code>timestamp</code> を含むデータが表示されれば、Aさんの発言が別の参加者であるBさんまで届いています。</p>
+        </div>
+        
+        <h2 id="section6">✅ 6. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>🎯 重要ポイント:</strong></p>
+            <ul>
+                <li><strong>双方向通信</strong>: サーバーからクライアントへプッシュ送信が可能</li>
+                <li><strong>サーバーモード</strong>: <code>ws://localhost:1880/path</code> で接続受付</li>
+                <li><strong>クライアントモード</strong>: 外部WebSocketサーバーに接続</li>
+                <li><strong>msg._session</strong>: あり→特定クライアント、なし→全員にブロードキャスト</li>
+                <li><strong>データ形式</strong>: JSON文字列で送受信が一般的</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>⚠️ 注意事項:</strong></p>
+            <ul>
+                <li>WebSocket接続は<strong><a href="#term-stateful">ステートフル</a></strong>（状態を持つ）なので、サーバー再起動時に切断される</li>
+                <li>クライアント側で<strong><a href="#term-reconnect">再接続処理</a></strong>を実装することを推奨</li>
+                <li>大量のクライアント接続時は<strong>メモリ使用量</strong>に注意</li>
+                <li>外部公開時は<strong>WSS（WebSocket Secure）</strong>を使用</li>
+            </ul>
+        </div>
+        
+        <h2 id="section7">🔧 7. トラブルシューティング</h2>
+        
+        <table>
+            <tr><th>症状</th><th>原因</th><th>解決方法</th></tr>
+            <tr>
+                <td>接続できない</td>
+                <td>URLが間違っている</td>
+                <td>ws://（httpsならwss://）を確認</td>
+            </tr>
+            <tr>
+                <td>すぐ切断される</td>
+                <td>サーバー側の問題</td>
+                <td>Node-REDのログを確認</td>
+            </tr>
+            <tr>
+                <td>デプロイすると <code>Cannot have two WebSocket listeners on the same path</code> と出る</td>
+                <td>同じパスの待ち受け設定ノードが2つある。自分で作ったフローと解答例の両方を読み込んだ、同じフローを2回読み込んだ、ノードを削除しても設定ノードが残っている、のいずれかが多い</td>
+                <td>右上のメニュー（≡）の「設定ノード」で同じパスの設定ノードを探し、1つだけ残して削除する。「未使用」で絞り込むと、削除したノードの残りが見つけやすい</td>
+            </tr>
+            <tr>
+                <td>メッセージが届かない</td>
+                <td>設定ノードが異なる</td>
+                <td>In/Outで同じ設定ノードを使用</td>
+            </tr>
+            <tr>
+                <td>全員に送信されない</td>
+                <td>_sessionが残っている</td>
+                <td>Change ノードの「値の削除」で <code>msg._session</code> を削除する（Function ノードなら <code>delete msg._session</code>）</td>
+            </tr>
+            <tr>
+                <td>json ノードで <code>Unexpected token</code> などのエラーが出る</td>
+                <td>届いた文字列が JSON 形式ではない</td>
+                <td>送信側のデータ形式を確認する。JSON 以外も届く可能性があるときは、catch ノードでエラーを受けて別に処理する</td>
+            </tr>
+        </table>
+        
+        <h2 id="section8">🏭 8. 実務活用例</h2>
+        
+        <h3>ケース1: リアルタイムセンサーモニタリング</h3>
+        <p>Raspberry Pi からのセンサーデータをWebSocketで配信し、ダッシュボードでリアルタイム表示</p>
+        
+        <h3>ケース2: 機器の遠隔制御</h3>
+        <p>WebSocket経由でコマンドを受信し、GPIOやアクチュエーターを制御</p>
+        
+        <h3>ケース3: 通知システム</h3>
+        <p>アラートや警告をクライアントに即時プッシュ配信</p>
+        
+        <h3>ケース4: 複数デバイス間の同期</h3>
+        <p>複数のRaspberry Pi間でデータを同期（分散センサーネットワーク）</p>
+
+        <h2 id="section9">📘 9. 用語集（WebSocket 固有の用語）</h2>
+        <p>WebSocket の仕様（<a href="https://datatracker.ietf.org/doc/html/rfc6455" target="_blank" rel="noopener">RFC 6455</a>）特有の用語をまとめました。クライアント／サーバー、プロトコル、ポートなど通信全般の用語は <a href="nodered-network-basics-guide.html#glossary">通信の基礎ガイドの用語集</a> を参照してください。</p>
+
+        <h3 id="term-handshake">🤝 オープニングハンドシェイク（HTTP Upgrade）</h3>
+        <p>WebSocket 接続は <strong>最初の 1 回だけ HTTP リクエスト</strong> として始まり、サーバーが受け入れると<strong>その同じ TCP 接続を WebSocket プロトコルに切り替える</strong>仕組みです。</p>
+        <ul>
+            <li>クライアント: <code>GET /path HTTP/1.1</code> に <code>Upgrade: websocket</code> ヘッダを付けて送信</li>
+            <li>サーバー: 受け入れる場合 <strong><code>HTTP/1.1 101 Switching Protocols</code></strong> を返す</li>
+            <li>以後は同じソケット上で <strong>双方向のフレーム送受信</strong> が始まる</li>
+            <li>HTTP ポート（80 / 443）で動くため、<strong>HTTP プロキシや CDN を経由できる</strong>のが大きな利点</li>
+        </ul>
+        <div class="tip">
+            💡 通信基礎ガイドの <a href="nodered-network-basics-guide.html#glossary">ハンドシェイク</a> は TCP の 3 ウェイハンドシェイクが主ですが、WebSocket のオープニングハンドシェイクは <strong>その上に乗る HTTP レベルの追加の握手</strong> です。
+        </div>
+
+        <h3 id="term-stateful">🔄 ステートフル(stateful)接続</h3>
+        <p>WebSocket は <strong>「いったん繋いだら接続を保ち続ける」</strong> 通信です。これに対し HTTP は <strong>「1 リクエスト 1 レスポンスで毎回切断」</strong> するステートレス（stateless）通信です。</p>
+        <table>
+            <tr><th></th><th>HTTP（ステートレス）</th><th>WebSocket（ステートフル）</th></tr>
+            <tr><td><strong>接続</strong></td><td>リクエストごとに張り直す</td><td>1 回張ったら保持し続ける</td></tr>
+            <tr><td><strong>サーバーからの送信</strong></td><td>不可（クライアントが聞きに来るのを待つ）</td><td><strong>いつでも push できる</strong></td></tr>
+            <tr><td><strong>サーバー再起動の影響</strong></td><td>次のリクエストで自動復帰</td><td><strong>全クライアントが切断される</strong></td></tr>
+            <tr><td><strong>状態の保持</strong></td><td>セッション情報の管理が別途必要</td><td>接続が状態そのもの（<code>msg._session</code> でクライアント識別可能）</td></tr>
+        </table>
+
+        <h3 id="term-frame">📦 フレーム（Text / Binary）</h3>
+        <p>WebSocket は <strong>「メッセージ単位」で送受信</strong> します。データはバイト列に区切られた <strong>フレーム</strong> として運ばれ、用途に応じて 2 種類があります。</p>
+        <ul>
+            <li><strong>テキストフレーム</strong>: UTF-8 エンコードの文字列。JSON 文字列のやり取りで最も使われる</li>
+            <li><strong>バイナリフレーム</strong>: 任意のバイト列。画像・音声・カスタムプロトコルなど</li>
+        </ul>
+        <p>大きなメッセージは複数のフレームに <strong>分割（fragmentation）</strong> されて送られることもありますが、受信側ではアプリには 1 つのメッセージとして見えます。</p>
+
+        <h3 id="term-ping-pong">💓 Ping / Pong フレーム（キープアライブ）</h3>
+        <p>長時間データのやり取りがない場合、ネットワーク機器（プロキシ・NAT・ルーター）が <strong>「もう使われていない」と判断して接続を切る</strong> ことがあります。これを防ぐのが Ping / Pong フレーム。</p>
+        <ul>
+            <li><strong>Ping</strong>（制御フレーム）: 一方が「生きてる？」と問いかける</li>
+            <li><strong>Pong</strong>（制御フレーム）: 受け取った側は<strong>すぐに同じペイロードを Pong として返す（仕様で必須）</strong></li>
+            <li><strong>用途</strong>: キープアライブ／死活確認／遅延（レイテンシ）測定</li>
+        </ul>
+        <div class="tip">
+            💡 Node-RED の WebSocket 設定にある <strong>「ハートビートを送信」</strong>（クライアント設定の項目。秒数を指定）が、この Ping を一定間隔で自動送信する機能です。クラウド経由や Cloudflare 経由などで切断が起きやすい環境では、<strong>間隔を短く</strong>することで安定性が増します。
+        </div>
+
+        <h3 id="term-close-frame">👋 クローズフレームとクローズコード</h3>
+        <p>接続を終了するときは、どちらかが <strong>クローズフレーム</strong> を送り、理由を <strong>クローズコード（4 桁）</strong>で示します。</p>
+        <table>
+            <tr><th>コード</th><th>意味</th></tr>
+            <tr><td><code>1000</code></td><td>正常終了（Normal Closure）</td></tr>
+            <tr><td><code>1001</code></td><td>サーバー停止・ブラウザ閉じた等（Going Away）</td></tr>
+            <tr><td><code>1006</code></td><td>異常切断（クローズフレームなしの切断）</td></tr>
+            <tr><td><code>1008</code></td><td>ポリシー違反</td></tr>
+            <tr><td><code>1011</code></td><td>サーバー内部エラー</td></tr>
+        </table>
+        <p>Node-RED の WebSocket では、切断時の close コードは <code>msg._session</code> 内などで参照できる場合があります（実装による）。</p>
+
+        <h3 id="term-reconnect">🔁 再接続戦略（reconnection）</h3>
+        <p>WebSocket 仕様（RFC 6455）には <strong>再接続のルールは含まれていません</strong>。「切れたら繋ぎ直す」のは <strong>アプリ側で実装する責務</strong> です。</p>
+        <ul>
+            <li>Node-RED の WebSocket Out（client モード）は<strong>切断時に自動で再接続</strong>を試みる実装になっている</li>
+            <li>ブラウザ側 JavaScript で書く場合は、<code>onclose</code> ハンドラ内で <code>setTimeout</code> で再接続するのが定石</li>
+            <li><strong>無限ループ・即時再接続は避ける</strong> ─ <strong>指数バックオフ</strong>（1秒→2秒→4秒→…最大30秒）にして、サーバー過負荷時の雪崩を防ぐ</li>
+            <li>「サーバー再起動時に全クライアントが切断され、一斉再接続でサーバーが落ちる」のは<strong>典型的なハマりどころ</strong></li>
+        </ul>
+
+        <h3 id="term-message-format">📝 ペイロードを送信/受信 と メッセージ全体を送信/受信（Node-RED 固有の選択肢）</h3>
+        <p>Node-RED の WebSocket 設定ノードでは、「送信/受信」の欄で <strong>送受信するデータの形</strong>を 2 つから選びます。</p>
+        <table>
+            <tr><th>選択肢</th><th>送受信される内容</th><th>用途</th></tr>
+            <tr><td><strong>ペイロードを送信/受信</strong></td><td><code>msg.payload</code> のみ</td><td>通常の WebSocket 通信（ブラウザの <code>new WebSocket()</code> と素直に互換）</td></tr>
+            <tr><td><strong>メッセージ全体を送信/受信</strong></td><td><code>msg</code> オブジェクト全体を JSON 化</td><td><strong>Node-RED 同士の通信</strong>（topic 等の付加情報も丸ごと運びたい）</td></tr>
+        </table>
+        <div class="warning">
+            <strong>⚠️ Node-RED 独自の挙動</strong>: <strong>「メッセージ全体を送信/受信」</strong>は <strong>WebSocket 標準ではなく Node-RED の便利機能</strong>です。ブラウザ等の外部クライアントから <strong>JSON 文字列として届く</strong> ため、受け取り側で <code>JSON.parse()</code> が必要になります。
+        </div>
+
+        <h3>📚 参考リンク</h3>
+        <ul>
+            <li><a href="https://datatracker.ietf.org/doc/html/rfc6455" target="_blank" rel="noopener">RFC 6455 — The WebSocket Protocol</a></li>
+            <li><a href="https://developer.mozilla.org/ja/docs/Web/API/WebSockets_API" target="_blank" rel="noopener">MDN — WebSockets API</a></li>
+            <li><a href="https://en.wikipedia.org/wiki/WebSocket" target="_blank" rel="noopener">WebSocket — Wikipedia</a></li>
+            <li><a href="nodered-network-basics-guide.html#glossary">通信の基礎ガイド 用語集</a>（ハンドシェイク・クライアント/サーバー・TLS など）</li>
+        </ul>
+
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/user-guide/nodes#websocket" target="_blank">📚 Node-RED 公式ドキュメント - WebSocket</a></p>
+    </div>
+    
+    <script>
+        document.querySelectorAll('.flow-json').forEach(function(block) {
+            // ボタンを追加する前にJSONテキストを保存
+            // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+            var jsonText = Array.prototype.filter.call(block.childNodes, function(n) {
+                return n.nodeType === Node.TEXT_NODE;
+            }).map(function(n) { return n.textContent; }).join('').trim();
+
+            var btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = 'コピー';
+            btn.onclick = function() {
+                navigator.clipboard.writeText(jsonText).then(function() {
+                    btn.textContent = 'コピー完了!';
+                    setTimeout(function() { btn.textContent = 'コピー'; }, 2000);
+                });
+            };
+            block.style.position = 'relative';
+            block.appendChild(btn);
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

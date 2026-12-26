@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED 初心者向け図解ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Meiryo, 'ヒラギノ角ゴ ProN', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #fafbfc;
+            border-radius: 10px;
+            border-left: 4px solid #2c3e50;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .icon {
+            font-size: 1.5em;
+        }
+        
+        .diagram {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .arrow {
+            font-size: 2em;
+            color: #bdc3c7;
+        }
+        
+        .highlight {
+            background: linear-gradient(transparent 60%, #ffeaa7 60%);
+            padding: 0 3px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .feature-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .step-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        
+        .step {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            padding: 10px;
+        }
+        
+        .step-number {
+            background: #2c3e50;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 0 auto 10px;
+        }
+        
+        .step-arrow {
+            color: #bdc3c7;
+            font-size: 2em;
+        }
+
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        /* 画面構成の詳細説明。狭い画面では 1 列に並べる */
+        .screen-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 640px) {
+            .screen-detail-grid { grid-template-columns: minmax(0, 1fr); }
+            /* 余白が三重に入り本文が細くなるので、詰める */
+            .section { padding: 15px; }
+            .diagram { padding: 10px; }
+        }
+        
+        .use-case-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .use-case-card h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .device-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .device {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 100px;
+        }
+        
+        .device-icon {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #42b883 0%, #35495e 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED 初心者向け図解ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        <p class="subtitle">ビジュアルプログラミングで始めるIoT開発</p>
+        
+        <!-- Section 1: Node-REDとは -->
+        <div class="section">
+            <h2>Node-REDとは？</h2>
+            <p style="font-size: 1.1em; margin-bottom: 20px;">
+                Node-REDは、<span class="highlight">ブラウザ上で動作するビジュアルプログラミングツール</span>です。
+                「ノード」と呼ばれる部品を線でつなぐだけで、複雑なプログラムを簡単に作成できます。
+            </p>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🖱️</div>
+                    <div class="feature-title">ドラッグ&ドロップ</div>
+                    <p>マウス操作だけでプログラミング。コードを書く必要はほとんどありません。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔌</div>
+                    <div class="feature-title">IoTに最適</div>
+                    <p>センサーやデバイスとの連携が簡単。Raspberry Piとの相性も抜群です。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <div class="feature-title">API連携</div>
+                    <p>WebサービスやクラウドAPIとの接続も簡単に実現できます。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">リアルタイム</div>
+                    <p>変更したらすぐにデプロイ。動作確認がスピーディに行えます。</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 2: エディタ画面の構成 -->
+        <div class="section">
+            <h2>エディタ画面の構成</h2>
+            <p style="margin-bottom: 20px;">Node-REDのエディタは主に4つのエリアで構成されています。</p>
+            
+            <div class="diagram">
+                <div style="border: 3px solid #8f0000; border-radius: 10px; overflow: hidden; margin-bottom: 25px;">
+                    <img src="img/node-red-editor-screenshot.png" 
+                         alt="Node-REDエディタ画面" 
+                         style="width: 100%; display: block;">
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3 style="color: #333; margin-bottom: 20px; text-align: center;">画面構成の詳細説明</h3>
+                    
+                    <div class="screen-detail-grid">
+                        <div style="background: linear-gradient(135deg, #e8f4f8 0%, #d4e9f5 100%); padding: 20px; border-radius: 10px; border-left: 5px solid #5a9fd4;">
+                            <h4 style="color: #2c5aa0; margin-bottom: 12px;">① パレット（左側）</h4>
+                            <p style="margin-bottom: 10px; line-height: 1.6;">
+                                使用可能なノードが一覧表示されます。
+                            </p>
+                            <ul style="margin-left: 20px; line-height: 1.8;">
+                                <li><strong>検索バー：</strong> ノードを名前で検索</li>
+                                <li><strong>共通カテゴリ：</strong> inject（入力）、debug（デバッグ）など</li>
+                                <li><strong>機能カテゴリ：</strong> function（関数）、switch（分岐）など</li>
+                                <li><strong>色分け：</strong> ノードの種類ごとに色が違う</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%); padding: 20px; border-radius: 10px; border-left: 5px solid #666;">
+                            <h4 style="color: #444; margin-bottom: 12px;">② ワークスペース（中央）</h4>
+                            <p style="margin-bottom: 10px; line-height: 1.6;">
+                                フローを作成するメインの作業エリアです。
+                            </p>
+                            <ul style="margin-left: 20px; line-height: 1.8;">
+                                <li><strong>グリッド背景：</strong> ノードを整列しやすい</li>
+                                <li><strong>タブ表示：</strong> 複数のフローを切り替え可能</li>
+                                <li><strong>ドラッグ&ドロップ：</strong> パレットからノードを配置</li>
+                                <li><strong>接続：</strong> ノード間を線でつなぐ</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #e8f8e8 0%, #d4efe4 100%); padding: 20px; border-radius: 10px; border-left: 5px solid #7fc7af;">
+                            <h4 style="color: #2d8659; margin-bottom: 12px;">③ デバッグパネル（右側）</h4>
+                            <p style="margin-bottom: 10px; line-height: 1.6;">
+                                debugノードの出力を表示するエリアです。
+                            </p>
+                            <ul style="margin-left: 20px; line-height: 1.8;">
+                                <li><strong>リアルタイム表示：</strong> データの流れを確認</li>
+                                <li><strong>フィルター機能：</strong> 特定のフローのみ表示</li>
+                                <li><strong>メッセージ詳細：</strong> JSONデータの構造を確認</li>
+                                <li><strong>クリアボタン：</strong> 表示内容をリセット</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #fff5e6 0%, #ffe4c4 100%); padding: 20px; border-radius: 10px; border-left: 5px solid #e8a76c;">
+                            <h4 style="color: #c67030; margin-bottom: 12px;">④ デプロイボタン（右上）</h4>
+                            <p style="margin-bottom: 10px; line-height: 1.6;">
+                                作成したフローを実行するためのボタンです。
+                            </p>
+                            <ul style="margin-left: 20px; line-height: 1.8;">
+                                <li><strong>デプロイ：</strong> 変更を反映して実行開始</li>
+                                <li><strong>変更検知：</strong> 未保存の変更があると色が変わる</li>
+                                <li><strong>部分デプロイ：</strong> 変更箇所のみ更新も可能</li>
+                                <li><strong>ショートカット：</strong> Ctrl+D（Windows）/ Cmd+D（Mac）</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 3: 基本的なフローの作り方 -->
+        <div class="section">
+            <h2>基本的なフローの作り方</h2>
+            
+            <div class="step-flow">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <p><strong>ノードを配置</strong></p>
+                    <p style="font-size: 0.9em; color: #666;">パレットからドラッグ</p>
+                </div>
+                <span class="step-arrow">→</span>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <p><strong>ノードを接続</strong></p>
+                    <p style="font-size: 0.9em; color: #666;">線でつなぐ</p>
+                </div>
+                <span class="step-arrow">→</span>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <p><strong>設定を編集</strong></p>
+                    <p style="font-size: 0.9em; color: #666;">ダブルクリック</p>
+                </div>
+                <span class="step-arrow">→</span>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <p><strong>デプロイ</strong></p>
+                    <p style="font-size: 0.9em; color: #666;">実行開始！</p>
+                </div>
+            </div>
+            
+            <div class="diagram">
+                <h4 style="text-align: center; margin-bottom: 20px;">最もシンプルなフロー例</h4>
+                <div class="node-example">
+                    <span class="node node-inject">inject<br><small>（入力）</small></span>
+                    <span class="arrow">→</span>
+                    <span class="node node-function">function<br><small>（処理）</small></span>
+                    <span class="arrow">→</span>
+                    <span class="node node-debug">debug<br><small>（出力）</small></span>
+                </div>
+                <p style="text-align: center; color: #666; margin-top: 15px;">
+                    入力 → 処理 → 出力 の流れでデータが流れます
+                </p>
+            </div>
+        </div>
+        
+        <!-- Section 4: ノードの種類 -->
+        <div class="section">
+            <h2>主なノードの種類</h2>
+            <p style="margin-bottom: 20px;">ノードは機能によって色分けされています。</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 15px;">
+                <div style="background: #95a5a6; color: white; padding: 15px; border-radius: 8px;">
+                    <strong>入力系（グレー）</strong>
+                    <p style="font-size: 0.9em; margin-top: 5px;">inject, http in, mqtt in</p>
+                </div>
+                <div style="background: #3498db; color: white; padding: 15px; border-radius: 8px;">
+                    <strong>処理系（青）</strong>
+                    <p style="font-size: 0.9em; margin-top: 5px;">function, change, switch</p>
+                </div>
+                <div style="background: #27ae60; color: white; padding: 15px; border-radius: 8px;">
+                    <strong>出力系（緑）</strong>
+                    <p style="font-size: 0.9em; margin-top: 5px;">debug, http response</p>
+                </div>
+                <div style="background: #e67e22; color: white; padding: 15px; border-radius: 8px;">
+                    <strong>変換系（オレンジ）</strong>
+                    <p style="font-size: 0.9em; margin-top: 5px;">json, csv, template</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4.5: フローを整理して部品化するテクニック -->
+        <div class="section" id="section-organize">
+            <h2>フローを整理して部品化するテクニック</h2>
+            <p style="margin-bottom: 20px;">
+                ノードが増えてきたら、以下の機能でフローを「読みやすく」「使い回せる」状態に育てていきましょう。
+            </p>
+
+            <!-- ノードのグループ化 -->
+            <h3 style="color: #2c3e50; margin-bottom: 15px;">ノードのグループ化：まずはこれだけでOK</h3>
+            <div style="background: #e8f4fd; border-left: 4px solid #0094CE; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                イメージは <strong>PowerPoint や Excel の図形グループ化と同じ</strong>です。関連するノードを枠で囲んでひとまとめにし、まとめて移動やコピー、削除ができます。
+            </div>
+
+            <h4 style="color: #333; margin-bottom: 10px;">基本操作</h4>
+            <ul style="margin: 0 0 20px 20px; line-height: 1.9;">
+                <li><strong>作成：</strong>ドラッグまたは Shift+クリックでノードを複数選択 → 右クリック「<code>Group selection</code>」/ <code>Ctrl+Shift+G</code>（Mac は <code>⌘+Shift+G</code>）</li>
+                <li><strong>解除：</strong><code>Ctrl+Shift+U</code> / <code>⌘+Shift+U</code></li>
+                <li><strong>編集：</strong>グループの枠をダブルクリック → 名前や背景色、枠線色を変更</li>
+                <li><strong>まとめて移動：</strong>枠をドラッグすると中のノードが一緒に動く</li>
+                <li><strong>入れ子：</strong>グループの中にさらにグループを作れる（Node-RED 3.1 以降）</li>
+            </ul>
+            <p style="margin-bottom: 20px;">
+                「センサー入力部」「データ加工部」「出力部」のように処理の役割ごとに色分けすると、半年後の自分が読んでも理解しやすくなります。
+            </p>
+
+            <details style="margin-bottom: 25px; padding: 15px; background: #fafbfc; border: 1px solid #e0e4e8; border-radius: 6px;">
+                <summary style="cursor: pointer; font-weight: bold; color: #2c3e50;">上級者向け：PowerPoint / Excel にはない追加機能</summary>
+                <ul style="margin: 15px 0 0 20px; line-height: 1.9;">
+                    <li><strong>中のノードをまとめて有効化 / 無効化：</strong>グループの枠を右クリック →「Enable/Disable selected nodes（選択ノードを有効化/無効化）」で、中の全ノードの実行を一括で止めたり再開できる（デバッグや一時切り替えに便利）。<br>
+                        <span style="font-size: 0.88em; color: #666;">※ グループ自体に「無効」プロパティがあるわけではなく、グループ選択 = 中の全ノード選択という挙動を利用したものです。</span></li>
+                    <li><strong>グループごとエクスポートして再利用：</strong>グループを選択した状態でエクスポート（<code>Ctrl+E</code>）すると、中のノードもまとめて JSON として書き出せる。別フローや別環境にコピペで持ち込める（Git 管理も可能）</li>
+                    <li><strong>環境変数のスコープ：</strong>グループに環境変数を定義すると、中のノードからだけ参照できる「専用変数」になる。同じグループを複数配置して、それぞれ違うパラメータで動かせる（Node-RED 2.1 以降）</li>
+                    <li><strong>枠とラベルが常時表示：</strong>PowerPoint / Excel の図形グループ化は「選択中だけ枠が出る」が、Node-RED は枠と名前が常に見えるのでドキュメント代わりになる</li>
+                    <li><strong>枠の見た目を細かくカスタマイズ：</strong>背景色や枠線色、文字色、ラベル位置を個別に設定できる。Ctrl+Shift+C / Ctrl+Shift+V で他のグループへスタイルをコピー＆ペーストも可能</li>
+                </ul>
+                <p style="margin-top: 12px; font-size: 0.9em; color: #666;">
+                    ※ グループ化は <strong>見た目と操作の単位</strong> であって、メッセージの流れや実行順序には影響しません。グループ自体をワイヤで接続することもできません（接続は従来どおりノード同士）。
+                </p>
+            </details>
+
+            <!-- サブフロー -->
+            <h3 style="color: #2c3e50; margin-bottom: 15px; margin-top: 30px;">サブフロー：同じ処理を「カスタムノード」にする</h3>
+            <p style="margin-bottom: 20px;">
+                <strong>サブフロー</strong>は、複数のノードをまとめて 1 つのカスタムノードとしてパレットに登録できる機能です。同じ処理を何度も使い回したいときに使います。
+            </p>
+
+            <h4 style="color: #333; margin-bottom: 10px;">こんなときに便利</h4>
+            <ul style="margin: 0 0 20px 20px; line-height: 1.9;">
+                <li>「センサー値を ℃ → ℉ に変換 + 小数点丸め + 異常値除外」など、複数ノードで実現する処理を何度も使い回したい</li>
+                <li>同じロジックを複数のフローで使っており、1 箇所直したら全部に反映したい</li>
+                <li>複雑な処理を 1 個のノードに見せてフロー全体を見やすくしたい</li>
+            </ul>
+
+            <h4 style="color: #333; margin-bottom: 10px;">基本操作</h4>
+            <ul style="margin: 0 0 20px 20px; line-height: 1.9;">
+                <li><strong>作成：</strong>ノードを複数選択 → メニュー「サブフロー」→「選択範囲をサブフロー化」</li>
+                <li><strong>使う：</strong>パレット左側の「subflows」カテゴリーから、通常のノードと同じようにドラッグ</li>
+                <li><strong>編集：</strong>サブフローノードをダブルクリックして中身を編集 → 全インスタンスに反映</li>
+                <li><strong>プロパティと環境変数：</strong>使う側で値を変えられるパラメータを定義可能</li>
+            </ul>
+
+            <h4 style="color: #333; margin-bottom: 12px;">グループ化とサブフローの使い分け</h4>
+            <div style="overflow-x: auto; margin-bottom: 25px;">
+                <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+                    <thead>
+                        <tr style="background: #2c3e50; color: white;">
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd;"></th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">グループ化</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">サブフロー</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd; background: #f8f9fa;"><strong>目的</strong></td><td style="padding: 10px; border: 1px solid #ddd;">見た目の整理</td><td style="padding: 10px; border: 1px solid #ddd;">部品化と再利用</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd; background: #f8f9fa;"><strong>PowerPoint / Excel で例えると</strong></td><td style="padding: 10px; border: 1px solid #ddd;">図形のグループ化</td><td style="padding: 10px; border: 1px solid #ddd;">スライドマスター / マクロやユーザー定義関数</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd; background: #f8f9fa;"><strong>複製したら</strong></td><td style="padding: 10px; border: 1px solid #ddd;">独立した別のノード群になる</td><td style="padding: 10px; border: 1px solid #ddd;">同じ実体を参照（1 箇所直すと全部反映）</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd; background: #f8f9fa;"><strong>パレット登録</strong></td><td style="padding: 10px; border: 1px solid #ddd;">されない</td><td style="padding: 10px; border: 1px solid #ddd;">される（カスタムノード扱い）</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd; background: #f8f9fa;"><strong>入出力</strong></td><td style="padding: 10px; border: 1px solid #ddd;">定義しない</td><td style="padding: 10px; border: 1px solid #ddd;">入出力ポートを定義する</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd; background: #f8f9fa;"><strong>難易度</strong></td><td style="padding: 10px; border: 1px solid #ddd;">★☆☆ 初心者からOK</td><td style="padding: 10px; border: 1px solid #ddd;">★★☆ 中級者向け</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd; background: #f8f9fa;"><strong>まず使うべき場面</strong></td><td style="padding: 10px; border: 1px solid #ddd;">フローが見づらくなってきた</td><td style="padding: 10px; border: 1px solid #ddd;">同じ処理を 2 回以上書いた</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- その他の整理機能 -->
+            <h3 style="color: #2c3e50; margin-bottom: 15px; margin-top: 30px;">その他の整理機能</h3>
+            <ul style="margin: 0 0 10px 20px; line-height: 1.9;">
+                <li><strong>コメントノード：</strong>フロー上にメモを残せる → <a href="nodered-comment-node-guide.html">コメントノードガイド</a></li>
+                <li><strong>Link ノード：</strong>離れた場所のノード同士を線なしでつなげる → <a href="nodered-link-node-guide.html">Link ノードガイド</a></li>
+                <li><strong>複数のフロータブ：</strong>画面上部の「+」で新規タブを追加し、機能ごとに分割</li>
+            </ul>
+        </div>
+
+        <!-- Section 5: メッセージ（msg）オブジェクト -->
+        <div class="section">
+            <h2>メッセージ（msg）オブジェクト</h2>
+            <p style="margin-bottom: 20px;">
+                Node-REDでは、ノード間を<span class="highlight">「msg」というオブジェクト</span>がデータを運びます。
+                郵便物のようなイメージです。
+            </p>
+            
+            <div class="diagram">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border: 2px dashed #dee2e6;">
+                        <strong style="color: #495057;">msg オブジェクトの構造</strong>
+                        <pre style="background: #2d3748; color: #e2e8f0; padding: 15px; border-radius: 5px; margin-top: 10px; font-size: 0.9em;">{
+  <span style="color: #68d391;">payload</span>: "データ本体",
+  <span style="color: #68d391;">topic</span>: "トピック名",
+  <span style="color: #68d391;">_msgid</span>: "一意のID"
+}</pre>
+                    </div>
+                    <div style="max-width: 300px;">
+                        <p><strong>ポイント</strong></p>
+                        <ul style="margin-left: 20px; line-height: 1.8;">
+                            <li><code>msg.payload</code> が最も重要</li>
+                            <li>自由にプロパティを追加可能</li>
+                            <li>debugノードで中身を確認</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 6: 活用例 -->
+        <div class="section">
+            <h2>Node-REDの活用例</h2>
+            
+            <div class="use-case-grid">
+                <div class="use-case-card">
+                    <h4>🌡️ センサーデータ収集</h4>
+                    <div class="device-flow">
+                        <div class="device">
+                            <div class="device-icon">🌡️</div>
+                            <div>温度センサー</div>
+                        </div>
+                        <span class="arrow">→</span>
+                        <div class="device" style="background: #8f0000; color: white;">
+                            <div class="device-icon">🔴</div>
+                            <div>Node-RED</div>
+                        </div>
+                        <span class="arrow">→</span>
+                        <div class="device">
+                            <div class="device-icon">📊</div>
+                            <div>ダッシュボード</div>
+                        </div>
+                    </div>
+                    <ul style="margin-left: 20px; color: #666;">
+                        <li>🌡️ Raspberry Piで温湿度を取得</li>
+                        <li>☁️ AWS IoT Core や HTTP API への送信</li>
+                        <li>📈 リアルタイムダッシュボード表示</li>
+                        <li>🔔 しきい値を超えたら通知（LINE、Slackなど）</li>
+                    </ul>
+                </div>
+                
+                <div class="use-case-card">
+                    <h4>🏭 工場の設備監視</h4>
+                    <div class="device-flow">
+                        <div class="device">
+                            <div class="device-icon">⚙️</div>
+                            <div>PLC/設備</div>
+                        </div>
+                        <span class="arrow">→</span>
+                        <div class="device" style="background: #8f0000; color: white;">
+                            <div class="device-icon">🔴</div>
+                            <div>Node-RED</div>
+                        </div>
+                        <span class="arrow">→</span>
+                        <div class="device">
+                            <div class="device-icon">📱</div>
+                            <div>管理画面</div>
+                        </div>
+                    </div>
+                    <ul style="margin-left: 20px; color: #666;">
+                        <li>⚙️ Modbus/OPC-UAでデータ取得</li>
+                        <li>📊 稼働状況のリアルタイム監視</li>
+                        <li>⚠️ 異常検知とアラート通知</li>
+                        <li>📝 データのログ記録</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 7: まとめ -->
+        <div class="section" style="background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);">
+            <h2>まとめ</h2>
+            <div style="font-size: 1.1em; line-height: 1.8;">
+                <p><strong>Node-REDの3つの強み：</strong></p>
+                <ul style="margin: 15px 0 15px 30px;">
+                    <li><strong>視覚的で直感的</strong> - コードを書かずに開発できる</li>
+                    <li><strong>すぐに試せる</strong> - デプロイが瞬時、デバッグも簡単</li>
+                    <li><strong>豊富な連携</strong> - IoTデバイスからクラウドまで幅広く対応</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 目次ページへのリンク -->
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="index.html" class="back-btn">
+                📚 全ガイド一覧へ
+            </a>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px; color: #666;">
+            <p>📚 参考リンク:</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">
+                <a href="https://nodered.jp/" target="_blank" style="color: #8f0000;">Node-RED日本ユーザ会</a>
+            </p>
+        </div>
+    </div>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED JSONata式ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/register-diagram.css">
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        h1 {
+            color: #8f0000;
+            border-bottom: 3px solid #8f0000;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #c00000;
+            margin-top: 30px;
+            border-left: 5px solid #c00000;
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+
+        h4 {
+            color: #666;
+            margin-top: 20px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .dark-code {
+            background-color: #263238;
+            color: #aed581;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .tip {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #e2d96e;
+            color: #333;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        ul, ol {
+            padding-left: 25px;
+        }
+
+        li {
+            margin: 6px 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .feature-card h4 {
+            color: #555;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .arrow {
+            color: #999;
+            font-size: 20px;
+            margin: 0 10px;
+        }
+
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+            white-space: pre;
+        }
+
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        details {
+            margin: 15px 0;
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        summary:hover {
+            background-color: #5a6268;
+        }
+
+        .example-io {
+            display: grid;
+            grid-template-columns: 1fr 40px 1fr;
+            gap: 10px;
+            margin: 10px 0;
+            align-items: center;
+        }
+
+        .example-io-box {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .example-io-arrow {
+            text-align: center;
+            color: #666;
+            font-size: 20px;
+        }
+
+        .expr-box {
+            background-color: #fef5e0;
+            border: 2px solid #f5b041;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .expr-box::before {
+            content: "JSONata式";
+            display: inline-block;
+            background: #f5b041;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-family: 'Segoe UI', sans-serif;
+            margin-right: 10px;
+            margin-bottom: 6px;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            padding: 15px;
+            background: #eceff1;
+            border-radius: 8px;
+        }
+
+        .nav-links a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .toc {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+        }
+
+        .toc ol {
+            margin: 0;
+        }
+
+        .toc a {
+            color: #1976d2;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 640px) {
+            .container { overflow-wrap: break-word; }
+        }
+        @media (max-width: 640px) {
+            /* 入力と出力を横に並べると列が細くなるので、縦に並べる */
+            .example-io { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+            /* 幅いっぱいの箱のまま回すと前後の文字に被るので、矢印の幅に縮めてから回す */
+            .example-io-arrow { justify-self: center; transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED JSONata式ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <p><strong>JSONata</strong> は、Node-REDで値を動的に計算したり加工したりするために使う式言語です。Changeノードで式を書くときに出てくる「J:」アイコンで選択できます。このガイドはChangeノードを中心に、JSONataの基本から実践パターンまでを日本語で解説します。</p>
+
+        <div class="tip">
+            <strong>前提知識：</strong> このガイドは <a href="nodered-change-node-guide.html">Changeノードガイド</a> と <a href="nodered-variable-types-guide.html">変数ガイド Part 1</a> の内容を把握している読者を想定しています。まだの方はそちらを先にご覧ください。
+        </div>
+
+        <div class="toc">
+            <h3>目次</h3>
+            <ol>
+                <li><a href="#ch1">JSONataとは？ どこで使える？</a></li>
+                <li><a href="#ch2">最初のJSONata（Changeノードで試す）</a></li>
+                <li><a href="#ch3">文字列の操作</a></li>
+                <li><a href="#ch4">計算と数値操作</a></li>
+                <li><a href="#ch5">配列とオブジェクトの操作</a></li>
+                <li><a href="#ch6">context変数の読み書き</a></li>
+                <li><a href="#ch7">日時と環境変数</a></li>
+                <li><a href="#ch8">Change以外のノードでの使い方</a></li>
+                <li><a href="#ch9">実践パターン集</a></li>
+                <li><a href="#ch10">PLC・MODBUSの値を直す例文集</a></li>
+                <li><a href="#ch11">チートシート</a></li>
+            </ol>
+        </div>
+
+        <h2 id="ch1">1. JSONataとは？ どこで使える？</h2>
+
+        <h3>JSONataはなぜ必要か</h3>
+        <p>Changeノードの「値の代入」で、文字列や数値を固定値で入れるだけなら JSONata は不要です。しかし実務では、現在時刻を付ける、payload を 2 倍する、文字列を連結する、前回値と比較するなど、<strong>動的に計算した値</strong>を入れたい場面が頻繁に出てきます。これを実現するのが JSONata 式です。</p>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4>❌ JSONataなし（固定値）</h4>
+                <div class="code-block">msg.payload = "Hello"
+msg.topic = "greeting"</div>
+                <p>同じ値しか出せない</p>
+            </div>
+            <div class="feature-card">
+                <h4>✅ JSONataあり（動的）</h4>
+                <div class="code-block">msg.payload = "Hello, " &amp; msg.user &amp; "!"
+msg.topic = "greeting-" &amp; $now()</div>
+                <p>入力や状況に応じて値を計算できる</p>
+            </div>
+        </div>
+
+        <h3>Node-REDでJSONataが使えるノード</h3>
+        <p>Changeノード以外にも「J:」アイコン（式セレクタ）が出る場所では同じ JSONata 文法が使えます。このガイドは主にChangeノードを題材にしますが、文法は共通なので他ノードでも応用できます。</p>
+
+        <table>
+            <tr>
+                <th>ノード</th>
+                <th>JSONataが使える場所</th>
+                <th>用途</th>
+            </tr>
+            <tr>
+                <td><strong>Change</strong> ← 主役</td>
+                <td>値の代入の「値のタイプ」で選択</td>
+                <td>動的に値を計算して設定</td>
+            </tr>
+            <tr>
+                <td>Switch</td>
+                <td>条件の「値の型」で選択</td>
+                <td>式で条件判定（例: <code>payload &gt; 30</code>）</td>
+            </tr>
+            <tr>
+                <td>Debug</td>
+                <td>「対象」で式を選択</td>
+                <td>特定の計算結果だけをデバッグ表示</td>
+            </tr>
+            <tr>
+                <td>Inject</td>
+                <td>payloadの「値のタイプ」で選択</td>
+                <td>起動時に式で値を生成</td>
+            </tr>
+        </table>
+
+        <div class="important">
+            <strong>このガイドの方針：</strong>
+            <ul>
+                <li>セクション2〜7はChangeノード内で JSONata を使う前提で解説</li>
+                <li>セクション8で他ノードでの使い方の違いを補足</li>
+                <li>セクション9に実践パターン集（インポート可能なフロー付き）</li>
+                <li>セクション10にPLC・MODBUSの値を直す例文集（インポート可能なフロー付き）</li>
+                <li>セクション11にチートシート（リファレンス用）</li>
+            </ul>
+        </div>
+
+        <h2 id="ch2">2. 最初のJSONata（Changeノードで試す）</h2>
+
+        <p>いきなり難しい関数から入らず、まずは「payload を参照する」「+1 する」「文字列を連結する」の3ステップで JSONata の雰囲気に慣れましょう。</p>
+
+        <h3>ステップ1: payload をそのまま取り出す</h3>
+        <p>Changeノードの「値の代入」で、値のタイプを <strong>J: 式</strong> にすると、式の中では <code>payload</code> と書くだけで <code>msg.payload</code> を参照できます（<code>msg.</code> は省略される）。</p>
+
+        <div class="example-io">
+            <div class="example-io-box">msg.payload = 25</div>
+            <div class="example-io-arrow">→</div>
+            <div class="example-io-box">JSONata式: <strong>payload</strong> → 25</div>
+        </div>
+
+        <h3>ステップ2: 計算する</h3>
+        <p>JavaScriptと同じ四則演算が使えます。</p>
+
+        <div class="expr-box">payload * 2</div>
+
+        <div class="example-io">
+            <div class="example-io-box">msg.payload = 25</div>
+            <div class="example-io-arrow">→</div>
+            <div class="example-io-box">式の結果: <strong>50</strong></div>
+        </div>
+
+        <h3>ステップ3: 文字列を連結する</h3>
+        <p>JavaScriptでは <code>+</code> を使いますが、JSONataでは <code>&amp;</code> を使います。ここが最初の落とし穴です。</p>
+
+        <div class="expr-box">"温度は " &amp; payload &amp; "℃ です"</div>
+
+        <div class="example-io">
+            <div class="example-io-box">msg.payload = 25</div>
+            <div class="example-io-arrow">→</div>
+            <div class="example-io-box">式の結果: <strong>"温度は 25℃ です"</strong></div>
+        </div>
+
+        <div class="warning">
+            <strong>JavaScriptとの違い（最重要）：</strong>
+            <ul>
+                <li>文字列連結は <code>+</code> ではなく <code>&amp;</code></li>
+                <li>比較は <code>===</code> ではなく <code>=</code>（1文字）</li>
+                <li>不等価は <code>!==</code> ではなく <code>!=</code></li>
+                <li>論理演算子は <code>&amp;&amp;</code> / <code>||</code> ではなく <code>and</code> / <code>or</code></li>
+            </ul>
+        </div>
+
+        <details>
+            <summary>📋 事始めサンプルフロー（Changeノードで3パターン試す）</summary>
+            <div class="flow-json">[
+    {
+        "id": "tab_jsonata_intro",
+        "type": "tab",
+        "label": "JSONata事始め",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "intro_inject",
+        "type": "inject",
+        "z": "tab_jsonata_intro",
+        "name": "温度=25を送信",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "25",
+        "payloadType": "num",
+        "x": 130,
+        "y": 100,
+        "wires": [["intro_change1", "intro_change2", "intro_change3"]]
+    },
+    {
+        "id": "intro_change1",
+        "type": "change",
+        "z": "tab_jsonata_intro",
+        "name": "そのまま参照",
+        "rules": [
+            {"t": "set", "p": "payload", "pt": "msg", "to": "payload", "tot": "jsonata"}
+        ],
+        "x": 330,
+        "y": 60,
+        "wires": [["intro_debug"]]
+    },
+    {
+        "id": "intro_change2",
+        "type": "change",
+        "z": "tab_jsonata_intro",
+        "name": "2倍する",
+        "rules": [
+            {"t": "set", "p": "payload", "pt": "msg", "to": "payload * 2", "tot": "jsonata"}
+        ],
+        "x": 320,
+        "y": 120,
+        "wires": [["intro_debug"]]
+    },
+    {
+        "id": "intro_change3",
+        "type": "change",
+        "z": "tab_jsonata_intro",
+        "name": "文字列連結",
+        "rules": [
+            {"t": "set", "p": "payload", "pt": "msg", "to": "\"温度は \" &amp; payload &amp; \"℃ です\"", "tot": "jsonata"}
+        ],
+        "x": 330,
+        "y": 180,
+        "wires": [["intro_debug"]]
+    },
+    {
+        "id": "intro_debug",
+        "type": "debug",
+        "z": "tab_jsonata_intro",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 530,
+        "y": 120,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h2 id="ch3">3. 文字列の操作</h2>
+        <p>JSONataには文字列を操作する豊富な関数が用意されています。ここでは Changeノードでよく使うものを紹介します。</p>
+
+        <h3>文字列の連結</h3>
+        <table>
+            <tr>
+                <th>式</th>
+                <th>意味</th>
+                <th>結果（payload="Alice" の場合）</th>
+            </tr>
+            <tr>
+                <td><code>"Hello, " &amp; payload</code></td>
+                <td>前に固定文字列を連結</td>
+                <td>"Hello, Alice"</td>
+            </tr>
+            <tr>
+                <td><code>payload &amp; " さん"</code></td>
+                <td>後ろに固定文字列を連結</td>
+                <td>"Alice さん"</td>
+            </tr>
+            <tr>
+                <td><code>"[" &amp; topic &amp; "] " &amp; payload</code></td>
+                <td>複数プロパティを連結</td>
+                <td>"[greeting] Alice"（topicが"greeting"の場合）</td>
+            </tr>
+        </table>
+
+        <h3>よく使う文字列関数</h3>
+        <table>
+            <tr>
+                <th>関数</th>
+                <th>意味</th>
+                <th>例と結果</th>
+            </tr>
+            <tr>
+                <td><code>$length(str)</code></td>
+                <td>文字数を返す</td>
+                <td><code>$length("Hello")</code> → 5</td>
+            </tr>
+            <tr>
+                <td><code>$uppercase(str)</code></td>
+                <td>大文字化</td>
+                <td><code>$uppercase("abc")</code> → "ABC"</td>
+            </tr>
+            <tr>
+                <td><code>$lowercase(str)</code></td>
+                <td>小文字化</td>
+                <td><code>$lowercase("ABC")</code> → "abc"</td>
+            </tr>
+            <tr>
+                <td><code>$trim(str)</code></td>
+                <td>前後の空白を削除</td>
+                <td><code>$trim("  hi  ")</code> → "hi"</td>
+            </tr>
+            <tr>
+                <td><code>$substring(str, start, len)</code></td>
+                <td>部分文字列を取得</td>
+                <td><code>$substring("Hello", 0, 3)</code> → "Hel"</td>
+            </tr>
+            <tr>
+                <td><code>$substringBefore(str, sep)</code></td>
+                <td>区切り文字の前を取得</td>
+                <td><code>$substringBefore("a.b.c", ".")</code> → "a"</td>
+            </tr>
+            <tr>
+                <td><code>$substringAfter(str, sep)</code></td>
+                <td>区切り文字の後を取得</td>
+                <td><code>$substringAfter("a.b.c", ".")</code> → "b.c"</td>
+            </tr>
+            <tr>
+                <td><code>$split(str, sep)</code></td>
+                <td>区切って配列化</td>
+                <td><code>$split("a,b,c", ",")</code> → ["a","b","c"]</td>
+            </tr>
+            <tr>
+                <td><code>$join(arr, sep)</code></td>
+                <td>配列を文字列に結合</td>
+                <td><code>$join(["a","b"], "-")</code> → "a-b"</td>
+            </tr>
+            <tr>
+                <td><code>$replace(str, old, new)</code></td>
+                <td>置換</td>
+                <td><code>$replace("abc", "b", "X")</code> → "aXc"</td>
+            </tr>
+            <tr>
+                <td><code>$contains(str, sub)</code></td>
+                <td>含まれるか（真偽値）</td>
+                <td><code>$contains("Hello", "ell")</code> → true</td>
+            </tr>
+            <tr>
+                <td><code>$string(value)</code></td>
+                <td>数値などを文字列に変換</td>
+                <td><code>$string(25)</code> → "25"</td>
+            </tr>
+            <tr>
+                <td><code>$pad(str, width)</code></td>
+                <td>指定幅に空白でパディング</td>
+                <td><code>$pad("5", 3)</code> → "  5"</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <strong>正規表現も渡せる：</strong>
+            <p><code>$split</code>、<code>$replace</code>、<code>$contains</code> は、探す文字列の代わりに、<code>/\.csv$/</code> のような正規表現を受け取れます。<code>$replace(payload, /\.csv$/, ".json")</code> は、末尾の <code>.csv</code> だけを <code>.json</code> に置き換えます。書き方は<a href="nodered-regex-guide.html#s4-jsonata">正規表現ガイド</a>にあります。</p>
+        </div>
+
+        <div class="tip">
+            <strong>よくある実例：</strong>
+            <div class="expr-box">$uppercase($substringBefore(payload, "@"))</div>
+            <p>メールアドレスのローカルパートを大文字化。<code>"alice@example.com"</code> → <code>"ALICE"</code></p>
+        </div>
+
+        <h2 id="ch4">4. 計算と数値操作</h2>
+
+        <h3>四則演算と基本演算子</h3>
+        <table>
+            <tr>
+                <th>演算子</th>
+                <th>意味</th>
+                <th>例</th>
+            </tr>
+            <tr>
+                <td><code>+</code> <code>-</code> <code>*</code> <code>/</code></td>
+                <td>四則演算</td>
+                <td><code>payload * 1.8 + 32</code>（摂氏→華氏）</td>
+            </tr>
+            <tr>
+                <td><code>%</code></td>
+                <td>剰余</td>
+                <td><code>payload % 10</code></td>
+            </tr>
+            <tr>
+                <td><code>=</code> <code>!=</code></td>
+                <td>等価・不等価（1文字）</td>
+                <td><code>payload = 100</code></td>
+            </tr>
+            <tr>
+                <td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td>
+                <td>大小比較</td>
+                <td><code>payload &gt;= 30</code></td>
+            </tr>
+            <tr>
+                <td><code>and</code> <code>or</code></td>
+                <td>論理演算（&amp;&amp;/||ではない）</td>
+                <td><code>payload &gt; 0 and payload &lt; 100</code></td>
+            </tr>
+            <tr>
+                <td><code>? :</code></td>
+                <td>三項演算子（JavaScriptと同じ）</td>
+                <td><code>payload &gt; 30 ? "高温" : "正常"</code></td>
+            </tr>
+        </table>
+
+        <h3>よく使う数値関数</h3>
+        <table>
+            <tr>
+                <th>関数</th>
+                <th>意味</th>
+                <th>例と結果</th>
+            </tr>
+            <tr>
+                <td><code>$number(value)</code></td>
+                <td>文字列→数値変換</td>
+                <td><code>$number("25")</code> → 25</td>
+            </tr>
+            <tr>
+                <td><code>$abs(n)</code></td>
+                <td>絶対値</td>
+                <td><code>$abs(-5)</code> → 5</td>
+            </tr>
+            <tr>
+                <td><code>$floor(n)</code></td>
+                <td>切り下げ</td>
+                <td><code>$floor(3.7)</code> → 3</td>
+            </tr>
+            <tr>
+                <td><code>$ceil(n)</code></td>
+                <td>切り上げ</td>
+                <td><code>$ceil(3.2)</code> → 4</td>
+            </tr>
+            <tr>
+                <td><code>$round(n, precision)</code></td>
+                <td>四捨五入（precision省略可）</td>
+                <td><code>$round(3.456, 1)</code> → 3.5</td>
+            </tr>
+            <tr>
+                <td><code>$power(base, exp)</code></td>
+                <td>累乗</td>
+                <td><code>$power(2, 10)</code> → 1024</td>
+            </tr>
+            <tr>
+                <td><code>$sqrt(n)</code></td>
+                <td>平方根</td>
+                <td><code>$sqrt(9)</code> → 3</td>
+            </tr>
+            <tr>
+                <td><code>$sum(arr)</code></td>
+                <td>配列の合計</td>
+                <td><code>$sum([1,2,3])</code> → 6</td>
+            </tr>
+            <tr>
+                <td><code>$average(arr)</code></td>
+                <td>配列の平均</td>
+                <td><code>$average([1,2,3])</code> → 2</td>
+            </tr>
+            <tr>
+                <td><code>$max(arr)</code> / <code>$min(arr)</code></td>
+                <td>最大値 / 最小値</td>
+                <td><code>$max([3,1,5,2])</code> → 5</td>
+            </tr>
+            <tr>
+                <td><code>$random()</code></td>
+                <td>0〜1の乱数</td>
+                <td><code>$random()</code> → 0.42...</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <strong>よくある実例（温度変換）：</strong>
+            <div class="expr-box">$round(payload * 1.8 + 32, 1)</div>
+            <p>摂氏→華氏に変換して小数1桁に丸める。<code>25</code> → <code>77</code>、<code>20.5</code> → <code>68.9</code></p>
+        </div>
+
+        <h2 id="ch5">5. 配列とオブジェクトの操作</h2>
+
+        <h3>配列の基本</h3>
+        <table>
+            <tr>
+                <th>式</th>
+                <th>意味</th>
+                <th>例（payload=[10,20,30]の場合）</th>
+            </tr>
+            <tr>
+                <td><code>payload[0]</code></td>
+                <td>最初の要素</td>
+                <td>10</td>
+            </tr>
+            <tr>
+                <td><code>payload[-1]</code></td>
+                <td>最後の要素（負のインデックス）</td>
+                <td>30</td>
+            </tr>
+            <tr>
+                <td><code>$count(payload)</code></td>
+                <td>要素数</td>
+                <td>3</td>
+            </tr>
+            <tr>
+                <td><code>$reverse(payload)</code></td>
+                <td>逆順</td>
+                <td>[30, 20, 10]</td>
+            </tr>
+            <tr>
+                <td><code>$sort(payload)</code></td>
+                <td>昇順ソート</td>
+                <td>[10, 20, 30]</td>
+            </tr>
+            <tr>
+                <td><code>$append(payload, [40])</code></td>
+                <td>要素を追加した新配列</td>
+                <td>[10, 20, 30, 40]</td>
+            </tr>
+        </table>
+
+        <h3>配列の加工（map / filter）</h3>
+        <p>JavaScriptの <code>.map()</code> や <code>.filter()</code> に似た処理が書けます。</p>
+
+        <div class="code-block">// 例: payload = [{"name":"A", "temp":25}, {"name":"B", "temp":32}, {"name":"C", "temp":18}]
+
+payload.name
+→ ["A", "B", "C"]  // 各要素のnameを取り出す（ドット記法で暗黙のmap）
+
+payload[temp > 20]
+→ [{"name":"A", "temp":25}, {"name":"B", "temp":32}]  // 条件でフィルタ
+
+$sum(payload.temp) / $count(payload)
+→ 25  // 温度の平均</div>
+
+        <h3>オブジェクトの構築</h3>
+        <p>JSONata式内で直接オブジェクトを組み立てられます。入力から必要な項目だけを取り出して新しい構造に整える場面で役立ちます。</p>
+
+        <div class="expr-box">{"name": payload, "timestamp": $now(), "unit": "℃"}</div>
+
+        <div class="example-io">
+            <div class="example-io-box">msg.payload = 25</div>
+            <div class="example-io-arrow">→</div>
+            <div class="example-io-box">{"name": 25, "timestamp": "2026-04-19T...", "unit": "℃"}</div>
+        </div>
+
+        <div class="tip">
+            <strong>センサーデータを整形する典型例：</strong>
+            <div class="code-block">// 入力 msg.payload = {"raw_temp": 2530, "raw_humid": 650}
+// 100で割って実数に戻す
+
+{
+  "temperature": payload.raw_temp / 100,
+  "humidity": payload.raw_humid / 10,
+  "time": $now()
+}</div>
+        </div>
+
+        <h2 id="ch6">6. context変数の読み書き</h2>
+        <p>Changeノード内の JSONata 式から、flow変数や global変数を読み取ることができます。書き込みは Change ノードの「対象」側で <code>flow</code>/<code>global</code> を選びます。</p>
+
+        <h3>読み取り: $flowContext / $globalContext</h3>
+
+        <table>
+            <tr>
+                <th>関数</th>
+                <th>用途</th>
+                <th>例</th>
+            </tr>
+            <tr>
+                <td><code>$flowContext("キー")</code></td>
+                <td>flow変数の値を取得</td>
+                <td><code>$flowContext("counter")</code></td>
+            </tr>
+            <tr>
+                <td><code>$globalContext("キー")</code></td>
+                <td>global変数の値を取得</td>
+                <td><code>$globalContext("apiKey")</code></td>
+            </tr>
+        </table>
+
+        <h3>書き込み: ChangeノードのUI操作</h3>
+        <p>式ではなく、Changeノードの「値の代入」ルールで「対象」側を <strong>flow</strong> または <strong>global</strong> にします。</p>
+
+        <div class="code-block">ルール: 値の代入
+対象: flow.counter     ← ここが「flow」タイプ
+値のタイプ: JSONata式
+値: $flowContext("counter") + 1
+  （解説: 現在値を取って+1し、flow.counterに書き戻す）</div>
+
+        <h3>典型パターン: カウンター</h3>
+        <p>JSONataでは「式」と「書き込み先」は別なので、カウンターを作るには「flow変数を読んで +1 した結果を、同じ flow変数に書き戻す」という形になります。</p>
+
+        <div class="code-block">Changeノード（2ルール）:
+
+ルール1: flow.count を JSONata式 に設定
+  式: ($flowContext("count") ? $flowContext("count") : 0) + 1
+      （初回は undefined なので 0 として扱う）
+
+ルール2: msg.payload を JSONata式 に設定
+  式: $flowContext("count")
+      （ルール1の結果を読んで出力）</div>
+
+        <div class="important">
+            <strong>なぜ三項演算子（<code>? :</code>）を使うのか：</strong>
+            <p>初回実行時は <code>$flowContext("count")</code> が <code>undefined</code> になり、<code>undefined + 1</code> はエラーになります。そのため <code>値が存在するかチェック</code> → <code>無ければ0として扱う</code> という防御が必要です。</p>
+        </div>
+
+        <div class="tip">
+            <strong>context変数の詳細は：</strong> <a href="nodered-variable-types-2-guide.html">変数ガイド Part 2（context系変数）</a> にフロー例と演習問題があります。
+        </div>
+
+        <h2 id="ch7">7. 日時と環境変数</h2>
+
+        <h3>日時関数</h3>
+        <table>
+            <tr>
+                <th>関数</th>
+                <th>意味</th>
+                <th>結果の例</th>
+            </tr>
+            <tr>
+                <td><code>$now()</code></td>
+                <td>現在時刻のISO文字列</td>
+                <td>"2026-04-19T10:30:00.000Z"</td>
+            </tr>
+            <tr>
+                <td><code>$millis()</code></td>
+                <td>現在時刻のUnixミリ秒</td>
+                <td>1744632600000</td>
+            </tr>
+            <tr>
+                <td><code>$fromMillis(ms)</code></td>
+                <td>ミリ秒→ISO文字列</td>
+                <td><code>$fromMillis(1744632600000)</code> → "2026-04-19T..."</td>
+            </tr>
+            <tr>
+                <td><code>$toMillis(iso)</code></td>
+                <td>ISO文字列→ミリ秒</td>
+                <td><code>$toMillis("2026-04-19")</code> → 1744...</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <strong>タイムスタンプ付与の典型例：</strong>
+            <div class="expr-box">{"data": payload, "received_at": $now()}</div>
+            <p>センサー値に受信時刻を付けて構造化。ログ用途でよく使う。</p>
+        </div>
+
+        <h3>環境変数</h3>
+        <p>JSONata式内から <code>$env("NAME")</code> で環境変数を読めます（Changeノードの「値のタイプ」で <code>env</code> を選ぶ方法もあるが、式内で組み合わせるならこちら）。</p>
+
+        <table>
+            <tr>
+                <th>関数</th>
+                <th>意味</th>
+                <th>例</th>
+            </tr>
+            <tr>
+                <td><code>$env("NAME")</code></td>
+                <td>環境変数の値を取得</td>
+                <td><code>$env("API_KEY")</code> → "xxx"</td>
+            </tr>
+        </table>
+
+        <div class="code-block">// 例: APIキーを付けたリクエストペイロードを作る
+{
+  "key": $env("API_KEY"),
+  "query": payload
+}</div>
+
+        <h3>型チェック・存在チェック</h3>
+        <table>
+            <tr>
+                <th>関数</th>
+                <th>意味</th>
+                <th>例</th>
+            </tr>
+            <tr>
+                <td><code>$exists(value)</code></td>
+                <td>値があるか（null も「ある」と扱う）</td>
+                <td><code>$exists(payload.user)</code> → true/false</td>
+            </tr>
+            <tr>
+                <td><code>$type(value)</code></td>
+                <td>型名を返す</td>
+                <td><code>$type(payload)</code> → "number" 等</td>
+            </tr>
+            <tr>
+                <td><code>$boolean(value)</code></td>
+                <td>真偽値に変換</td>
+                <td><code>$boolean("true")</code> → true</td>
+            </tr>
+        </table>
+
+        <h2 id="ch8">8. Change以外のノードでの使い方</h2>
+        <p>JSONataの文法はどのノードでも共通ですが、式の結果がどう使われるかはノードによって異なります。ここではSwitchノードとDebugノードでの使い方と、式を書けないTemplateノードに計算結果を渡す方法を紹介します。</p>
+
+        <h3>Switchノード: 式で条件判定</h3>
+        <p>Switchノードの条件欄で「値の型」を <strong>JSONata式</strong> にすると、式の結果（真偽値）で分岐できます。</p>
+
+        <div class="node-example">
+            <span class="node node-inject">Inject<br>payload</span>
+            <span class="arrow">→</span>
+            <span class="node node-switch">Switch<br>payload &gt; 30</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+
+        <div class="code-block">Switchノード条件:
+  条件1: JSONata式 → payload &gt; 30   （高温ルート）
+  条件2: JSONata式 → payload &lt;= 30  （正常ルート）</div>
+
+        <h3>Debugノード: 特定の計算結果だけ出す</h3>
+        <p>Debugノードの「対象」を <strong>JSONata式</strong> にすると、msgの一部を計算した結果だけをサイドバーに表示できます。</p>
+
+        <div class="code-block">Debugノード対象: JSONata式
+  式: $count(payload)
+  → msg.payload が配列の時、要素数だけを表示</div>
+
+        <h3>Templateノード: 式は書けないので、Changeノードで計算してから渡す</h3>
+        <p>TemplateノードにはJSONata式を選ぶ欄がなく、<code>{{ }}</code> の中に書けるのは <code>{{payload.temp}}</code> のような値の場所だけです。<code>{{$now()}}</code> や <code>{{payload.temp * 2}}</code> と書くと、エラーは出ず、その部分が空欄になります。</p>
+        <p>計算した値を埋め込みたいときは、Templateノードの<strong>前</strong>にChangeノードを置き、JSONata式の結果を msg のプロパティに入れておきます。</p>
+
+        <div class="node-example">
+            <span class="node node-inject">Inject<br>payload</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">Change<br><small>(式で計算)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(埋め込む)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+
+        <div class="code-block">// 入力 msg.payload = {"user": "Alice", "temp": 25}
+
+// Changeノード（値の代入、型はJSONata式）
+msg.fahrenheit = payload.temp * 1.8 + 32
+msg.time = $now()
+
+// Templateノードのテンプレート
+{{payload.user}} さん、温度は {{payload.temp}}℃（{{fahrenheit}}℉）です。
+記録時刻: {{time}}
+
+// 出力例
+Alice さん、温度は 25℃（77℉）です。
+記録時刻: 2026-04-19T10:30:00.000Z</div>
+
+        <div class="tip">
+            <strong>共通のルール：</strong>
+            <ul>
+                <li>JSONata式内で <code>payload</code> / <code>topic</code> と書くと、暗黙で msg.プロパティを指す</li>
+                <li>関数名は常に <code>$関数名()</code> の形（<code>$</code> 前置）</li>
+                <li>文字列はダブルクォートを推奨（シングルも使えるが、混乱を避けるため）</li>
+            </ul>
+        </div>
+
+        <h2 id="ch9">9. 実践パターン集（インポート可能）</h2>
+
+        <div class="tip">
+            <strong>サンプルフローの使い方：</strong>
+            <ol>
+                <li>コピーボタンでクリップボードへ</li>
+                <li>Node-REDエディターのメニュー → 読み込み → クリップボード → 貼り付け</li>
+                <li>「新しいフローとして」を選んで読み込み → デプロイ</li>
+            </ol>
+        </div>
+
+        <h3>パターン1: 温度を華氏に変換してラベル付き文字列にする</h3>
+        <p><strong>用途:</strong> 単位の計算と表示用文字列づくりの一括処理</p>
+        <div class="node-example">
+            <span class="node node-inject">温度=25（℃）</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">JSONata変換</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">結果</span>
+        </div>
+
+        <p><strong>Changeノードの式：</strong></p>
+        <div class="expr-box">"摂氏" &amp; payload &amp; "℃ = 華氏" &amp; $round(payload * 1.8 + 32, 1) &amp; "℉"</div>
+
+        <details>
+            <summary>📋 サンプルフロー</summary>
+            <div class="flow-json">[
+    {
+        "id": "tab_p1",
+        "type": "tab",
+        "label": "P1 温度変換",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "p1_inject",
+        "type": "inject",
+        "z": "tab_p1",
+        "name": "温度=25",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "25",
+        "payloadType": "num",
+        "x": 120,
+        "y": 100,
+        "wires": [["p1_change"]]
+    },
+    {
+        "id": "p1_change",
+        "type": "change",
+        "z": "tab_p1",
+        "name": "華氏変換",
+        "rules": [
+            {"t": "set", "p": "payload", "pt": "msg", "to": "\"摂氏\" &amp; payload &amp; \"℃ = 華氏\" &amp; $round(payload * 1.8 + 32, 1) &amp; \"℉\"", "tot": "jsonata"}
+        ],
+        "x": 300,
+        "y": 100,
+        "wires": [["p1_debug"]]
+    },
+    {
+        "id": "p1_debug",
+        "type": "debug",
+        "z": "tab_p1",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 470,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h3>パターン2: センサー配列から平均、最大、最小を一度に算出</h3>
+        <p><strong>用途:</strong> 配列の統計値を1つのオブジェクトにまとめる集約</p>
+        <div class="node-example">
+            <span class="node node-inject">配列送信</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">統計集約</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">結果</span>
+        </div>
+
+        <p><strong>Changeノードの式：</strong></p>
+        <div class="code-block">{
+  "count": $count(payload),
+  "average": $round($average(payload), 2),
+  "max": $max(payload),
+  "min": $min(payload),
+  "sum": $sum(payload)
+}</div>
+
+        <details>
+            <summary>📋 サンプルフロー</summary>
+            <div class="flow-json">[
+    {
+        "id": "tab_p2",
+        "type": "tab",
+        "label": "P2 統計集約",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "p2_inject",
+        "type": "inject",
+        "z": "tab_p2",
+        "name": "配列",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[25.3, 26.1, 24.8, 27.5, 25.0, 28.2, 23.9]",
+        "payloadType": "json",
+        "x": 120,
+        "y": 100,
+        "wires": [["p2_change"]]
+    },
+    {
+        "id": "p2_change",
+        "type": "change",
+        "z": "tab_p2",
+        "name": "統計集約",
+        "rules": [
+            {"t": "set", "p": "payload", "pt": "msg", "to": "{\"count\": $count(payload), \"average\": $round($average(payload), 2), \"max\": $max(payload), \"min\": $min(payload), \"sum\": $sum(payload)}", "tot": "jsonata"}
+        ],
+        "x": 300,
+        "y": 100,
+        "wires": [["p2_debug"]]
+    },
+    {
+        "id": "p2_debug",
+        "type": "debug",
+        "z": "tab_p2",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 470,
+        "y": 100,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h3>パターン3: オブジェクト配列から条件にマッチするものだけ抽出</h3>
+        <p><strong>用途:</strong> オブジェクト配列からの条件による絞り込み</p>
+        <p><strong>入力：</strong> <code>[{"name":"A","temp":25},{"name":"B","temp":32},{"name":"C","temp":18}]</code></p>
+        <p><strong>式（温度30℃以上のものだけ）：</strong></p>
+        <div class="expr-box">payload[temp &gt;= 30]</div>
+
+        <p><strong>結果：</strong> <code>[{"name":"B","temp":32}]</code></p>
+
+        <div class="tip">
+            <strong>さらに応用：</strong> <code>payload[temp &gt;= 30].name</code> と書けば「条件を満たす要素の name のみの配列」（<code>["B"]</code>）が得られます。
+        </div>
+
+        <h3>パターン4: 日時を人間が読める形式に整形</h3>
+        <p><strong>用途:</strong> ミリ秒の時刻の読みやすい書式への整形</p>
+        <p>JSONataの <code>$fromMillis()</code> に format引数を指定すると日時を好きな書式にできます。</p>
+
+        <div class="code-block">$fromMillis($millis(), "[Y]-[M01]-[D01] [H01]:[m01]:[s01]")
+→ "2026-04-19 10:30:45"</div>
+
+        <div class="tip">
+            <strong>書式記号（よく使うもの）：</strong>
+            <ul>
+                <li><code>[Y]</code> 年 / <code>[M01]</code> 月（2桁） / <code>[D01]</code> 日（2桁）</li>
+                <li><code>[H01]</code> 時 / <code>[m01]</code> 分 / <code>[s01]</code> 秒</li>
+                <li><code>[F]</code> 曜日（Monday）/ <code>[FNn,*-3]</code> 曜日3文字（Mon）</li>
+            </ul>
+        </div>
+
+        <h2 id="ch10">10. PLC・MODBUSの値を直す例文集</h2>
+
+        <p>PLC や計測器のレジスタを MODBUS ノードで読むと（FC 3 か FC 4）、1 つ目の出力の <code>msg.payload</code> に 0 〜 65535 の整数の配列が届きます。この章は、その配列を実際の値に直す式を、目的ごとに集めたものです。番号と数を書き換えれば、別の機器でも使えます。</p>
+
+        <p>式は、change ノードの「値の代入」で、代入先を <code>msg.payload</code>、代入する値の型を JSONata 式にして入れます。どの例文を使うかは、機器の通信仕様の表から決まります。</p>
+
+        <table>
+            <tr>
+                <th>通信仕様の表の書き方</th>
+                <th>使う例文</th>
+                <th>仕組みの説明（PLCレジスタ入門）</th>
+            </tr>
+            <tr>
+                <td>単位が「0.1 ℃」「0.01 A」など</td>
+                <td><a href="#reg-scale">例文1</a></td>
+                <td><a href="nodered-plc-register-basics-guide.html#tip-scale">コツ 3</a></td>
+            </tr>
+            <tr>
+                <td>「符号あり」「signed」「INT16」</td>
+                <td><a href="#reg-sign">例文2</a></td>
+                <td><a href="nodered-plc-register-basics-guide.html#tip-sign">コツ 2</a></td>
+            </tr>
+            <tr>
+                <td>「32 ビット」「2 ワード」（整数）</td>
+                <td><a href="#reg-join">例文3</a></td>
+                <td><a href="nodered-plc-register-basics-guide.html#tip-word-order">コツ 4</a></td>
+            </tr>
+            <tr>
+                <td>「bit0：運転中」のような割り当て</td>
+                <td><a href="#reg-bit">例文4</a></td>
+                <td><a href="nodered-plc-register-basics-guide.html#tip-bits">コツ 5</a></td>
+            </tr>
+        </table>
+
+        <p>直した値の仕上げには、<a href="#reg-object">例文5（1 つにまとめる）</a>、<a href="#reg-round">例文6（小数の桁）</a>、<a href="#reg-check">例文7（範囲外や空のとき）</a>を使います。</p>
+
+        <p>例文は、どれも次の配列が届いたものとして書いています。架空の機器の値で、例文のために、上位が先の値と下位が先の値を両方入れてあります。</p>
+
+        <figure class="rd-figure">
+            <span class="rd-title">届く配列 [253, 65523, 5, 1, 34464, 57920, 1]</span>
+            <div class="rd-regs">
+                <div class="rd-reg">
+                    <span class="rd-reg-name">payload[0]</span>
+                    <span class="rd-reg-box"><span class="rd-byte">00</span><span class="rd-byte">FD</span></span>
+                    <span class="rd-reg-val">253</span>
+                    <span class="rd-reg-note">温度<br>0.1 ℃</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">payload[1]</span>
+                    <span class="rd-reg-box"><span class="rd-byte">FF</span><span class="rd-byte">F3</span></span>
+                    <span class="rd-reg-val">65523</span>
+                    <span class="rd-reg-note">外気温<br>符号あり、0.1 ℃</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">payload[2]</span>
+                    <span class="rd-reg-box"><span class="rd-byte">00</span><span class="rd-byte">05</span></span>
+                    <span class="rd-reg-val">5</span>
+                    <span class="rd-reg-note">状態<br>bit2：ヒーター出力</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">payload[3]</span>
+                    <span class="rd-reg-box"><span class="rd-byte">00</span><span class="rd-byte">01</span></span>
+                    <span class="rd-reg-val">1</span>
+                    <span class="rd-reg-note">運転時間（上位）<br>秒</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">payload[4]</span>
+                    <span class="rd-reg-box"><span class="rd-byte">86</span><span class="rd-byte">A0</span></span>
+                    <span class="rd-reg-val">34464</span>
+                    <span class="rd-reg-note">運転時間（下位）<br>秒</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">payload[5]</span>
+                    <span class="rd-reg-box"><span class="rd-byte">E2</span><span class="rd-byte">40</span></span>
+                    <span class="rd-reg-val">57920</span>
+                    <span class="rd-reg-note">生産数（下位）<br>個</span>
+                </div>
+                <div class="rd-reg">
+                    <span class="rd-reg-name">payload[6]</span>
+                    <span class="rd-reg-box"><span class="rd-byte">00</span><span class="rd-byte">01</span></span>
+                    <span class="rd-reg-val">1</span>
+                    <span class="rd-reg-note">生産数（上位）<br>個</span>
+                </div>
+            </div>
+            <figcaption>箱 1 つがレジスタ 1 個。箱の中は 16 進数、箱の下が届く値（10 進数）。<code>payload[ ]</code> の番号は「レジスタのアドレス − 読み始めのアドレス」。</figcaption>
+        </figure>
+
+        <h3 id="reg-scale">例文1：倍率を直す</h3>
+        <p><strong>届く値：</strong><code>payload[0]</code> が 253（単位は 0.1 ℃）</p>
+        <p><strong>式：</strong></p>
+        <div class="expr-box">payload[0] / 10</div>
+        <p><strong>結果：</strong>25.3。単位が 0.01 なら 100 で割ります。</p>
+        <p><strong>よくある間違い：</strong></p>
+        <ul>
+            <li><code>payload / 10</code>：番号を書き忘れると、配列を割ることになります。エラーになり、msg は次のノードへ流れません</li>
+            <li><code>payload[0] * 0.1</code>：253 なら 25.3 ですが、257 では 25.700000000000003 になります。0.1 を掛けずに、10 で割ります</li>
+        </ul>
+
+        <h3 id="reg-sign">例文2：符号ありに直す</h3>
+        <p><strong>届く値：</strong><code>payload[1]</code> が 65523（符号あり、単位は 0.1 ℃）</p>
+        <p><strong>式：</strong></p>
+        <div class="expr-box">(payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1]) / 10</div>
+        <p><strong>結果：</strong>−1.3。32767 を超えていたら 65536 を引き、そのあと 10 で割ります。倍率が無ければ、最後の <code>/ 10</code> を消します。</p>
+        <p><strong>よくある間違い：</strong></p>
+        <ul>
+            <li>外側のかっこを忘れる：<code>payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1] / 10</code> は −13 になります。割り算がプラスの側にしか掛からないので、マイナスのときだけ桁がずれます</li>
+            <li>符号なしの箱に使う：32767 を超えた正しい値がマイナスになります（34464 が届くと、3446.4 のはずが −3107.2）。表に「符号あり」と書いてある箱だけに使います</li>
+        </ul>
+
+        <h3 id="reg-join">例文3：2 つの箱をつなぐ</h3>
+        <p><strong>届く値：</strong><code>payload[3]</code> と <code>payload[4]</code> が 1 と 34464（上位が先）、<code>payload[5]</code> と <code>payload[6]</code> が 57920 と 1（下位が先）</p>
+        <p><strong>式（上位が先）：</strong></p>
+        <div class="expr-box">payload[3] * 65536 + payload[4]</div>
+        <p><strong>式（下位が先）：</strong></p>
+        <div class="expr-box">payload[6] * 65536 + payload[5]</div>
+        <p><strong>結果：</strong>運転時間は 100000、生産数は 123456。65536 を掛けるのは、いつも上位の箱です。</p>
+        <p><strong>よくある間違い：</strong></p>
+        <ul>
+            <li>並びを取り違える：<code>payload[5] * 65536 + payload[6]</code> は 3795845121 になります。エラーは出ません</li>
+            <li><code>payload[3] &amp; payload[4]</code>：<code>&amp;</code> は文字列の連結なので、<code>"134464"</code> という文字列になります</li>
+        </ul>
+        <p>符号ありの 32 ビットなら、つないだ値が 2147483647 を超えていたら 4294967296 を引きます。</p>
+
+        <h3 id="reg-bit">例文4：ビットを 1 つ取り出す</h3>
+        <p><strong>届く値：</strong><code>payload[2]</code> が 5（bit0 と bit2 が 1）</p>
+        <p><strong>式（bit2）：</strong></p>
+        <div class="expr-box">$floor(payload[2] / $power(2, 2)) % 2 = 1</div>
+        <p><strong>結果：</strong>true。<code>$power(2, 2)</code> の後ろの 2 がビット番号です。bit0 なら <code>$power(2, 0)</code>、bit15 なら <code>$power(2, 15)</code> にします。</p>
+        <p><strong>よくある間違い：</strong></p>
+        <ul>
+            <li><code>payload[2] &amp; 4</code>：JavaScript のビット演算の書き方です。JSONata では連結になり、<code>"54"</code> が出ます</li>
+            <li><code>payload[2] = 4</code>：bit2 だけが 1 のときしか true になりません。5 では、bit0 も 1 なので false です</li>
+        </ul>
+
+        <h3 id="reg-object">例文5：複数の値に名前を付けて 1 つにまとめる</h3>
+        <p><strong>届く値：</strong>配列全体</p>
+        <p><strong>式：</strong></p>
+        <div class="code-block">{
+  "温度": payload[0] / 10,
+  "外気温": (payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1]) / 10,
+  "ヒーター出力": $floor(payload[2] / $power(2, 2)) % 2 = 1,
+  "運転時間": payload[3] * 65536 + payload[4]
+}</div>
+        <p><strong>結果：</strong><code>{"温度": 25.3, "外気温": -1.3, "ヒーター出力": true, "運転時間": 100000}</code></p>
+        <p><strong>よくある間違い：</strong></p>
+        <ul>
+            <li>1 つの change ノードに、<code>msg.payload</code> へ代入するルールを 2 つ並べる：1 つ目のルールで payload が 25.3 に変わるので、2 つ目の式は <code>payload[1]</code> を読めず、payload が消えます。1 つの式にまとめます</li>
+            <li>代入先の欄に <code>msg.payload.温度</code> と書く：エディターで設定の誤りの印が付きます。そのままデプロイすると、エラーは出ず、何も代入されません。日本語の名前は、この例文のように式の中で付けます</li>
+        </ul>
+
+        <h3 id="reg-round">例文6：小数の桁をそろえる</h3>
+        <p><strong>届く値：</strong>運転時間の 100000 秒（<code>payload[3]</code> と <code>payload[4]</code>）と、温度の 253（<code>payload[0]</code>）</p>
+        <p><strong>式（数のまま丸める）：</strong>秒を時間に直し、小数 1 桁にします。</p>
+        <div class="expr-box">$round((payload[3] * 65536 + payload[4]) / 3600, 1)</div>
+        <p><strong>式（表示用に桁をそろえる）：</strong>小数 2 桁の文字列にします。</p>
+        <div class="expr-box">$formatNumber(payload[0] / 10, "0.00")</div>
+        <p><strong>結果：</strong>1 つ目は 27.8（丸める前は 27.77777777777778）、2 つ目は <code>"25.30"</code></p>
+        <p><strong>よくある間違い：</strong></p>
+        <ul>
+            <li><code>$round</code> で「30.0」と表示しようとする：数は末尾の 0 を持たないので、30 になります。桁をそろえて見せるときは <code>$formatNumber</code> を使います</li>
+            <li><code>$formatNumber</code> の結果で計算や比較をする：文字列なので、<code>&gt; 25</code> のような比較はエラーになります。計算と判定を先に済ませ、表示の直前に使います</li>
+            <li><code>$round</code> をいつも四捨五入だと思う：ちょうど真ん中の値は、偶数の側に丸めます。<code>$round(2.5)</code> は 2、<code>$round(3.5)</code> は 4 です</li>
+        </ul>
+
+        <h3 id="reg-check">例文7：値が範囲外や空のとき</h3>
+        <p><strong>届く値：</strong>ふだんは <code>payload[0]</code> が 253、<code>payload[1]</code> が 65523。この機器は、センサーが外れると 32767 を返すとします。</p>
+        <p><strong>式（温度が 0 〜 100 ℃ のときだけ使う）：</strong></p>
+        <div class="expr-box">$type(payload[0]) = "number" and payload[0] &gt;= 0 and payload[0] &lt;= 1000 ? payload[0] / 10 : null</div>
+        <p><strong>式（符号ありの外気温が −40 〜 120 ℃ のときだけ使う）：</strong></p>
+        <div class="code-block">$type(payload[1]) = "number" ? (
+  $v := payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1];
+  $v &gt;= -400 and $v &lt;= 1200 ? $v / 10 : null
+) : null</div>
+        <p>先に <code>$type</code> で数かどうかを確かめ、数でなければ null にします。範囲は、10 で割る前の数で書きます（100 ℃ なら 1000）。<code>$v</code> は、符号を直した値を入れておく変数です。</p>
+        <p><strong>結果：</strong></p>
+        <table>
+            <tr>
+                <th>届いた配列</th>
+                <th>温度の式</th>
+                <th>外気温の式</th>
+            </tr>
+            <tr>
+                <td>ふだんの配列</td>
+                <td>25.3</td>
+                <td>−1.3</td>
+            </tr>
+            <tr>
+                <td>センサーが外れて 32767 が届いた</td>
+                <td>null</td>
+                <td>null</td>
+            </tr>
+            <tr>
+                <td>空の配列 <code>[]</code></td>
+                <td>null</td>
+                <td>null</td>
+            </tr>
+        </table>
+        <p>使えない値を後ろへ流したくないときは、次に switch ノードを置き、条件を「nullでない」にします。</p>
+        <p><strong>よくある間違い：</strong></p>
+        <ul>
+            <li>確かめずに <code>payload[0] / 10</code> とする：空の配列が届いたときも、エラーは出ません。<code>payload[7]</code> のような無い番号を読んだときも同じです。<code>msg.payload</code> が消えた msg が、そのまま流れます</li>
+            <li><code>payload[0] ? payload[0] / 10 : null</code>：0 も「値が無い」と扱われ、0 ℃ が null になります。32767 はそのまま 3276.7 になります</li>
+            <li>符号を直す前に範囲を見る：マイナスの値は 65523 のような大きな数で届くので、すべて範囲外になります</li>
+        </ul>
+
+        <div class="tip">
+            <strong>小数（float）は buffer-parser ノードで：</strong> 表に「FLOAT」「REAL」とある値は、2 つの箱のビットを小数の形式として読み直すので、式で書くと長くなります。追加パッケージの <a href="nodered-buffer-parser-node-guide.html">buffer-parser ノード</a>なら、型を選ぶだけで読めます（例は <a href="nodered-modbus-node-guide.html#section7-4">MODBUS ノードガイドの 7-4</a>）。項目が多いときにも向いています。
+        </div>
+
+        <h3 id="reg-flow">例文をまとめて試すサンプルフロー</h3>
+        <p>この章の 10 個の式を、1 つずつ change ノードに入れたフローです。標準ノードだけで動き、実機は要りません。公式サンプルではなく、サイト独自のものです。</p>
+
+        <details>
+            <summary>📋 サンプルフロー：PLC・MODBUSの値を直す例文集（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "jreg_tab",
+        "type": "tab",
+        "label": "JSONata例文集: PLC・MODBUSの値を直す",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "jreg_cmt_in",
+        "type": "comment",
+        "z": "jreg_tab",
+        "name": "機器から届く配列（inject で模擬）",
+        "info": "実機では、ここが Modbus-Read ノードになる。\n読み始めのアドレスが 0、個数が 7 のときと同じ形の配列を送る。",
+        "x": 210,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "jreg_inj_ok",
+        "type": "inject",
+        "z": "jreg_tab",
+        "name": "機器から届いた値",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[253, 65523, 5, 1, 34464, 57920, 1]",
+        "payloadType": "json",
+        "x": 220,
+        "y": 340,
+        "wires": [
+            [
+                "jreg_junc_all"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_junc_all",
+        "type": "junction",
+        "z": "jreg_tab",
+        "x": 440,
+        "y": 340,
+        "wires": [
+            [
+                "jreg_dbg_raw",
+                "jreg_chg_1",
+                "jreg_chg_2",
+                "jreg_chg_3a",
+                "jreg_chg_3b",
+                "jreg_chg_4",
+                "jreg_chg_5",
+                "jreg_chg_6a",
+                "jreg_chg_6b",
+                "jreg_junc_7"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_raw",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "届いた配列",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 630,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "jreg_cmt_16",
+        "type": "comment",
+        "z": "jreg_tab",
+        "name": "例文 1 〜 6",
+        "info": "1 つの式が、change ノード 1 個。\n式の番号の意味は、ガイドの 10 章にある。",
+        "x": 610,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "jreg_cmt_7",
+        "type": "comment",
+        "z": "jreg_tab",
+        "name": "例文 7：範囲外や空のとき",
+        "info": "値が使えないときは null になる。",
+        "x": 650,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "jreg_inj_ng",
+        "type": "inject",
+        "z": "jreg_tab",
+        "name": "センサーが外れたとき",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[32767, 32767, 5, 1, 34464, 57920, 1]",
+        "payloadType": "json",
+        "x": 220,
+        "y": 720,
+        "wires": [
+            [
+                "jreg_junc_7"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_inj_empty",
+        "type": "inject",
+        "z": "jreg_tab",
+        "name": "空の配列が届いたとき",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[]",
+        "payloadType": "json",
+        "x": 220,
+        "y": 780,
+        "wires": [
+            [
+                "jreg_junc_7"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_junc_7",
+        "type": "junction",
+        "z": "jreg_tab",
+        "x": 440,
+        "y": 750,
+        "wires": [
+            [
+                "jreg_chg_7a",
+                "jreg_chg_7b"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_chg_1",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文1 倍率を直す",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload[0] / 10",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 160,
+        "wires": [
+            [
+                "jreg_dbg_1"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_1",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文1 温度（℃）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_2",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文2 符号ありに直す",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "(payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1]) / 10",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 220,
+        "wires": [
+            [
+                "jreg_dbg_2"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_2",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文2 外気温（℃）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_3a",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文3 つなぐ（上位が先）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload[3] * 65536 + payload[4]",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 280,
+        "wires": [
+            [
+                "jreg_dbg_3a"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_3a",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文3 運転時間（秒）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_3b",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文3 つなぐ（下位が先）",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload[6] * 65536 + payload[5]",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 340,
+        "wires": [
+            [
+                "jreg_dbg_3b"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_3b",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文3 生産数（個）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_4",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文4 ビットを取り出す",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$floor(payload[2] / $power(2, 2)) % 2 = 1",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 400,
+        "wires": [
+            [
+                "jreg_dbg_4"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_4",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文4 ヒーター出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_5",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文5 1つにまとめる",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\n  \"温度\": payload[0] / 10,\n  \"外気温\": (payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1]) / 10,\n  \"ヒーター出力\": $floor(payload[2] / $power(2, 2)) % 2 = 1,\n  \"運転時間\": payload[3] * 65536 + payload[4]\n}",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 460,
+        "wires": [
+            [
+                "jreg_dbg_5"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_5",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文5 まとめた値",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_6a",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文6 数のまま丸める",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$round((payload[3] * 65536 + payload[4]) / 3600, 1)",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 520,
+        "wires": [
+            [
+                "jreg_dbg_6a"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_6a",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文6 運転時間（時間）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_6b",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文6 表示用にそろえる",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$formatNumber(payload[0] / 10, \"0.00\")",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 580,
+        "wires": [
+            [
+                "jreg_dbg_6b"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_6b",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文6 温度（表示用）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_7a",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文7 範囲を確かめる",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$type(payload[0]) = \"number\" and payload[0] &gt;= 0 and payload[0] &lt;= 1000 ? payload[0] / 10 : null",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 720,
+        "wires": [
+            [
+                "jreg_dbg_7a"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_7a",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文7 温度（℃）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "jreg_chg_7b",
+        "type": "change",
+        "z": "jreg_tab",
+        "name": "例文7 符号ありで範囲を確かめる",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$type(payload[1]) = \"number\" ? (\n  $v := payload[1] &gt; 32767 ? payload[1] - 65536 : payload[1];\n  $v &gt;= -400 and $v &lt;= 1200 ? $v / 10 : null\n) : null",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 780,
+        "wires": [
+            [
+                "jreg_dbg_7b"
+            ]
+        ]
+    },
+    {
+        "id": "jreg_dbg_7b",
+        "type": "debug",
+        "z": "jreg_tab",
+        "name": "例文7 外気温（℃）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 980,
+        "y": 780,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローは、コメントノードの名前のとおり 3 つの部分に分かれています。</p>
+        <ul>
+            <li><strong>「機器から届く配列（inject で模擬）」</strong>：inject ノード「機器から届いた値」が、上の図の配列を送ります。実機では、ここを Modbus-Read ノード（FC 3 か FC 4）の 1 つ目の出力に置き換えます</li>
+            <li><strong>「例文 1 〜 6」</strong>：change ノードと debug ノードの組が 8 つ並んでいます。小さな四角は、配線をまとめる分岐点（ジャンクション）で、どの change ノードにも同じ配列を送ります</li>
+            <li><strong>「例文 7：範囲外や空のとき」</strong>：組が 2 つあります。「機器から届いた値」のほかに、inject ノード「センサーが外れたとき」（先頭の 2 つが 32767 の配列）と「空の配列が届いたとき」からも届きます。例文 1 〜 6 の式は範囲外や空を確かめないので、この 2 つはつないでいません</li>
+        </ul>
+        <p>change ノードは、どれも代入先が <code>msg.payload</code>、値の型が JSONata 式です。「機器から届いた値」を押すと、次の値が出ます。</p>
+        <table>
+            <tr>
+                <th>change ノード</th>
+                <th>debug ノード</th>
+                <th>出る値</th>
+            </tr>
+            <tr>
+                <td>例文1 倍率を直す</td>
+                <td>例文1 温度（℃）</td>
+                <td>25.3</td>
+            </tr>
+            <tr>
+                <td>例文2 符号ありに直す</td>
+                <td>例文2 外気温（℃）</td>
+                <td>−1.3</td>
+            </tr>
+            <tr>
+                <td>例文3 つなぐ（上位が先）</td>
+                <td>例文3 運転時間（秒）</td>
+                <td>100000</td>
+            </tr>
+            <tr>
+                <td>例文3 つなぐ（下位が先）</td>
+                <td>例文3 生産数（個）</td>
+                <td>123456</td>
+            </tr>
+            <tr>
+                <td>例文4 ビットを取り出す</td>
+                <td>例文4 ヒーター出力</td>
+                <td>true</td>
+            </tr>
+            <tr>
+                <td>例文5 1つにまとめる</td>
+                <td>例文5 まとめた値</td>
+                <td>4 つの値のオブジェクト</td>
+            </tr>
+            <tr>
+                <td>例文6 数のまま丸める</td>
+                <td>例文6 運転時間（時間）</td>
+                <td>27.8</td>
+            </tr>
+            <tr>
+                <td>例文6 表示用にそろえる</td>
+                <td>例文6 温度（表示用）</td>
+                <td><code>"25.30"</code></td>
+            </tr>
+            <tr>
+                <td>例文7 範囲を確かめる</td>
+                <td>例文7 温度（℃）</td>
+                <td>25.3</td>
+            </tr>
+            <tr>
+                <td>例文7 符号ありで範囲を確かめる</td>
+                <td>例文7 外気温（℃）</td>
+                <td>−1.3</td>
+            </tr>
+        </table>
+        <p>debug ノード「届いた配列」には、変換する前の配列が出ます。「例文5 まとめた値」のオブジェクトの項目は、次のとおりです。</p>
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>意味</th>
+                <th>元の箱</th>
+            </tr>
+            <tr>
+                <td>温度</td>
+                <td>温度（℃）</td>
+                <td><code>payload[0]</code></td>
+            </tr>
+            <tr>
+                <td>外気温</td>
+                <td>外気温（℃）</td>
+                <td><code>payload[1]</code></td>
+            </tr>
+            <tr>
+                <td>ヒーター出力</td>
+                <td>ヒーターが出力中なら true</td>
+                <td><code>payload[2]</code> の bit2</td>
+            </tr>
+            <tr>
+                <td>運転時間</td>
+                <td>運転時間の累計（秒）</td>
+                <td><code>payload[3]</code> と <code>payload[4]</code></td>
+            </tr>
+        </table>
+        <p>「センサーが外れたとき」と「空の配列が届いたとき」を押すと、どちらも、例文 7 の 2 つの debug に null が出ます。</p>
+        <p>自分の機器で使うときは、inject ノードの配列を機器から届いた値に書き換え、change ノードの式の番号を合わせます。表示器の値と同じになることを確かめてから、実際のフローへ移します。</p>
+
+        <h2 id="ch11">11. チートシート</h2>
+
+        <h3>最重要（JavaScriptとの違い）</h3>
+        <table>
+            <tr>
+                <th>やりたいこと</th>
+                <th>JavaScript</th>
+                <th>JSONata</th>
+            </tr>
+            <tr>
+                <td>文字列連結</td>
+                <td><code>+</code></td>
+                <td><strong><code>&amp;</code></strong></td>
+            </tr>
+            <tr>
+                <td>等価比較</td>
+                <td><code>===</code></td>
+                <td><strong><code>=</code></strong></td>
+            </tr>
+            <tr>
+                <td>不等価</td>
+                <td><code>!==</code></td>
+                <td><code>!=</code></td>
+            </tr>
+            <tr>
+                <td>論理AND / OR</td>
+                <td><code>&amp;&amp;</code> / <code>||</code></td>
+                <td><strong><code>and</code></strong> / <strong><code>or</code></strong></td>
+            </tr>
+            <tr>
+                <td>最後の配列要素</td>
+                <td><code>arr[arr.length-1]</code></td>
+                <td><strong><code>arr[-1]</code></strong></td>
+            </tr>
+            <tr>
+                <td>msgプロパティ参照</td>
+                <td><code>msg.payload</code></td>
+                <td><strong><code>payload</code></strong>（msg省略）</td>
+            </tr>
+        </table>
+
+        <h3>関数カテゴリ別まとめ</h3>
+        <table>
+            <tr>
+                <th>カテゴリ</th>
+                <th>よく使う関数</th>
+            </tr>
+            <tr>
+                <td>文字列</td>
+                <td><code>$length</code> <code>$uppercase</code> <code>$lowercase</code> <code>$trim</code> <code>$substring</code> <code>$substringBefore</code> <code>$substringAfter</code> <code>$split</code> <code>$join</code> <code>$replace</code> <code>$contains</code> <code>$string</code></td>
+            </tr>
+            <tr>
+                <td>数値</td>
+                <td><code>$number</code> <code>$abs</code> <code>$floor</code> <code>$ceil</code> <code>$round</code> <code>$power</code> <code>$sqrt</code> <code>$random</code> <code>$formatNumber</code></td>
+            </tr>
+            <tr>
+                <td>配列集約</td>
+                <td><code>$count</code> <code>$sum</code> <code>$average</code> <code>$max</code> <code>$min</code> <code>$sort</code> <code>$reverse</code> <code>$append</code></td>
+            </tr>
+            <tr>
+                <td>オブジェクト</td>
+                <td><code>$keys</code> <code>$lookup</code> <code>$merge</code> <code>$spread</code></td>
+            </tr>
+            <tr>
+                <td>型・存在</td>
+                <td><code>$exists</code> <code>$type</code> <code>$boolean</code> <code>$not</code></td>
+            </tr>
+            <tr>
+                <td>日時</td>
+                <td><code>$now</code> <code>$millis</code> <code>$fromMillis</code> <code>$toMillis</code></td>
+            </tr>
+            <tr>
+                <td>Node-RED専用</td>
+                <td><code>$flowContext</code> <code>$globalContext</code> <code>$env</code></td>
+            </tr>
+        </table>
+
+        <h3>よく使う式テンプレート</h3>
+
+        <table>
+            <tr>
+                <th>やりたいこと</th>
+                <th>式</th>
+            </tr>
+            <tr>
+                <td>payloadを2倍する</td>
+                <td><code>payload * 2</code></td>
+            </tr>
+            <tr>
+                <td>payloadの前後に文字列を付ける</td>
+                <td><code>"[" &amp; topic &amp; "] " &amp; payload</code></td>
+            </tr>
+            <tr>
+                <td>payloadが閾値超過か判定</td>
+                <td><code>payload &gt; 30</code></td>
+            </tr>
+            <tr>
+                <td>三項演算で値を選ぶ</td>
+                <td><code>payload &gt; 30 ? "高" : "低"</code></td>
+            </tr>
+            <tr>
+                <td>flow変数を読み取り +1</td>
+                <td><code>($flowContext("count") ? $flowContext("count") : 0) + 1</code></td>
+            </tr>
+            <tr>
+                <td>現在時刻付きオブジェクト</td>
+                <td><code>{"data": payload, "time": $now()}</code></td>
+            </tr>
+            <tr>
+                <td>配列の平均</td>
+                <td><code>$round($average(payload), 2)</code></td>
+            </tr>
+            <tr>
+                <td>オブジェクト配列をフィルタ</td>
+                <td><code>payload[status = "active"]</code></td>
+            </tr>
+            <tr>
+                <td>オブジェクト配列から特定プロパティのみ</td>
+                <td><code>payload.name</code></td>
+            </tr>
+            <tr>
+                <td>環境変数を使う</td>
+                <td><code>$env("API_KEY")</code></td>
+            </tr>
+        </table>
+
+        <h2>まとめ</h2>
+
+        <div class="important">
+            <strong>JSONataの要点：</strong>
+            <ul>
+                <li>JSONataは値を動的に計算したり加工したりするための式言語</li>
+                <li>Changeノード内が主な活躍の場だが、Switch/Debug/Injectでも共通の文法で使える（Templateノードには式を書けない）</li>
+                <li>JavaScriptとは演算子が一部違う（<code>&amp;</code>、<code>=</code>、<code>and</code>/<code>or</code>、<code>[-1]</code>）</li>
+                <li><code>payload</code> と書くだけで <code>msg.payload</code> を指す（暗黙の省略）</li>
+                <li>context変数は <code>$flowContext()</code> / <code>$globalContext()</code> で読み取る</li>
+                <li>オブジェクト <code>{...}</code> や配列 <code>[...]</code> を式の中で直接構築できる</li>
+            </ul>
+        </div>
+
+        <div class="tip">
+            <strong>関連ガイド：</strong>
+            <ul>
+                <li><a href="nodered-change-node-guide.html">Changeノードガイド</a>（ノード操作の基本）</li>
+                <li><a href="nodered-variable-types-guide.html">変数ガイド Part 1</a>（msgオブジェクト）</li>
+                <li><a href="nodered-variable-types-2-guide.html">変数ガイド Part 2</a>（context系変数とJSONataの応用）</li>
+                <li><a href="nodered-switch-node-guide.html">Switchノードガイド</a>（条件分岐でのJSONata活用）</li>
+                <li><a href="nodered-template-node-guide.html">Templateノードガイド</a>（計算した値を文章やHTMLに埋め込む）</li>
+            </ul>
+        </div>
+
+        <div class="nav-links">
+            <a href="nodered-change-node-guide.html">← Changeノードガイドへ</a>
+            <a href="nodered-variable-types-2-guide.html">変数ガイド Part 2 へ →</a>
+        </div>
+
+        <hr style="margin-top: 40px;">
+
+        <p style="text-align: center; color: #999; margin-top: 20px;">
+            <small>Node-RED JSONata式ガイド</small><br>
+            <small>💻 Happy Coding with Node-RED! 🚀</small>
+        </p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var codeBlocks = document.querySelectorAll('.flow-json');
+            codeBlocks.forEach(function(block) {
+                var originalText = block.textContent;
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    navigator.clipboard.writeText(originalText.trim()).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(function(err) {
+                        console.error('コピーに失敗しました:', err);
+                    });
+                });
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Complete / Status ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .node-compare { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .node-card { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; flex: 1; min-width: 280px; }
+        .node-card h4 { margin-top: 0; color: #b92d5d; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+            /* カードは1列に並べ、本文の幅に収める */
+            .node-card { flex-basis: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Complete / Status ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. Complete ノード詳細</a></li>
+                <li><a href="#section3">3. Status ノード詳細</a></li>
+                <li><a href="#section4">4. Catch ノードとの違い</a></li>
+                <li><a href="#section5">5. サンプルフロー</a></li>
+                <li><a href="#section6">6. 演習問題</a></li>
+                <li><a href="#section7">7. まとめ</a></li>
+                <li><a href="#section8">8. 実務活用例</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">1. 概要</h2>
+        
+        <p><strong>Complete ノード</strong>と<strong>Status ノード</strong>は、他のノードの動作状況を監視するためのノードです。Catch ノード（エラー監視）と合わせて、フローの監視に使用します。</p>
+        
+        <div class="node-compare">
+            <div class="node-card">
+                <h4>✅ Complete ノード</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-complete">Complete</span>
+                </div>
+                <p><strong>役割:</strong> 指定ノードの処理完了を検知</p>
+                <p><strong>用途:</strong></p>
+                <ul>
+                    <li>非同期処理の完了検知</li>
+                    <li>処理時間の計測</li>
+                    <li>後続処理のトリガー</li>
+                </ul>
+            </div>
+            
+            <div class="node-card">
+                <h4>📊 Status ノード</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-status">Status</span>
+                </div>
+                <p><strong>役割:</strong> 指定ノードのステータス変化を検知</p>
+                <p><strong>用途:</strong></p>
+                <ul>
+                    <li>接続状態の監視（MQTT等）</li>
+                    <li>処理状況の表示</li>
+                    <li>エラー状態の早期検知</li>
+                </ul>
+            </div>
+        </div>
+        
+        <p><strong>工場のラインに例えると</strong>：Complete ノードは「作業完了」のランプ、Status ノードは機械の「状態表示パネル」のようなものです。作業が終わったか、今どんな状態かをリアルタイムで把握できます。</p>
+        
+        <h3>動作を図で見る</h3>
+        <p>2 つのノードは、どちらも入力の端子を持たず、別のノードを見張っていて、何かが起きたときに msg を送り出します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin complete-basic -->
+            <svg class="comic" viewBox="0 0 560 170" role="img" aria-label="complete ノードは、見張っているノードが msg の処理を終えたときに、その msg を受け取って送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mcmpk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mcmpr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mcmpg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mcmpb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mcmpo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="19.1" y="50" width="31.8" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="35" y="64" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">msg</text><path d="M58 60 C69.0 60 69.0 60 80.0 60" fill="none" stroke="#999" stroke-width="2"/><rect x="85.0" y="40.0" width="130" height="40" rx="6" fill="#e7e7ae" stroke="#999" stroke-width="1.5"/><rect x="85.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M93.0 56 q2.5 -3.5 5 0 M102.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M95.0 62 Q100.0 68 105.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="165.0" y="64.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">http request</text><rect x="80.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="210.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M220.0 60 C255.0 60 255.0 60 290 60" fill="none" stroke="#999" stroke-width="2"/><text x="300" y="64" font-size="14" fill="#37474f" text-anchor="middle" font-weight="normal">…</text><text x="95" y="96" font-size="11" fill="#2e7d32" text-anchor="start" font-weight="bold">✓ 処理が終わった</text><rect x="90.0" y="115.0" width="120" height="40" rx="6" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="90.0" y="115.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M98.0 131 q2.5 -3.5 5 0 M107.0 131 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M100.0 137 Q105.0 143 110.0 137" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="165.0" y="139.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">complete</text><rect x="205.0" y="130" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><line x1="150" y1="100" x2="150" y2="112" stroke="#bbb" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#mcmpk)"/><text x="160" y="108" font-size="10" fill="#666" text-anchor="start" font-weight="normal">見張る</text><path d="M215.0 135 C272.5 135 272.5 124.5 330 124.5" fill="none" stroke="#999" stroke-width="2"/><rect x="330" y="105" width="171.8" height="39" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="330" y="105" width="171.8" height="18" rx="5" fill="#7cb342"/><rect x="330" y="117" width="171.8" height="6" fill="#7cb342"/><text x="338" y="118" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><text x="338" y="138" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: （処理した msg）</text></svg>
+            <!-- comic:end -->
+            <figcaption>complete は、見張っているノードが処理を終えた msg を送り出す</figcaption>
+        </figure>
+        <figure class="comic-fig">
+            <!-- comic:begin status-basic -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="status ノードは、見張っているノードのステータス表示が変わったとき、その内容を msg.status に入れて送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mstsk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mstsr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mstsg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mstsb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mstso" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="75.0" y="30.0" width="110" height="40" rx="6" fill="#d8bfd8" stroke="#999" stroke-width="1.5"/><rect x="75.0" y="30.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M83.0 46 q2.5 -3.5 5 0 M92.0 46 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M85.0 52 Q90.0 58 95.0 52" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="145.0" y="54.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">mqtt in</text><rect x="180.0" y="45" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><circle cx="85" cy="84" r="5" fill="#2e7d32"/><text x="94" y="88" font-size="11" fill="#37474f" text-anchor="start" font-weight="normal">接続済み</text><rect x="80.0" y="125.0" width="100" height="40" rx="6" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="80.0" y="125.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M88.0 141 q2.5 -3.5 5 0 M97.0 141 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M90.0 147 Q95.0 153 100.0 147" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="145.0" y="149.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">status</text><rect x="175.0" y="140" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><line x1="130" y1="94" x2="130" y2="124" stroke="#bbb" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#mstsk)"/><text x="140" y="112" font-size="10" fill="#666" text-anchor="start" font-weight="normal">見張る</text><path d="M185.0 145 C227.5 145 227.5 105.0 270 105.0" fill="none" stroke="#999" stroke-width="2"/><rect x="270" y="60" width="211.4" height="90" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="270" y="60" width="211.4" height="18" rx="5" fill="#7cb342"/><rect x="270" y="72" width="211.4" height="6" fill="#7cb342"/><text x="278" y="73" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="274" y="81" width="203.4" height="16" rx="3" fill="#fff59d"/><text x="278" y="93" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">status.text: "接続済み"</text><text x="278" y="110" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">status.fill: "green"</text><text x="278" y="127" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">status.shape: "dot"</text><text x="278" y="144" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">status.source.type: "mqtt in"</text></svg>
+            <!-- comic:end -->
+            <figcaption>status は、見張っているノードのステータス表示の内容を msg.status に入れて送り出す</figcaption>
+        </figure>
+
+        <h2 id="section2">2. Complete ノード詳細</h2>
+        
+        <h3>プロパティ</h3>
+        <table>
+            <tr><th>設定項目</th><th>説明</th></tr>
+            <tr><td><strong>対象ノード（「ノードを選択...」）</strong></td><td>完了を監視するノードを選ぶ。「ノードを選択...」ボタンを押し、フロー上のノードを複数選択する。Complete ノードには固定ラベルの入力欄はなく、この選択リストが本体となる</td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上のノード表示名</td></tr>
+        </table>
+        
+        <h3>出力メッセージ</h3>
+        <div class="code-block">{
+    "payload": /* 完了したノードが処理した msg の payload */,
+    "_msgid": "元のメッセージID",
+    /* 元のメッセージの全プロパティを継承 */
+    "complete": {
+        "source": {           // 処理を終えたノード
+            "id": "ノードID",
+            "type": "debug",
+            "name": "ノードの名前"
+        }
+    }
+}</div>
+        
+        <h3>Complete が発火するタイミング</h3>
+        <ul>
+            <li>ノードが <code>node.done()</code> を呼び出したとき</li>
+            <li>ノードがメッセージ処理を完了したとき</li>
+            <li>非同期処理（HTTP Request など）が完了したとき</li>
+        </ul>
+        
+        <div class="tip">
+            <p><strong>ポイント:</strong></p>
+            <p>Complete に対応するのは一部のノードです。主に非同期処理を行うノード（HTTP Request、Exec、File など）で有効です。</p>
+        </div>
+        
+        <h2 id="section3">3. Status ノード詳細</h2>
+
+        <h3>プロパティ</h3>
+        <table>
+            <tr><th>設定項目</th><th>説明</th></tr>
+            <tr><td><strong>ステータス取得元</strong></td><td>ステータスを監視する範囲を選ぶセレクト。「全てのノード」「同一グループ内」「選択したノード」の3つから選ぶ</td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上のノード表示名</td></tr>
+        </table>
+
+        <p>「ステータス取得元」で「選択したノード」を選ぶと「ノードを選択...」ボタンが現れ、監視するノードを個別に指定できる。3つの選択肢の意味は次のとおり。</p>
+        <table>
+            <tr><th>選択肢</th><th>説明</th></tr>
+            <tr><td><strong>全てのノード</strong></td><td>同じフロー（タブ）上の全ノードのステータスを監視する</td></tr>
+            <tr><td><strong>同一グループ内</strong></td><td>Status ノードが置かれたグループ内のノードだけを監視する</td></tr>
+            <tr><td><strong>選択したノード</strong></td><td>「ノードを選択...」ボタンで個別に選んだノードだけを監視する</td></tr>
+        </table>
+        
+        <h3>出力メッセージ</h3>
+        <div class="code-block">{
+    "status": {
+        "fill": "green",      // 色: red, green, yellow, blue, grey
+        "shape": "dot",       // 形状: dot, ring
+        "text": "connected",  // テキスト
+        "source": {           // ステータスを変えたノード
+            "id": "ノードID",
+            "type": "mqtt in",
+            "name": "MQTT購読"
+        }
+    }
+}</div>
+        
+        <h3>よくあるステータスパターン</h3>
+        <table>
+            <tr><th>fill（色）</th><th>shape（形状）</th><th>意味</th></tr>
+            <tr><td>green</td><td>dot（塗りつぶし）</td><td>正常・接続中</td></tr>
+            <tr><td>yellow</td><td>ring（輪）</td><td>待機中・処理中</td></tr>
+            <tr><td>red</td><td>dot</td><td>エラー・切断</td></tr>
+            <tr><td>blue</td><td>dot</td><td>情報・アクティブ</td></tr>
+            <tr><td>grey</td><td>ring</td><td>無効・停止</td></tr>
+        </table>
+        
+        <h2 id="section4">4. Catch ノードとの違い</h2>
+        
+        <table>
+            <tr><th>ノード</th><th>検知するもの</th><th>発火タイミング</th></tr>
+            <tr><td><strong>Complete</strong></td><td>処理完了</td><td>ノードがメッセージ処理を完了したとき</td></tr>
+            <tr><td><strong>Status</strong></td><td>状態変化</td><td>ノードがステータスを更新したとき</td></tr>
+            <tr><td><strong>Catch</strong></td><td>エラー</td><td>ノードがエラーを投げたとき</td></tr>
+        </table>
+        
+        <div class="node-example">
+            <span class="node node-http">HTTP Request</span>
+            <span class="branch dashed">
+                <span class="branch-row"><span class="arrow-dashed">- - -</span><span class="wire-label">正常完了</span><span class="arrow-dashed">- - -</span><span class="node node-complete">Complete</span></span>
+                <span class="branch-row"><span class="arrow-dashed">- - -</span><span class="wire-label">ステータス変化</span><span class="arrow-dashed">- - -</span><span class="node node-status">Status</span></span>
+                <span class="branch-row"><span class="arrow-dashed">- - -</span><span class="wire-label">エラー発生</span><span class="arrow-dashed">- - -</span><span class="node node-catch">Catch</span></span>
+            </span>
+        </div>
+        
+        <h2 id="section5">5. サンプルフロー</h2>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル（complete の「Handle completion of node execution」と、status の「Handle status message output」）を1つのタブにまとめ、名前の無かった inject ノードと debug ノードに日本語の名前を付けたものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → common → complete</strong>（または <strong>status</strong>）からも、元のフローを開けます。</p>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "a2046c0f338a6a59",
+        "type": "tab",
+        "label": "complete / status",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "9df3290f.c6d2e8",
+        "type": "inject",
+        "z": "a2046c0f338a6a59",
+        "name": "実行: complete の例",
+        "topic": "",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 210,
+        "y": 140,
+        "wires": [
+            [
+                "96f1096b.2f82a8"
+            ]
+        ]
+    },
+    {
+        "id": "96f1096b.2f82a8",
+        "type": "debug",
+        "z": "a2046c0f338a6a59",
+        "name": "表示（完了を見張られる）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 390,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "23811105.474c6e",
+        "type": "complete",
+        "z": "a2046c0f338a6a59",
+        "name": "",
+        "scope": [
+            "96f1096b.2f82a8"
+        ],
+        "uncaught": false,
+        "x": 390,
+        "y": 180,
+        "wires": [
+            [
+                "f06a3fc9.6bab7"
+            ]
+        ]
+    },
+    {
+        "id": "f06a3fc9.6bab7",
+        "type": "debug",
+        "z": "a2046c0f338a6a59",
+        "name": "完了の通知",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 580,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "34d5ef47.79e72",
+        "type": "comment",
+        "z": "a2046c0f338a6a59",
+        "name": "Example: Complete Node",
+        "info": "Complete node can catch completion of specified nodes.  It receives input of target node.",
+        "x": 150,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "6ed443a1.a0c3cc",
+        "type": "comment",
+        "z": "a2046c0f338a6a59",
+        "name": "Catch completion of a node",
+        "info": "",
+        "x": 200,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "70b28e37.84edd",
+        "type": "comment",
+        "z": "a2046c0f338a6a59",
+        "name": "Catch completion of 1st debug node",
+        "info": "",
+        "x": 460,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "cf27351f.392d88",
+        "type": "inject",
+        "z": "a2046c0f338a6a59",
+        "name": "実行: status の例",
+        "topic": "",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "x": 270,
+        "y": 420,
+        "wires": [
+            [
+                "75eaadfb.bed014"
+            ]
+        ]
+    },
+    {
+        "id": "cd1ac74a.a149a8",
+        "type": "debug",
+        "z": "a2046c0f338a6a59",
+        "name": "ステータスの通知",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "x": 590,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "fc2e6dfc.2b0e9",
+        "type": "comment",
+        "z": "a2046c0f338a6a59",
+        "name": "Example: Status Node",
+        "info": "Status node can catch change of status message of specified nodes or all nodes in a flow.  It receives metadata of status message.",
+        "x": 200,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "d97b97d0.c4cfe8",
+        "type": "comment",
+        "z": "a2046c0f338a6a59",
+        "name": "Catch status message",
+        "info": "",
+        "x": 240,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "a1914d09.e7ba2",
+        "type": "comment",
+        "z": "a2046c0f338a6a59",
+        "name": "Catch status message of 1st debug node",
+        "info": "",
+        "x": 540,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "75fefe32.3e47d",
+        "type": "status",
+        "z": "a2046c0f338a6a59",
+        "name": "",
+        "scope": [
+            "cf27351f.392d88",
+            "75eaadfb.bed014"
+        ],
+        "x": 440,
+        "y": 480,
+        "wires": [
+            [
+                "cd1ac74a.a149a8"
+            ]
+        ]
+    },
+    {
+        "id": "75eaadfb.bed014",
+        "type": "debug",
+        "z": "a2046c0f338a6a59",
+        "name": "表示（ステータスを見張られる）",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 450,
+        "y": 420,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローは、上の complete の例と、下の status の例の、2つの部分に分かれています。それぞれの先頭に、「Example:」で始まる comment ノードがあります。どちらの部分も2行でできていて、上の行が inject → debug のふつうの流れ、下の行がそれを見張る流れです。complete ノードと status ノードには名前が付いていないので、ここでは種類の名前で呼びます。</p>
+
+        <table>
+            <tr>
+                <th>部分（comment ノードの見出しと、その意味）</th>
+                <th>ノードの並び</th>
+                <th>設定と、その理由</th>
+            </tr>
+            <tr>
+                <td><strong>Example: Complete Node</strong><br>Catch completion of a node（1つのノードの完了を捕まえる）</td>
+                <td>上の行:「実行: complete の例」（inject）→「表示（完了を見張られる）」（debug）<br>下の行: complete →「完了の通知」（debug）</td>
+                <td>complete の対象は「表示（完了を見張られる）」だけ。下の comment ノード「Catch completion of 1st debug node」（1つ目の debug ノードの完了を捕まえる）が、このことを示している。complete は、対象のノードが処理し終えた msg に、完了したノードを表す <code>msg.complete</code> を足して出す。<code>msg.payload</code> は元のままなので、「完了の通知」は <code>msg.payload</code> を表示する設定にしてある</td>
+            </tr>
+            <tr>
+                <td><strong>Example: Status Node</strong><br>Catch status message（ステータスの表示を捕まえる）</td>
+                <td>上の行:「実行: status の例」（inject）→「表示（ステータスを見張られる）」（debug）<br>下の行: status →「ステータスの通知」（debug）</td>
+                <td>上の行の debug は、「出力先」の「ノードステータス(32 文字)」をオンにしてある。msg が届くたびに、ノードの下に <code>msg.payload</code> の内容がステータスとして表示される。status の「ステータス取得元」は「選択したノード」で、対象は上の行の inject と debug の2つ。「ステータスの通知」は、「対象」を「msgオブジェクト全体」にしてある（status ノードが出す msg には <code>msg.payload</code> が無いため）</td>
+            </tr>
+        </table>
+
+        <p><strong>ボタンを押すと出るもの:</strong></p>
+        <table>
+            <tr>
+                <th>押すボタン</th>
+                <th>デバッグサイドバーに出るもの</th>
+            </tr>
+            <tr>
+                <td>「実行: complete の例」</td>
+                <td>「表示（完了を見張られる）」に <code>Hello, World!</code>、続いて「完了の通知」にも <code>Hello, World!</code> が出る。2つ目は、debug ノードが表示を終えたことを complete が捕まえて送った msg で、<code>msg.payload</code> は debug ノードが受け取ったものと同じ</td>
+            </tr>
+            <tr>
+                <td>「実行: status の例」</td>
+                <td>「表示（ステータスを見張られる）」に <code>Hello, World!</code> が出て、そのノードの下にも灰色の丸と <code>Hello, World!</code> が表示される。続いて「ステータスの通知」に、そのステータスの内容が出る（下の例）。続けてもう一度押すと、「表示（ステータスを見張られる）」には出るが、「ステータスの通知」には出ない。debug ノードは、ステータスの文字が前と同じときは、ステータスを出し直さないため。もう一度確かめるときは、デプロイし直す</td>
+            </tr>
+        </table>
+
+        <div class="code-block">// 「ステータスの通知」に出る msg
+{"status":{"fill":"grey","shape":"dot","text":"Hello, World!",
+           "source":{"id":"75eaadfb.bed014","type":"debug","name":"表示（ステータスを見張られる）"}},
+ "_msgid":"9f6b41b08aef6cb3"}</div>
+        <p><code>status.text</code> が、ノードの下に表示された文字です。<code>status.source</code> で、どのノードのステータスかが分かります。status の対象には inject も入っていますが、inject ノードはステータスを表示しないので、届くのは debug のステータスだけです。各項目の意味は、3章の「出力メッセージ」と、下の応用フローの読み解きの表を見てください。</p>
+
+        <p>2つの例は、見張る相手がどちらも debug ノードです。complete は「処理が終わった」ことを、status は「ノードの下の表示が変わった」ことを捕まえます。処理が終わってもステータスを変えないノードは complete でしか分からず、接続の状態のように処理の完了と関係なく変わるものは status でしか分かりません。</p>
+
+        <h3>応用（サイト独自）: 完了・ステータス・エラーを使い分ける</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。処理にかかった時間の計測、function ノードが自分で変えるステータスの監視、エラーの検知を、1つのタブにまとめています。</p>
+        <p><strong>💼 使いどころ:</strong> 処理の完了・状態変化・エラーを、それぞれ別のノードで検知して使い分ける場面で使います。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "complete_status_tab",
+        "type": "tab",
+        "label": "Complete/Status サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "cs_comment1",
+        "type": "comment",
+        "z": "complete_status_tab",
+        "name": "━━━ Complete ノード：処理完了の検知 ━━━",
+        "info": "",
+        "x": 210,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "cs_inject1",
+        "type": "inject",
+        "z": "complete_status_tab",
+        "name": "開始",
+        "props": [{"p": "payload"}, {"p": "startTime", "v": "", "vt": "date"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "処理開始",
+        "payloadType": "str",
+        "x": 130,
+        "y": 100,
+        "wires": [["cs_delay"]]
+    },
+    {
+        "id": "cs_delay",
+        "type": "delay",
+        "z": "complete_status_tab",
+        "name": "2秒待機",
+        "pauseType": "delay",
+        "timeout": "2",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 280,
+        "y": 100,
+        "wires": [["cs_debug1"]]
+    },
+    {
+        "id": "cs_debug1",
+        "type": "debug",
+        "z": "complete_status_tab",
+        "name": "メイン出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 450,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "cs_complete",
+        "type": "complete",
+        "z": "complete_status_tab",
+        "name": "Delay完了検知",
+        "scope": ["cs_delay"],
+        "x": 300,
+        "y": 160,
+        "wires": [["cs_func_time"]]
+    },
+    {
+        "id": "cs_func_time",
+        "type": "function",
+        "z": "complete_status_tab",
+        "name": "処理時間計算",
+        "func": "const elapsed = Date.now() - msg.startTime;\nmsg.payload = \"処理完了！ 経過時間: \" + elapsed + \"ms\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 500,
+        "y": 160,
+        "wires": [["cs_debug2"]]
+    },
+    {
+        "id": "cs_debug2",
+        "type": "debug",
+        "z": "complete_status_tab",
+        "name": "完了通知",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 680,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "cs_comment2",
+        "type": "comment",
+        "z": "complete_status_tab",
+        "name": "━━━ Status ノード：ステータス監視 ━━━",
+        "info": "",
+        "x": 200,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "cs_inject2",
+        "type": "inject",
+        "z": "complete_status_tab",
+        "name": "ステータス更新",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "テストデータ",
+        "payloadType": "str",
+        "x": 160,
+        "y": 300,
+        "wires": [["cs_func_status"]]
+    },
+    {
+        "id": "cs_func_status",
+        "type": "function",
+        "z": "complete_status_tab",
+        "name": "処理中表示",
+        "func": "// ステータスを「処理中」に設定\nnode.status({fill:\"yellow\", shape:\"ring\", text:\"処理中...\"});\n\n// 1秒後に「完了」に変更\nsetTimeout(function() {\n    node.status({fill:\"green\", shape:\"dot\", text:\"完了\"});\n}, 1000);\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 300,
+        "wires": [["cs_debug3"]]
+    },
+    {
+        "id": "cs_debug3",
+        "type": "debug",
+        "z": "complete_status_tab",
+        "name": "出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 530,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "cs_status",
+        "type": "status",
+        "z": "complete_status_tab",
+        "name": "ステータス監視",
+        "scope": ["cs_func_status"],
+        "x": 300,
+        "y": 360,
+        "wires": [["cs_debug4"]]
+    },
+    {
+        "id": "cs_debug4",
+        "type": "debug",
+        "z": "complete_status_tab",
+        "name": "ステータス出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "status",
+        "targetType": "msg",
+        "statusVal": "status.text",
+        "statusType": "msg",
+        "x": 500,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "cs_comment3",
+        "type": "comment",
+        "z": "complete_status_tab",
+        "name": "━━━ Catch ノード：エラーの検知 ━━━",
+        "info": "",
+        "x": 190,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "cs_inject3",
+        "type": "inject",
+        "z": "complete_status_tab",
+        "name": "実行",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "5",
+        "payloadType": "num",
+        "x": 130,
+        "y": 500,
+        "wires": [["cs_func_error"]]
+    },
+    {
+        "id": "cs_func_error",
+        "type": "function",
+        "z": "complete_status_tab",
+        "name": "ランダムエラー",
+        "func": "node.status({fill:\"blue\", shape:\"dot\", text:\"実行中\"});\n\nif (Math.random() &lt; 0.5) {\n    node.status({fill:\"red\", shape:\"dot\", text:\"エラー\"});\n    node.error(\"ランダムエラー発生\", msg);\n    return null;\n}\n\nnode.status({fill:\"green\", shape:\"dot\", text:\"成功\"});\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 500,
+        "wires": [["cs_debug5"]]
+    },
+    {
+        "id": "cs_debug5",
+        "type": "debug",
+        "z": "complete_status_tab",
+        "name": "成功",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 470,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "cs_catch",
+        "type": "catch",
+        "z": "complete_status_tab",
+        "name": "エラー捕捉",
+        "scope": ["cs_func_error"],
+        "uncaught": false,
+        "x": 290,
+        "y": 560,
+        "wires": [["cs_debug6"]]
+    },
+    {
+        "id": "cs_debug6",
+        "type": "debug",
+        "z": "complete_status_tab",
+        "name": "エラー内容",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "error",
+        "targetType": "msg",
+        "x": 490,
+        "y": 560,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローは3つの部分に分かれています。各部分の先頭にある comment ノードの名前が、下の表の「部分」に当たります。どの部分も2行でできていて、上の行がふつうの流れ、下の行がそれを見張る流れです。見張るノード（complete・status・catch）は、相手のノードと配線でつながっていません。見張る相手は、それぞれの設定で選んであります。</p>
+
+        <table>
+            <tr>
+                <th>部分</th>
+                <th>ノードの並び</th>
+                <th>設定と、その理由</th>
+            </tr>
+            <tr>
+                <td><strong>Complete ノード：処理完了の検知</strong></td>
+                <td>上の行:「開始」（inject）→「2秒待機」（delay）→「メイン出力」（debug）<br>下の行:「Delay完了検知」（complete）→「処理時間計算」（function）→「完了通知」（debug）</td>
+                <td>complete の対象は「2秒待機」だけ。「開始」は、<code>msg.payload</code> の「処理開始」のほかに、ボタンを押した時刻を <code>msg.startTime</code> に入れて送る。complete は、「2秒待機」が処理し終えた msg を出す（完了したノードを表す <code>msg.complete</code> が足されるほかは、元のまま）ので、<code>msg.startTime</code> が残っている。function は、今の時刻から <code>msg.startTime</code> を引いて、かかった時間を求める</td>
+            </tr>
+            <tr>
+                <td><strong>Status ノード：ステータス監視</strong></td>
+                <td>上の行:「ステータス更新」（inject）→「処理中表示」（function）→「出力」（debug）<br>下の行:「ステータス監視」（status）→「ステータス出力」（debug）</td>
+                <td>status の「ステータス取得元」は「選択したノード」で、対象は「処理中表示」だけ。function は、<code>node.status()</code> で自分のステータスを黄色の「処理中...」にし、1秒後に緑の「完了」に変える。msg は1秒待たずに、すぐ次へ渡す。「ステータス出力」は、<code>msg.payload</code> ではなく <code>msg.status</code> を表示する設定にしてある（status ノードが出す msg には <code>msg.payload</code> が無いため）</td>
+            </tr>
+            <tr>
+                <td><strong>Catch ノード：エラーの検知</strong></td>
+                <td>上の行:「実行」（inject）→「ランダムエラー」（function）→「成功」（debug）<br>下の行:「エラー捕捉」（catch）→「エラー内容」（debug）</td>
+                <td>function は、2回に1回の割合で <code>node.error()</code> を呼んでエラーにし、msg を次へ渡さない。残りは msg をそのまま渡す。catch の「エラー取得元」は「選択したノード」で、対象は「ランダムエラー」だけ。「エラー内容」は、<code>msg.error</code> を表示する設定にしてある。4章の表のうち、Catch の行に当たる</td>
+            </tr>
+        </table>
+
+        <p>3つ目の部分の「ランダムエラー」は、自分のステータスも「エラー」「成功」に変えます。ただし、この部分に status ノードは無いので、ステータスはノードの下に表示されるだけで、msg にはなりません。1つのノードを complete・status・catch の3つで同時に見張る例は、演習3で作ります。</p>
+
+        <p><strong>ボタンを押すと出るもの:</strong></p>
+        <table>
+            <tr>
+                <th>押すボタン</th>
+                <th>デバッグサイドバーに出るもの</th>
+            </tr>
+            <tr>
+                <td>「開始」</td>
+                <td>約2秒後に、「メイン出力」に <code>処理開始</code>、「完了通知」に <code>処理完了！ 経過時間: 2006ms</code> が出る（数字は押すたびに少し変わる）。「完了通知」のノードの下にも、同じ文字が出る</td>
+            </tr>
+            <tr>
+                <td>「ステータス更新」</td>
+                <td>すぐに、「出力」に <code>テストデータ</code>、「ステータス出力」に黄色のステータス（<code>"text":"処理中..."</code>）が出る。1秒後に、「ステータス出力」に緑のステータス（<code>"text":"完了"</code>）が出る。status ノードは、ステータスが変わるたびに msg を1つ出すので、1回押すと「ステータス出力」には2つ届く</td>
+            </tr>
+            <tr>
+                <td>「実行」</td>
+                <td>「成功」に <code>5</code> が出るか、「エラー内容」にエラーの内容が出るかの、どちらか。どちらになるかは押すたびに変わるので、何回か押して両方を確かめる</td>
+            </tr>
+        </table>
+
+        <p>「ステータス出力」と「エラー内容」に出るオブジェクトは、次の形をしています。<code>source</code> は、ステータスを変えたノード、またはエラーを起こしたノードを表します。見張る相手が複数あるときに、どのノードのことかを見分けるのに使います。</p>
+        <div class="code-block">// 「ステータス出力」（msg.status）
+{"fill":"yellow","shape":"ring","text":"処理中...",
+ "source":{"id":"cs_func_status","type":"function","name":"処理中表示"}}
+
+// 「エラー内容」（msg.error）
+{"message":"ランダムエラー発生",
+ "source":{"id":"cs_func_error","type":"function","name":"ランダムエラー","count":1}}</div>
+
+        <table>
+            <tr>
+                <th>項目</th>
+                <th>意味</th>
+            </tr>
+            <tr>
+                <td><code>fill</code>、<code>shape</code>、<code>text</code></td>
+                <td>ステータスの色、形（<code>dot</code> は塗りつぶした丸、<code>ring</code> は輪）、文字。<code>node.status()</code> に渡した値がそのまま入る</td>
+            </tr>
+            <tr>
+                <td><code>message</code></td>
+                <td>エラーの文。<code>node.error()</code> の1つ目に渡した文字が入る</td>
+            </tr>
+            <tr>
+                <td><code>source.id</code>、<code>source.type</code>、<code>source.name</code></td>
+                <td>ステータスを変えた、またはエラーを起こしたノードの ID、種類、名前</td>
+            </tr>
+            <tr>
+                <td><code>source.count</code></td>
+                <td>同じ msg が、同じノードで続けてエラーになった回数（エラーのときだけ入る）。ふつうは 1 で、catch で受けた msg を同じノードへ戻す作りにしたときに増える</td>
+            </tr>
+        </table>
+
+        <h2 id="section6">6. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: Complete で処理時間を計測 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> Delay ノードの処理完了を Complete ノードで検知し、開始から完了までの時間を表示してください。</p>
+            <p><strong>💼 使いどころ:</strong> 処理の開始から完了までにかかった時間を計測する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Injectボタンをクリックしてから約3秒後にデバッグサイドバーへ出力が表示される（即座には表示されない）</li>
+                <li>出力の <code>msg.payload</code> が <code>"経過時間: 3000ms"</code> のような文字列になっている（数値は設定した遅延時間に近い値）</li>
+                <li>Debugノードのステータス欄にも経過時間が表示される</li>
+                <li>Delayノードへの通常出力（メイン出力）とCompleteノードからの完了通知が別々に処理されている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>1. Inject ノードで msg.startTime に現在時刻を設定</p>
+                <p>2. Complete ノードで Delay の完了を検知</p>
+                <p>3. Change ノードの「値の代入」で、<code>msg.payload</code> に「JSONata式」型の <code>"経過時間: " &amp; ($millis() - startTime) &amp; "ms"</code> を設定する。<code>$millis()</code> は現在時刻のミリ秒で、そこから開始時刻を引くと経過時間になる。<code>&amp;</code> は文字列をつなぐ演算子</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "開始", "props": [{"p": "payload"}, {"p": "startTime", "v": "", "vt": "date"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "開始", "payloadType": "str", "x": 130, "y": 100, "wires": [["ex1_delay"]]},
+    {"id": "ex1_delay", "type": "delay", "z": "ex1_tab", "name": "3秒待機", "pauseType": "delay", "timeout": "3", "timeoutUnits": "seconds", "rate": "1", "nbRateUnits": "1", "rateUnits": "second", "randomFirst": "1", "randomLast": "5", "randomUnits": "seconds", "drop": false, "allowrate": false, "outputs": 1, "x": 280, "y": 100, "wires": [[]]},
+    {"id": "ex1_complete", "type": "complete", "z": "ex1_tab", "name": "完了検知", "scope": ["ex1_delay"], "x": 290, "y": 160, "wires": [["ex1_change"]]},
+    {"id": "ex1_change", "type": "change", "z": "ex1_tab", "name": "経過時間", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "\"経過時間: \" &amp; ($millis() - startTime) &amp; \"ms\"", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 460, "y": 160, "wires": [["ex1_debug"]]},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "結果", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload", "statusType": "auto", "x": 610, "y": 160, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: Status でノード状態を監視 <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> Function ノードでステータスを更新し、Status ノードでその変化を検知してください。</p>
+            <p><strong>💼 使いどころ:</strong> ノードの処理状況の変化を、別のノードで捕捉して確認する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Injectボタンをクリックした直後にFunctionノードの下に黄色の「処理中」ステータスが表示される</li>
+                <li>約1.5秒後にFunctionノードの下が緑の「完了」ステータスに変化する</li>
+                <li>デバッグサイドバーにStatusノードから <code>msg.status</code> オブジェクト（fill、shape、textを含む）が出力される</li>
+                <li>Debugノードのステータス欄にステータスのテキスト（「処理中」→「完了」）が表示される</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Function 内で <code>node.status({fill:"色", shape:"形状", text:"テキスト"})</code> を使用します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "実行", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "test", "payloadType": "str", "x": 130, "y": 100, "wires": [["ex2_func"]]},
+    {"id": "ex2_func", "type": "function", "z": "ex2_tab", "name": "状態変化", "func": "// 処理を始めたことを、ノードの下に黄色のステータスで表示する\nnode.status({fill:\"yellow\", shape:\"ring\", text:\"処理中\"});\n// 1.5秒後に、緑の「完了」へ切り替える（時間のかかる処理の代わり）\nsetTimeout(function(){\n    node.status({fill:\"green\", shape:\"dot\", text:\"完了\"});\n}, 1500);\nreturn msg;", "outputs": 1, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [], "x": 300, "y": 100, "wires": [[]]},
+    {"id": "ex2_status", "type": "status", "z": "ex2_tab", "name": "監視", "scope": ["ex2_func"], "x": 270, "y": 160, "wires": [["ex2_debug"]]},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "状態", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "status", "targetType": "msg", "statusVal": "status.text", "statusType": "msg", "x": 430, "y": 160, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: 3種類の監視ノード組み合わせ <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>課題:</strong> Complete、Status、Catch を組み合わせて、処理の成功/失敗を監視するフローを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 処理の成功・失敗と状態変化を、それぞれ別々に捕捉して確認する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Injectボタンをクリックするたびに、FunctionノードのステータスがStatusノード経由でデバッグサイドバーに出力される</li>
+                <li>処理が成功したとき（約70%の確率）は「成功」Debugに <code>msg.payload</code> が出力される</li>
+                <li>処理が失敗したとき（約30%の確率）は「エラー」Debugに <code>msg.error</code> オブジェクトが出力される</li>
+                <li>どちらの場合でも「状態監視」のStatusノードがFunctionノードのステータス変化（実行中/成功/エラー）を検知して出力する</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>Function ノードで node.error() を使うとエラーを発生させ、Catch で捕捉できます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_inject", "type": "inject", "z": "ex3_tab", "name": "実行", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "test", "payloadType": "str", "x": 130, "y": 120, "wires": [["ex3_func"]]},
+    {"id": "ex3_func", "type": "function", "z": "ex3_tab", "name": "ランダム処理", "func": "// 実行を始めたことをステータスで表示する\nnode.status({fill:\"blue\", shape:\"dot\", text:\"実行中\"});\n// 約30%の確率で失敗させる（失敗する処理の代わり）\nif (Math.random() &lt; 0.3) {\n    node.status({fill:\"red\", shape:\"dot\", text:\"エラー\"});\n    // msg を付けて node.error を呼ぶと、Catch ノードで捕まえられる\n    node.error(\"失敗\", msg);\n    // 失敗したときは、通常の出力には何も送らない\n    return null;\n}\nnode.status({fill:\"green\", shape:\"dot\", text:\"成功\"});\nreturn msg;", "outputs": 1, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [], "x": 310, "y": 120, "wires": [["ex3_debug1"]]},
+    {"id": "ex3_debug1", "type": "debug", "z": "ex3_tab", "name": "成功", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 490, "y": 120, "wires": []},
+    {"id": "ex3_catch", "type": "catch", "z": "ex3_tab", "name": "エラー捕捉", "scope": ["ex3_func"], "uncaught": false, "x": 290, "y": 180, "wires": [["ex3_debug2"]]},
+    {"id": "ex3_debug2", "type": "debug", "z": "ex3_tab", "name": "エラー", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "error", "targetType": "msg", "x": 490, "y": 180, "wires": []},
+    {"id": "ex3_status", "type": "status", "z": "ex3_tab", "name": "状態監視", "scope": ["ex3_func"], "x": 280, "y": 240, "wires": [["ex3_debug3"]]},
+    {"id": "ex3_debug3", "type": "debug", "z": "ex3_tab", "name": "状態", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "status.text", "targetType": "msg", "statusVal": "status.text", "statusType": "msg", "x": 490, "y": 240, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section7">7. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>ポイント:</strong></p>
+            <ul>
+                <li><strong>Complete</strong>: 処理完了の検知（非同期処理の監視に有効）</li>
+                <li><strong>Status</strong>: ステータス変化の検知（接続状態や処理状況の監視）</li>
+                <li>Catch と組み合わせて監視体制を構築</li>
+                <li>対象ノードの選択で監視範囲を絞り込める</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>すべてのノードが Complete に対応しているわけではない</li>
+                <li>Status は頻繁に発火する可能性があるので、必要なノードのみ監視</li>
+                <li>無限ループを作らないよう注意（監視ノード自身を監視対象にしない）</li>
+            </ul>
+        </div>
+        
+        <h2 id="section8">8. 実務活用例</h2>
+        
+        <h3>ケース1: HTTP Request の完了監視</h3>
+        <p>外部API呼び出しの完了をComplete で検知し、後続処理をトリガー。</p>
+        
+        <h3>ケース2: MQTT接続状態の監視</h3>
+        <p>Status ノードでMQTTブローカーへの接続状態を監視し、切断時にアラート。</p>
+        
+        <h3>ケース3: 処理時間の計測</h3>
+        <p>開始時刻を記録し、Complete で完了を検知して処理時間をログ。</p>
+        
+        <h3>ケース4: バッチ処理の進捗監視</h3>
+        <p>各処理ステップの Status を監視してダッシュボードに進捗を表示。</p>
+        
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/" target="_blank">📚 Node-RED 公式ドキュメント</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

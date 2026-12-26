@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Templateノード ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        h1 {
+            color: #8f0000;
+            border-bottom: 3px solid #8f0000;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #c00000;
+            margin-top: 30px;
+            border-left: 5px solid #c00000;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .important {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+        
+        .mustache-code {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            position: relative;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        
+        .mustache-code .tag {
+            color: #f92672;
+        }
+        
+        .mustache-code .var {
+            color: #a6e22e;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+        
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+        
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        
+        .exercise {
+            background-color: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .exercise h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .difficulty-easy {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #d4b8a0;
+            color: #333;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        details {
+            margin: 15px 0;
+        }
+        
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        summary:hover {
+            background-color: #5a6268;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .feature-card h4 {
+            color: #8b7355;
+            margin-top: 0;
+        }
+        
+        .mode-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .badge-mustache {
+            background-color: #d4b8a0;
+            color: #333;
+        }
+        
+        .badge-plain {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .badge-json {
+            background-color: #6f42c1;
+            color: white;
+        }
+        
+        .badge-yaml {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .badge-html {
+            background-color: #fd7e14;
+            color: white;
+        }
+        
+        .template-demo {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .template-demo-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        
+        .template-demo-col {
+            flex: 1;
+            min-width: 280px;
+        }
+        
+        .template-demo-col h5 {
+            margin-top: 0;
+            color: #666;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        
+        .template-input {
+            background-color: #e3f2fd;
+            border: 1px solid #90caf9;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .template-output {
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .mustache-syntax {
+            background-color: #fff3e0;
+            border: 1px solid #ffcc80;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .syntax-item {
+            display: flex;
+            align-items: flex-start;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 4px;
+        }
+        
+        .syntax-code {
+            font-family: 'Courier New', monospace;
+            background-color: #f5f5f5;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-right: 15px;
+            min-width: 200px;
+            color: #d63384;
+        }
+        
+        .syntax-desc {
+            flex: 1;
+        }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+        @media (max-width: 640px) {
+            .container { overflow-wrap: break-word; }
+            .template-demo-col { flex-basis: 100%; min-width: 0; }
+            /* 構文と説明を横に並べると説明の列が細くなるので、縦に並べる */
+            .syntax-item { flex-direction: column; gap: 6px; }
+            .syntax-code { min-width: 0; margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Node-RED Templateノード 完全ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <p>このガイドでは、Node-REDの<strong>Templateノード</strong>について、初心者の方でも理解できるように詳しく説明します。</p>
+        
+        <h2>📚 1. Templateノードとは?</h2>
+        
+        <h3>🤔 「Template」って何?</h3>
+        <p>
+            Templateノードは、<strong>テンプレート（ひな形）にデータを埋め込んでテキストを生成</strong>するノードです。
+            日常生活で例えると、<strong>年賀状の宛名印刷</strong>のようなものです。
+        </p>
+        
+        <div class="important">
+            <p><strong>📮 年賀状の宛名印刷に例えると:</strong></p>
+            <ul>
+                <li>📄 <strong>テンプレート（ひな形）を用意</strong> = 「〒{{郵便番号}} {{住所}} {{名前}}様」</li>
+                <li>📋 <strong>データを準備</strong> = 住所録（名前、住所、郵便番号のリスト）</li>
+                <li>🖨️ <strong>テンプレートにデータを埋め込む</strong> = 実際の宛名を生成</li>
+                <li>✉️ <strong>完成した宛名</strong> = 「〒100-0001 東京都千代田区... 田中太郎様」</li>
+            </ul>
+        </div>
+        
+        <h3>📦 基本的な動作</h3>
+        <div class="node-example">
+            <span class="node node-inject">データ</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <p>
+            Templateノードは、<strong>Mustache構文</strong>というテンプレート言語を使用して、
+            メッセージのプロパティをテンプレートに埋め込み、新しいテキストを生成します。
+        </p>
+        
+        <div class="template-demo">
+            <p><strong>🔄 Templateノードの動作イメージ:</strong></p>
+            <div class="template-demo-row">
+                <div class="template-demo-col">
+                    <h5>📥 入力データ (msg)</h5>
+                    <div class="template-input">
+{
+  "topic": "Fruits",
+  "payload": [
+    {"name": "apple", "price": 100},
+    {"name": "orange", "price": 80}
+  ]
+}</div>
+                </div>
+                <div class="template-demo-col">
+                    <h5>📝 テンプレート</h5>
+                    <div class="code-block" style="margin: 0;">
+# {{topic}}の価格表
+{{#payload}}
+- {{name}}: {{price}}円
+{{/payload}}</div>
+                </div>
+                <div class="template-demo-col">
+                    <h5>📤 出力結果</h5>
+                    <div class="template-output">
+# Fruitsの価格表
+- apple: 100円
+- orange: 80円</div>
+                </div>
+            </div>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>template ノードは、テンプレートの中の <code>{{payload}}</code> のような部分を msg の値で埋めて、できた文字列を msg.payload に入れて送り出します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin template-basic -->
+            <svg class="comic" viewBox="0 0 560 190" role="img" aria-label="template ノードは、テンプレートの {{payload}} の部分を msg の値で置き換えた文字列を、msg.payload に入れて送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mtplk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mtplr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mtplg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mtplb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mtplo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="8" y="40" width="114.6" height="39" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><rect x="8" y="40" width="114.6" height="18" rx="5" fill="#90a4ae"/><rect x="8" y="52" width="114.6" height="6" fill="#90a4ae"/><text x="16" y="53" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">入ってくる msg</text><text x="16" y="73" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: "田中"</text><path d="M122.6 59.5 C138.8 59.5 138.8 60 155.0 60" fill="none" stroke="#999" stroke-width="2"/><rect x="160.0" y="40.0" width="110" height="40" rx="6" fill="#E2D96E" stroke="#999" stroke-width="1.5"/><rect x="160.0" y="40.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M168.0 56 q2.5 -3.5 5 0 M177.0 56 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M170.0 62 Q175.0 68 180.0 62" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="230.0" y="64.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">template</text><rect x="155.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="265.0" y="55" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="115" y="100" width="200" height="50" rx="5" fill="#fffde7" stroke="#c9b458" stroke-width="1.5"/><text x="215" y="118" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">テンプレート</text><text x="215" y="140" font-size="12" fill="#37474f" text-anchor="middle">こんにちは <tspan fill="#c62828" font-weight="bold">{{payload}}</tspan> さん</text><line x1="215" y1="80" x2="215" y2="98" stroke="#999" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M275.0 60 C327.5 60 327.5 59.5 380 59.5" fill="none" stroke="#999" stroke-width="2"/><rect x="318" y="40" width="204.8" height="39" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="318" y="40" width="204.8" height="18" rx="5" fill="#7cb342"/><rect x="318" y="52" width="204.8" height="6" fill="#7cb342"/><text x="326" y="53" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="322" y="61" width="196.8" height="16" rx="3" fill="#fff59d"/><text x="326" y="73" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: "こんにちは 田中 さん"</text></svg>
+            <!-- comic:end -->
+            <figcaption>{{payload}} の部分に、入ってきた msg の値が入る</figcaption>
+        </figure>
+
+        <h2>⚙️ 2. Mustache構文の基本</h2>
+        
+        <div class="tip">
+            <p><strong>🧔 Mustache（マスタッシュ）とは?</strong></p>
+            <p>Mustacheは「口ひげ」という意味で、<code>{{ }}</code>の形が口ひげに見えることから名付けられました。
+            シンプルで覚えやすいテンプレート言語です。</p>
+        </div>
+        
+        <div class="mustache-syntax">
+            <h4>📖 Mustache構文一覧</h4>
+            
+            <div class="syntax-item">
+                <code class="syntax-code">{{変数名}}</code>
+                <div class="syntax-desc">
+                    <strong>変数の展開</strong><br>
+                    変数の値を出力します。HTMLエスケープされます。
+                </div>
+            </div>
+            
+            <div class="syntax-item">
+                <code class="syntax-code">{{{変数名}}}</code>
+                <div class="syntax-desc">
+                    <strong>エスケープなし展開</strong><br>
+                    HTMLタグをそのまま出力したい場合に使用。
+                </div>
+            </div>
+            
+            <div class="syntax-item">
+                <code class="syntax-code">{{#配列}} ... {{/配列}}</code>
+                <div class="syntax-desc">
+                    <strong>セクション（繰り返し）</strong><br>
+                    配列の各要素に対して内容を繰り返します。
+                </div>
+            </div>
+            
+            <div class="syntax-item">
+                <code class="syntax-code">{{#条件}} ... {{/条件}}</code>
+                <div class="syntax-desc">
+                    <strong>条件分岐（真の場合）</strong><br>
+                    値がtruthy（真）の場合に内容を出力。
+                </div>
+            </div>
+            
+            <div class="syntax-item">
+                <code class="syntax-code">{{^条件}} ... {{/条件}}</code>
+                <div class="syntax-desc">
+                    <strong>条件分岐（偽の場合）</strong><br>
+                    値がfalsy（偽）または存在しない場合に内容を出力。
+                </div>
+            </div>
+            
+            <div class="syntax-item">
+                <code class="syntax-code">{{! コメント }}</code>
+                <div class="syntax-desc">
+                    <strong>コメント</strong><br>
+                    出力には含まれないコメント。
+                </div>
+            </div>
+            
+            <div class="syntax-item">
+                <code class="syntax-code">{{.}}</code>
+                <div class="syntax-desc">
+                    <strong>現在の要素</strong><br>
+                    配列のループ内で現在の要素を参照。
+                </div>
+            </div>
+        </div>
+        
+        <h3>設定項目</h3>
+
+        <p>Template ノードの設定欄は 1 つのパネルに並ぶ。「構文」と「形式」は名前が紛らわしいが別物で、前者は表示上の色分け、後者は描画方式を決める。</p>
+
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>プロパティ</strong></td><td>描画した結果を書き込む <code>msg</code> のプロパティ。</td><td><code>msg.payload</code></td></tr>
+            <tr><td><strong>構文</strong></td><td>エディター上の構文ハイライト言語。色分け（表示）だけに効き、描画方法は変えない。選べるのは mustache / HTML / JSON / JavaScript / CSS / Markdown / PHP / Python / SQL / YAML / なし。</td><td>mustache</td></tr>
+            <tr><td><strong>形式</strong></td><td>テンプレートの描画方式。「Mustacheテンプレート」は <code>{{プロパティ名}}</code> を値に置き換える。「平文」はテンプレートをそのまま出力する。</td><td>Mustacheテンプレート</td></tr>
+            <tr><td><strong>出力形式</strong></td><td>描画後のデータをどの型で出力するか。「平文」は文字列のまま、「JSON」「YAML」はパースしてオブジェクトにする。</td><td>平文</td></tr>
+            <tr><td><strong>テンプレート</strong></td><td>描画のもとになる本文。Mustache 形式なら <code>{{プロパティ名}}</code> で <code>msg</code> の値を差し込む。</td><td><code>This is the payload: {{payload}} !</code></td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上の表示名。動作には影響しない。</td><td>（空）</td></tr>
+        </table>
+        
+        <h3>🎨 出力形式の違い</h3>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-mustache">文字列</span> Plain text</h4>
+                <p>テンプレートの結果をそのまま文字列として出力</p>
+                <div class="code-block">出力: "Hello, World!"
+型: string</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-json">JSON</span> Parsed JSON</h4>
+                <p>結果をJSONとしてパースしてオブジェクトで出力</p>
+                <div class="code-block">出力: {key: "value"}
+型: object</div>
+            </div>
+            
+            <div class="feature-card">
+                <h4><span class="mode-badge badge-yaml">YAML</span> Parsed YAML</h4>
+                <p>結果をYAMLとしてパースしてオブジェクトで出力</p>
+                <div class="code-block">出力: {key: "value"}
+型: object</div>
+            </div>
+        </div>
+        
+        <h2>🎯 3. 実用的な使用パターン</h2>
+        
+        <div class="important">
+            <p><strong>📥 サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のサンプルフローJSONをコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+            <p>このサンプルフローには、以下で説明する全パターンの実例が含まれています。</p>
+        </div>
+        
+        <details>
+            <summary>📋 サンプルフロー（クリックで展開）</summary>
+            <p style="margin: 10px 0; color: #666;"><small>参照元：NodeREDエディター内サンプルフロー</small></p>
+            <div class="flow-json">
+[
+    {
+        "id": "328b545581935c25",
+        "type": "tab",
+        "label": "template",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "eaf91a6b.a55da8",
+        "type": "comment",
+        "z": "328b545581935c25",
+        "name": "1. Advanced mustache example",
+        "info": "Template node can create a string value using Mustache syntax.",
+        "x": 230,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "61fbfe34.14a02",
+        "type": "inject",
+        "z": "328b545581935c25",
+        "name": "Price of fruits",
+        "props": [
+            {"p": "payload"},
+            {"p": "topic", "vt": "str"}
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "Fruits",
+        "payload": "[{\"name\":\"apple\",\"price\":100},{\"name\":\"orange\",\"price\":80},{\"name\":\"banana\",\"price\":210}]",
+        "payloadType": "json",
+        "x": 230,
+        "y": 140,
+        "wires": [["bf0cb02.d8e4b5"]]
+    },
+    {
+        "id": "bf0cb02.d8e4b5",
+        "type": "template",
+        "z": "328b545581935c25",
+        "name": "価格リスト",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "# Price List of {{topic}}\n\n{{! outputs list of prices }}\n{{#payload}}\n- {{name}}: {{price}}円\n{{/payload}}",
+        "output": "str",
+        "x": 410,
+        "y": 140,
+        "wires": [["153eb0ff.5622df"]]
+    },
+    {
+        "id": "153eb0ff.5622df",
+        "type": "debug",
+        "z": "328b545581935c25",
+        "name": "文字列出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 590,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "fe821493.2e0e28",
+        "type": "comment",
+        "z": "328b545581935c25",
+        "name": "2. Parse result as JSON",
+        "info": "Template node can create JSON output.",
+        "x": 210,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "931f94e8.592cd8",
+        "type": "inject",
+        "z": "328b545581935c25",
+        "name": "Hello World",
+        "props": [
+            {"p": "payload"},
+            {"p": "topic", "vt": "str"}
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "message",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "x": 230,
+        "y": 300,
+        "wires": [["bb2b0dad.b24b5"]]
+    },
+    {
+        "id": "bb2b0dad.b24b5",
+        "type": "template",
+        "z": "328b545581935c25",
+        "name": "JSON template",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "json",
+        "syntax": "mustache",
+        "template": "{\n    \"key\": \"{{topic}}\",\n    \"value\": \"{{payload}}\"\n}",
+        "output": "json",
+        "x": 420,
+        "y": 300,
+        "wires": [["baf2e48.2b97418"]]
+    },
+    {
+        "id": "baf2e48.2b97418",
+        "type": "debug",
+        "z": "328b545581935c25",
+        "name": "JSON出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 590,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "6ad06659.a1e4e8",
+        "type": "comment",
+        "z": "328b545581935c25",
+        "name": "3. Parse result as YAML",
+        "info": "Template node can create YAML output.",
+        "x": 210,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "8d6be9a2.c3fa58",
+        "type": "inject",
+        "z": "328b545581935c25",
+        "name": "Hello World",
+        "props": [
+            {"p": "payload"},
+            {"p": "topic", "vt": "str"}
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "message",
+        "payload": "Hello, World!",
+        "payloadType": "str",
+        "x": 230,
+        "y": 460,
+        "wires": [["69369c3.4a98164"]]
+    },
+    {
+        "id": "69369c3.4a98164",
+        "type": "template",
+        "z": "328b545581935c25",
+        "name": "YAML template",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "yaml",
+        "syntax": "mustache",
+        "template": "key: {{topic}}\nvalue: {{payload}}",
+        "output": "yaml",
+        "x": 420,
+        "y": 460,
+        "wires": [["11fb2934.f5de27"]]
+    },
+    {
+        "id": "11fb2934.f5de27",
+        "type": "debug",
+        "z": "328b545581935c25",
+        "name": "YAML出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 590,
+        "y": 460,
+        "wires": []
+    }
+]
+            </div>
+        </details>
+        
+        <h3>パターン1: 配列のループ処理（価格リスト）</h3>
+        <p><strong>用途:</strong> 配列データをテンプレートで繰り返し展開</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">商品データ</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(Mustache)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="template-demo">
+            <div class="template-demo-row">
+                <div class="template-demo-col">
+                    <h5>📥 入力 (msg.payload)</h5>
+                    <div class="template-input">
+[
+  {"name": "apple", "price": 100},
+  {"name": "orange", "price": 80},
+  {"name": "banana", "price": 210}
+]</div>
+                </div>
+                <div class="template-demo-col">
+                    <h5>📝 テンプレート</h5>
+                    <div class="code-block" style="margin: 0;">
+# Price List of {{topic}}
+
+{{! outputs list of prices }}
+{{#payload}}
+- {{name}}: {{price}}円
+{{/payload}}</div>
+                </div>
+            </div>
+            <div style="margin-top: 15px;">
+                <h5>📤 出力結果</h5>
+                <div class="template-output">
+# Price List of Fruits
+
+- apple: 100円
+- orange: 80円
+- banana: 210円</div>
+            </div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>📌 ポイント:</strong></p>
+            <ul>
+                <li><code>{{#payload}} ... {{/payload}}</code> で配列をループ</li>
+                <li>ループ内では配列要素のプロパティを直接参照できる</li>
+                <li><code>{{! コメント }}</code> は出力に含まれない</li>
+            </ul>
+        </div>
+        
+        <h3>パターン2: JSON出力の生成</h3>
+        <p><strong>用途:</strong> テンプレートからJSONオブジェクトを生成</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">データ</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(JSON出力)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="template-demo">
+            <div class="template-demo-row">
+                <div class="template-demo-col">
+                    <h5>📥 入力</h5>
+                    <div class="template-input">
+msg.topic: "message"
+msg.payload: "Hello, World!"</div>
+                </div>
+                <div class="template-demo-col">
+                    <h5>📝 テンプレート</h5>
+                    <div class="code-block" style="margin: 0;">
+{
+    "key": "{{topic}}",
+    "value": "{{payload}}"
+}</div>
+                </div>
+                <div class="template-demo-col">
+                    <h5>📤 出力（オブジェクト）</h5>
+                    <div class="template-output">
+{
+  key: "message",
+  value: "Hello, World!"
+}
+型: object</div>
+                </div>
+            </div>
+        </div>
+        
+        <p><strong>設定:</strong></p>
+        <div class="code-block">出力形式: Parsed JSON
+
+※ 文字列ではなくJavaScriptオブジェクトとして出力
+※ 後続ノードで obj.key のようにアクセス可能</div>
+        
+        <h3>パターン3: YAML出力の生成</h3>
+        <p><strong>用途:</strong> テンプレートからYAML形式のオブジェクトを生成</p>
+        
+        <div class="node-example">
+            <span class="node node-inject">データ</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(YAML出力)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="template-demo">
+            <div class="template-demo-row">
+                <div class="template-demo-col">
+                    <h5>📝 テンプレート（YAML形式）</h5>
+                    <div class="code-block" style="margin: 0;">
+key: {{topic}}
+value: {{payload}}</div>
+                </div>
+                <div class="template-demo-col">
+                    <h5>📤 出力（オブジェクト）</h5>
+                    <div class="template-output">
+{
+  key: "message",
+  value: "Hello, World!"
+}
+型: object</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>📌 YAMLの利点:</strong></p>
+            <ul>
+                <li>JSONより記述がシンプル（引用符やカンマが不要）</li>
+                <li>複雑なネスト構造が見やすい</li>
+                <li>設定ファイルとの相性が良い</li>
+            </ul>
+        </div>
+        
+        <h3>パターン4: HTMLページの生成</h3>
+        <p><strong>用途:</strong> HTTPレスポンス用のHTMLページを動的に生成</p>
+        
+        <div class="node-example">
+            <span class="node node-http-in">HTTP In</span>
+            <span class="arrow">→</span>
+            <span class="node node-template">Template<br><small>(HTML)</small></span>
+            <span class="arrow">→</span>
+            <span class="node node-http-response">HTTP Response</span>
+        </div>
+        
+        <p><strong>テンプレート例:</strong></p>
+        <div class="code-block">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;{{title}}&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;{{title}}&lt;/h1&gt;
+    &lt;p&gt;現在時刻: {{timestamp}}&lt;/p&gt;
+    &lt;ul&gt;
+    {{#items}}
+        &lt;li&gt;{{name}}: {{value}}&lt;/li&gt;
+    {{/items}}
+    {{^items}}
+        &lt;li&gt;データがありません&lt;/li&gt;
+    {{/items}}
+    &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+        
+        <h3>パターン5: 条件分岐の使用</h3>
+        <p><strong>用途:</strong> 値の有無や真偽による出力内容の切り替え</p>
+        
+        <div class="template-demo">
+            <div class="template-demo-row">
+                <div class="template-demo-col">
+                    <h5>📝 テンプレート</h5>
+                    <div class="code-block" style="margin: 0;">
+ステータス: {{#active}}稼働中{{/active}}{{^active}}停止中{{/active}}
+
+{{#error}}
+⚠️ エラー: {{error}}
+{{/error}}
+{{^error}}
+✅ 正常に動作しています
+{{/error}}</div>
+                </div>
+                <div class="template-demo-col">
+                    <h5>📤 出力例（error無し）</h5>
+                    <div class="template-output">
+ステータス: 稼働中
+
+✅ 正常に動作しています</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tip">
+            <p><strong>📌 条件分岐のポイント:</strong></p>
+            <ul>
+                <li><code>{{#変数}}</code>: 変数がtruthy（真）の場合に表示</li>
+                <li><code>{{^変数}}</code>: 変数がfalsy（偽）または未定義の場合に表示</li>
+                <li>空配列 <code>[]</code> はfalsyとして扱われる</li>
+            </ul>
+        </div>
+        
+        <h2>🏋️ 4. 実践演習</h2>
+        
+        <div class="exercise">
+            <h3>演習1: シンプルな挨拶文<span class="difficulty difficulty-easy">初級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>名前を受け取って「こんにちは、〇〇さん！」という挨拶文を生成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 受け取った名前から、決まった形式の挨拶文を組み立てる場面で使います。</p>
+            
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>Inject、Template、Debugノードを使用</li>
+                <li>入力: msg.payload = "田中"</li>
+                <li>出力: "こんにちは、田中さん！"</li>
+            </ul>
+            
+            <p><strong>📊 期待される動作:</strong></p>
+            <ul>
+                <li>Injectをクリック → デバッグに挨拶文が表示</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Injectノードの設定:</strong></p>
+                <ul>
+                    <li>msg.payload: 文字列 "田中"</li>
+                </ul>
+                <p><strong>Templateノードの設定:</strong></p>
+                <ul>
+                    <li>テンプレート: <code>こんにちは、{{payload}}さん！</code></li>
+                    <li>出力形式: 文字列</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "template_node_guide_tab_1",
+        "type": "tab",
+        "label": "template_node_guide 例2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex1_inject",
+        "type": "inject",
+        "z": "template_node_guide_tab_1",
+        "name": "名前入力",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "田中",
+        "payloadType": "str",
+        "x": 160,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_template"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_template",
+        "type": "template",
+        "z": "template_node_guide_tab_1",
+        "name": "挨拶文",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "こんにちは、{{payload}}さん！",
+        "output": "str",
+        "x": 330,
+        "y": 100,
+        "wires": [
+            [
+                "ex1_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex1_debug",
+        "type": "debug",
+        "z": "template_node_guide_tab_1",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 490,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: 商品リストの生成<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>商品の配列データから、番号付きリストを生成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 複数商品の名前と価格を、見出し付きの一覧テキストにまとめる場面で使います。</p>
+            
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>入力: [{"name": "りんご", "price": 150}, {"name": "みかん", "price": 100}, {"name": "ぶどう", "price": 300}]</li>
+                <li>出力形式:<br>
+                    【商品リスト】<br>
+                    ・りんご: 150円<br>
+                    ・みかん: 100円<br>
+                    ・ぶどう: 300円</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Templateノードの設定:</strong></p>
+                <ul>
+                    <li><code>{{#payload}} ... {{/payload}}</code> で配列をループ</li>
+                    <li>ループ内で <code>{{name}}</code> と <code>{{price}}</code> を参照</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "template_node_guide_tab_2",
+        "type": "tab",
+        "label": "template_node_guide 例3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex2_inject",
+        "type": "inject",
+        "z": "template_node_guide_tab_2",
+        "name": "商品データ",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "[{\"name\":\"りんご\",\"price\":150},{\"name\":\"みかん\",\"price\":100},{\"name\":\"ぶどう\",\"price\":300}]",
+        "payloadType": "json",
+        "x": 170,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_template"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_template",
+        "type": "template",
+        "z": "template_node_guide_tab_2",
+        "name": "リスト生成",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "【商品リスト】\n{{#payload}}\n・{{name}}: {{price}}円\n{{/payload}}",
+        "output": "str",
+        "x": 350,
+        "y": 100,
+        "wires": [
+            [
+                "ex2_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex2_debug",
+        "type": "debug",
+        "z": "template_node_guide_tab_2",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 510,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: センサーデータのJSON変換<span class="difficulty difficulty-medium">中級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>センサーから受け取ったデータをJSON形式に変換して出力してください。</p>
+            <p><strong>💼 使いどころ:</strong> 測定した数値と機器名を、後続処理で扱えるひとつのオブジェクトにまとめる場面で使います。</p>
+            
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>入力: msg.topic = "sensor01", msg.payload = 25.5</li>
+                <li>出力: {"device": "sensor01", "temperature": 25.5, "unit": "℃"}</li>
+                <li>出力形式: オブジェクト（Parsed JSON）</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>Templateノードの設定:</strong></p>
+                <ul>
+                    <li>形式: JSON</li>
+                    <li>出力形式: Parsed JSON</li>
+                    <li>テンプレートでJSONを構築</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "template_node_guide_tab_3",
+        "type": "tab",
+        "label": "template_node_guide 例4",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex3_inject",
+        "type": "inject",
+        "z": "template_node_guide_tab_3",
+        "name": "センサーデータ",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "sensor01",
+        "payload": "25.5",
+        "payloadType": "num",
+        "x": 180,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_template"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_template",
+        "type": "template",
+        "z": "template_node_guide_tab_3",
+        "name": "JSON変換",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "json",
+        "syntax": "mustache",
+        "template": "{\n    \"device\": \"{{topic}}\",\n    \"temperature\": {{payload}},\n    \"unit\": \"℃\"\n}",
+        "output": "json",
+        "x": 360,
+        "y": 100,
+        "wires": [
+            [
+                "ex3_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex3_debug",
+        "type": "debug",
+        "z": "template_node_guide_tab_3",
+        "name": "結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "x": 510,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 条件付きHTMLレポート<span class="difficulty difficulty-hard">上級</span></h3>
+            
+            <p><strong>📝 課題:</strong></p>
+            <p>センサーデータの状態に応じて、異なる表示を行うHTMLレポートを生成してください。</p>
+            <p><strong>💼 使いどころ:</strong> 状態や警告の有無によって表示内容を切り替える、HTML形式のレポートを組み立てる場面で使います。</p>
+            
+            <p><strong>🎯 要求仕様:</strong></p>
+            <ul>
+                <li>入力: {status: "active", temperature: 28, alerts: ["高温警告", "湿度注意"]}</li>
+                <li>statusがactiveなら「🟢 稼働中」、そうでなければ「🔴 停止中」</li>
+                <li>alertsがあれば警告リストを表示、なければ「異常なし」</li>
+                <li>HTML形式で出力</li>
+            </ul>
+            
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>条件分岐の使い方:</strong></p>
+                <ul>
+                    <li><code>{{#status}}...{{/status}}</code>: statusがtruthyの場合</li>
+                    <li><code>{{^status}}...{{/status}}</code>: statusがfalsyの場合</li>
+                    <li>文字列 "active" はtruthyとして扱われる</li>
+                    <li>空配列 [] はfalsyとして扱われる</li>
+                </ul>
+                <p><strong>statusの判定:</strong></p>
+                <ul>
+                    <li>Changeノードでstatusが"active"かどうかをブール値に変換すると判定しやすい</li>
+                    <li>または、statusの値をそのまま表示する方法でも可</li>
+                </ul>
+            </details>
+            
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">
+[
+    {
+        "id": "template_node_guide_tab_4",
+        "type": "tab",
+        "label": "template_node_guide 例5",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ex4_inject",
+        "type": "inject",
+        "z": "template_node_guide_tab_4",
+        "name": "センサー状態",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"status\":\"active\",\"temperature\":28,\"alerts\":[\"高温警告\",\"湿度注意\"]}",
+        "payloadType": "json",
+        "x": 180,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_change"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_change",
+        "type": "change",
+        "z": "template_node_guide_tab_4",
+        "name": "状態判定",
+        "rules": [
+            {
+                "t": "set",
+                "p": "isActive",
+                "pt": "msg",
+                "to": "$$.payload.status = \"active\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 360,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_template"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_template",
+        "type": "template",
+        "z": "template_node_guide_tab_4",
+        "name": "HTMLレポート",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "mustache",
+        "template": "&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;センサーレポート&lt;/title&gt;\n    &lt;style&gt;\n        body { font-family: sans-serif; padding: 20px; }\n        .status { font-size: 24px; margin: 20px 0; }\n        .alert { color: red; }\n        .ok { color: green; }\n    &lt;/style&gt;\n&lt;/head&gt;\n&lt;body&gt;\n    &lt;h1&gt;📊 センサーレポート&lt;/h1&gt;\n    \n    &lt;div class=\"status\"&gt;\n        {{#isActive}}🟢 稼働中{{/isActive}}\n        {{^isActive}}🔴 停止中{{/isActive}}\n    &lt;/div&gt;\n    \n    &lt;p&gt;温度: {{payload.temperature}}℃&lt;/p&gt;\n    \n    &lt;h2&gt;アラート&lt;/h2&gt;\n    {{#payload.alerts.length}}\n    &lt;ul class=\"alert\"&gt;\n        {{#payload.alerts}}\n        &lt;li&gt;⚠️ {{.}}&lt;/li&gt;\n        {{/payload.alerts}}\n    &lt;/ul&gt;\n    {{/payload.alerts.length}}\n    {{^payload.alerts.length}}\n    &lt;p class=\"ok\"&gt;✅ 異常なし&lt;/p&gt;\n    {{/payload.alerts.length}}\n&lt;/body&gt;\n&lt;/html&gt;",
+        "output": "str",
+        "x": 540,
+        "y": 100,
+        "wires": [
+            [
+                "ex4_debug"
+            ]
+        ]
+    },
+    {
+        "id": "ex4_debug",
+        "type": "debug",
+        "z": "template_node_guide_tab_4",
+        "name": "HTML出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 710,
+        "y": 100,
+        "wires": []
+    }
+]
+                </div>
+            </details>
+        </div>
+        
+        <h2>🎓 5. まとめ</h2>
+        
+        <div class="important">
+            <h3>Templateノードの重要ポイント</h3>
+            <ul>
+                <li>✅ <strong>Mustache構文</strong>: <code>{{変数}}</code> でデータを埋め込み</li>
+                <li>✅ <strong>配列のループ</strong>: <code>{{#配列}} ... {{/配列}}</code> で繰り返し</li>
+                <li>✅ <strong>条件分岐</strong>: <code>{{#条件}}</code>（真）と <code>{{^条件}}</code>（偽）</li>
+                <li>✅ <strong>出力形式</strong>: 文字列、Parsed JSON、Parsed YAMLから選択</li>
+                <li>✅ <strong>HTMLエスケープ</strong>: <code>{{変数}}</code> は自動エスケープ、<code>{{{変数}}}</code> は生出力</li>
+                <li>✅ <strong>コメント</strong>: <code>{{! コメント }}</code> は出力に含まれない</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <h3>⚠️ よくある間違い</h3>
+            <ul>
+                <li><strong>閉じタグの忘れ</strong>: <code>{{#section}}</code> には必ず <code>{{/section}}</code> が必要</li>
+                <li><strong>JSON構文エラー</strong>: Parsed JSON出力時、テンプレートが正しいJSONである必要</li>
+                <li><strong>プロパティ名の誤り</strong>: <code>{{paylod}}</code>（typo）などに注意</li>
+                <li><strong>ネストの参照</strong>: <code>{{payload.data.value}}</code> のようにドット記法で参照</li>
+                <li><strong>空配列の扱い</strong>: 空配列 <code>[]</code> はfalsyとして扱われる</li>
+                <li><strong>数値のJSON出力</strong>: 数値は引用符なしで出力（<code>{{value}}</code> not <code>"{{value}}"</code>）</li>
+            </ul>
+        </div>
+        
+        <div class="tip">
+            <h3>📚 次のステップ</h3>
+            <p>Templateノードをマスターしたら、以下のノードも学んでみましょう:</p>
+            <ul>
+                <li><strong>Changeノード</strong>: データの変換・移動</li>
+                <li><strong>Functionノード</strong>: より複雑なテンプレート処理</li>
+                <li><strong>HTTP In/Responseノード</strong>: Webページの動的生成</li>
+                <li><strong>JSONノード</strong>: JSON文字列とオブジェクトの相互変換</li>
+            </ul>
+        </div>
+        
+        <h2>🔧 6. トラブルシューティング</h2>
+        
+        <h3>よくある問題と解決方法</h3>
+        
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>変数が展開されない</td>
+                <td>プロパティ名の誤り</td>
+                <td>Debugノードで実際のプロパティ名を確認</td>
+            </tr>
+            <tr>
+                <td>配列がループしない</td>
+                <td>セクション構文の誤り</td>
+                <td><code>{{#array}}...{{/array}}</code> の形式を確認</td>
+            </tr>
+            <tr>
+                <td>JSON出力でエラー</td>
+                <td>テンプレートが不正なJSON</td>
+                <td>JSONバリデーターでテンプレートを検証</td>
+            </tr>
+            <tr>
+                <td>HTMLタグが表示される</td>
+                <td>エスケープされている</td>
+                <td><code>{{{変数}}}</code>（三重括弧）を使用</td>
+            </tr>
+            <tr>
+                <td>条件分岐が動かない</td>
+                <td>truthy/falsyの誤解</td>
+                <td>空文字列、0、null、undefinedはfalsy</td>
+            </tr>
+            <tr>
+                <td>ネストしたデータにアクセスできない</td>
+                <td>参照方法の誤り</td>
+                <td><code>{{object.property}}</code> のドット記法を使用</td>
+            </tr>
+        </table>
+        
+        <h2>💡 7. 実務での活用例</h2>
+        
+        <h3>ケース1: メール本文の生成</h3>
+        <div class="code-block">センサーアラートデータ
+↓
+Templateノード
+↓
+件名: [{{severity}}] {{sensor_name}}のアラート
+本文:
+{{sensor_name}}で異常を検知しました。
+
+日時: {{timestamp}}
+値: {{value}} {{unit}}
+閾値: {{threshold}} {{unit}}
+
+{{#details}}
+詳細: {{.}}
+{{/details}}
+
+※ アラートメールの動的生成</div>
+        
+        <h3>ケース2: REST APIレスポンスの整形</h3>
+        <div class="code-block">HTTP In（GET /api/status）
+↓
+データ取得処理
+↓
+Templateノード（Parsed JSON）
+{
+    "status": "{{status}}",
+    "timestamp": "{{timestamp}}",
+    "data": {
+        "temperature": {{temp}},
+        "humidity": {{humid}}
+    }
+}
+↓
+HTTP Response
+
+※ 構造化されたAPIレスポンスの生成</div>
+        
+        <h3>ケース3: ダッシュボードHTML生成</h3>
+        <div class="code-block">複数センサーデータ
+↓
+Templateノード（HTML）
+&lt;div class="dashboard"&gt;
+    {{#sensors}}
+    &lt;div class="sensor-card"&gt;
+        &lt;h3&gt;{{name}}&lt;/h3&gt;
+        &lt;p class="value"&gt;{{value}} {{unit}}&lt;/p&gt;
+        &lt;p class="status {{status}}"&gt;{{statusText}}&lt;/p&gt;
+    &lt;/div&gt;
+    {{/sensors}}
+&lt;/div&gt;
+↓
+HTTP Response
+
+※ 動的なダッシュボードページの生成</div>
+        
+        <h3>ケース4: 設定ファイルの生成</h3>
+        <div class="code-block">設定パラメータ
+↓
+Templateノード（YAML出力）
+server:
+  host: {{host}}
+  port: {{port}}
+  
+database:
+  connection: {{db_connection}}
+  pool_size: {{pool_size}}
+
+logging:
+  level: {{log_level}}
+  {{#log_file}}
+  file: {{log_file}}
+  {{/log_file}}
+↓
+ファイル書き込み
+
+※ 設定ファイルの動的生成</div>
+        
+        <h2>📖 8. Mustache構文詳細リファレンス</h2>
+        
+        <h3>基本構文</h3>
+        <table>
+            <tr>
+                <th>構文</th>
+                <th>説明</th>
+                <th>例</th>
+            </tr>
+            <tr>
+                <td><code>{{変数}}</code></td>
+                <td>変数展開（HTMLエスケープあり）</td>
+                <td><code>{{name}}</code> → "田中"</td>
+            </tr>
+            <tr>
+                <td><code>{{{変数}}}</code></td>
+                <td>変数展開（HTMLエスケープなし）</td>
+                <td><code>{{{html}}}</code> → "&lt;b&gt;太字&lt;/b&gt;"</td>
+            </tr>
+            <tr>
+                <td><code>{{.}}</code></td>
+                <td>現在のコンテキスト</td>
+                <td>配列ループ内で要素自体を参照</td>
+            </tr>
+            <tr>
+                <td><code>{{obj.prop}}</code></td>
+                <td>ネストしたプロパティ</td>
+                <td><code>{{user.name}}</code></td>
+            </tr>
+        </table>
+        
+        <h3>セクション構文</h3>
+        <table>
+            <tr>
+                <th>構文</th>
+                <th>説明</th>
+                <th>用途</th>
+            </tr>
+            <tr>
+                <td><code>{{#section}}...{{/section}}</code></td>
+                <td>セクション（真の場合/配列ループ）</td>
+                <td>条件表示、配列の繰り返し</td>
+            </tr>
+            <tr>
+                <td><code>{{^section}}...{{/section}}</code></td>
+                <td>反転セクション（偽の場合）</td>
+                <td>デフォルト表示、空配列時の処理</td>
+            </tr>
+            <tr>
+                <td><code>{{! comment }}</code></td>
+                <td>コメント</td>
+                <td>出力に含まれないメモ</td>
+            </tr>
+        </table>
+        
+        <h3>truthy/falsyの判定</h3>
+        <table>
+            <tr>
+                <th>値</th>
+                <th>判定</th>
+                <th>{{#section}}の動作</th>
+            </tr>
+            <tr>
+                <td>true</td>
+                <td>truthy</td>
+                <td>内容を表示</td>
+            </tr>
+            <tr>
+                <td>false</td>
+                <td>falsy</td>
+                <td>内容を非表示</td>
+            </tr>
+            <tr>
+                <td>"文字列"</td>
+                <td>truthy</td>
+                <td>内容を表示</td>
+            </tr>
+            <tr>
+                <td>""（空文字列）</td>
+                <td>falsy</td>
+                <td>内容を非表示</td>
+            </tr>
+            <tr>
+                <td>[1,2,3]（配列）</td>
+                <td>truthy</td>
+                <td>各要素でループ</td>
+            </tr>
+            <tr>
+                <td>[]（空配列）</td>
+                <td>falsy</td>
+                <td>内容を非表示</td>
+            </tr>
+            <tr>
+                <td>null / undefined</td>
+                <td>falsy</td>
+                <td>内容を非表示</td>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>falsy</td>
+                <td>内容を非表示</td>
+            </tr>
+        </table>
+        
+        <h2>🔗 9. 追加リソース</h2>
+        
+        <ul>
+            <li><a href="https://nodered.org/docs/user-guide/nodes#template" target="_blank">Node-RED公式ドキュメント: Templateノード</a></li>
+            <li><a href="http://mustache.github.io/mustache.5.html" target="_blank">Mustache公式ドキュメント</a></li>
+            <li><a href="https://cookbook.nodered.org/" target="_blank">Node-RED Cookbook</a></li>
+            <li><a href="https://jsonlint.com/" target="_blank">JSONLint（JSONバリデーター）</a></li>
+        </ul>
+        
+        <hr>
+        
+        <p style="text-align: center; color: #999; margin-top: 40px;">
+            <small>このガイドが役に立ちましたら、実際のプロジェクトで練習してみてください!<br>
+            Templateノードはテキスト生成の強力なツールです。</small><br>
+            <small>参照元：NodeREDエディター内サンプルフロー</small>
+        </p>
+    </div>
+    
+    <script>
+        // ページ読み込み時にコピーボタンを追加
+        document.addEventListener('DOMContentLoaded', function() {
+            var codeBlocks = document.querySelectorAll('.flow-json');
+            
+            codeBlocks.forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    }).catch(function(err) {
+                        console.error('コピーに失敗しました:', err);
+                        button.textContent = 'エラー';
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                        }, 2000);
+                    });
+                });
+                
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED HTML ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+        /* 折り返せない長い文字列（URL や JSON）が、狭い画面でページを横に広げないようにする */
+        @media (max-width: 640px) {
+            .container { overflow-wrap: break-word; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED HTML ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+        
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. 設定詳細</a></li>
+                <li><a href="#section3">3. CSSセレクタの基本</a></li>
+                <li><a href="#section4">4. 実用的な使用パターン</a></li>                <li><a href="#section5">5. 演習問題</a></li>
+                <li><a href="#section6">6. まとめ</a></li>
+                <li><a href="#section7">7. 実務活用例</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">1. 概要</h2>
+        
+        <p><strong>HTML ノード</strong>は、HTMLドキュメントから特定の要素を抽出するノードです。CSSセレクタを使って、Webページから必要なデータを取り出す「Webスクレイピング」に使用します。</p>
+        
+        <p><strong>本から特定の章を探すことに例えると</strong>：HTML ノードは本の目次を使って特定の章を探すようなものです。「第3章」「著者紹介」など、目的の部分をピンポイントで取り出せます。</p>
+        
+        <div class="node-example">
+            <span class="node node-http-request">HTTP Request</span>
+            <span class="arrow">→</span>
+            <span class="node node-html">HTML</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">Debug</span>
+        </div>
+        
+        <div class="tip">
+            <p><strong>ポイント:</strong></p>
+            <ul>
+                <li>CSSセレクタでHTML要素を指定</li>
+                <li>複数の要素がマッチした場合は、既定の設定では配列で出力</li>
+                <li>Webスクレイピングの基本ツール</li>
+                <li>テキストだけでなく属性値も取得可能</li>
+            </ul>
+        </div>
+        
+        <h3>動作を図で見る</h3>
+        <p>html ノードは、HTML の文字列から、セレクタで指定した要素を取り出します。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin html-basic -->
+            <svg class="comic" viewBox="0 0 560 130" role="img" aria-label="html ノードで「セレクタ」に li を指定すると、HTML の中から li 要素の中身を取り出し、配列にして送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mhtmk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mhtmr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mhtmg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mhtmb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mhtmo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="8" y="30" width="119.0" height="90" rx="5" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><rect x="8" y="30" width="119.0" height="18" rx="5" fill="#90a4ae"/><rect x="8" y="42" width="119.0" height="6" fill="#90a4ae"/><text x="16" y="43" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">入ってくる msg</text><text x="16" y="63" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: "&lt;ul&gt;</text><text x="16" y="80" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre"> &lt;li&gt;りんご&lt;/li&gt;</text><text x="16" y="97" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre"> &lt;li&gt;みかん&lt;/li&gt;</text><text x="16" y="114" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">&lt;/ul&gt;"</text><path d="M127.0 75.0 C168.5 75.0 168.5 75.0 210.0 75.0" fill="none" stroke="#999" stroke-width="2"/><rect x="215.0" y="55.0" width="100" height="40" rx="6" fill="#DEBD5C" stroke="#999" stroke-width="1.5"/><rect x="215.0" y="55.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M223.0 71.0 q2.5 -3.5 5 0 M232.0 71.0 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M225.0 77.0 Q230.0 83.0 235.0 77.0" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="280.0" y="79.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">html</text><rect x="210.0" y="70.0" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="310.0" y="70.0" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M320.0 75.0 C337.5 75.0 337.5 75.0 355.0 75.0" fill="none" stroke="#999" stroke-width="2"/><rect x="355.0" y="30" width="90.4" height="90" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="355.0" y="30" width="90.4" height="18" rx="5" fill="#7cb342"/><rect x="355.0" y="42" width="90.4" height="6" fill="#7cb342"/><text x="363.0" y="43" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><text x="363.0" y="63" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: [</text><rect x="359.0" y="68" width="82.4" height="16" rx="3" fill="#fff59d"/><text x="363.0" y="80" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">  "りんご",</text><rect x="359.0" y="85" width="82.4" height="16" rx="3" fill="#fff59d"/><text x="363.0" y="97" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">  "みかん"</text><text x="363.0" y="114" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">]</text><text x="265" y="105" font-size="10" fill="#666" text-anchor="middle" font-weight="normal">セレクタ：li</text></svg>
+            <!-- comic:end -->
+            <figcaption>セレクタに合う要素の中身が、配列になって出てくる</figcaption>
+        </figure>
+
+        <h2 id="section2">2. 設定詳細</h2>
+        
+        <h3>主要プロパティ</h3>
+        <p>エディターは上から順に、入力 HTML の取得元、抽出方法、出力先を指定する欄が並ぶ。</p>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>プロパティ</strong></td><td>解析する HTML が入っている入力プロパティ。msg のどこに HTML 文字列があるかを指す</td><td>msg.payload</td></tr>
+            <tr><td><strong>抽出する要素</strong></td><td>取り出したい部分を指す CSS セレクタ（<code>h1</code>、<code>.title</code> など）。次章で詳しく解説する</td><td>（空）</td></tr>
+            <tr><td><strong>出力</strong></td><td>マッチした要素から何を取り出すか。下の「出力の種類」から選ぶ</td><td>要素内のHTML</td></tr>
+            <tr><td><strong>配列化した1つのメッセージ／要素毎の複数のメッセージ</strong></td><td>「出力」欄の下にあるセレクタ。複数の要素がマッチしたとき、結果を1つの配列にまとめて1メッセージで送るか、要素ごとに分けて複数メッセージで送るかを切り替える</td><td>配列化した1つのメッセージ</td></tr>
+            <tr><td><strong>対象</strong></td><td>抽出結果を書き込む出力先プロパティ</td><td>msg.payload</td></tr>
+            <tr><td><strong>HTMLコンテンツのプロパティ名</strong></td><td>「出力」で「要素やHTMLコンテンツの属性オブジェクト」を選んだときだけ表示される。属性に加えて要素内の HTML 本文を格納するキー名（接頭辞）</td><td>_</td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上のノード表示名</td><td>（空）</td></tr>
+        </table>
+
+        <h3>「出力」の種類</h3>
+        <p>「出力」セレクタで選べる4つの取り出し方。例は <code>&lt;p class="lead"&gt;&lt;b&gt;太字&lt;/b&gt;テキスト&lt;/p&gt;</code> の <code>p</code> 要素を抽出した場合を示す。</p>
+        <table>
+            <tr><th>選択肢</th><th>説明</th><th>例</th></tr>
+            <tr><td><strong>要素内のHTML</strong></td><td>マッチした要素の内側の HTML をそのまま返す</td><td>&lt;b&gt;太字&lt;/b&gt;テキスト</td></tr>
+            <tr><td><strong>要素のテキストのみ</strong></td><td>タグを除いたテキストだけを返す</td><td>太字テキスト</td></tr>
+            <tr><td><strong>要素の全ての属性</strong></td><td>要素が持つ属性をオブジェクトにまとめて返す</td><td><code>{ "class": "lead" }</code></td></tr>
+            <tr><td><strong>要素やHTMLコンテンツの属性オブジェクト</strong></td><td>属性オブジェクトに要素内の HTML 本文も加える（本文は「HTMLコンテンツのプロパティ名」で指定したキーに入る）</td><td><code>{ "class": "lead", "_": "&lt;b&gt;太字&lt;/b&gt;テキスト" }</code></td></tr>
+        </table>
+        
+        <h2 id="section3">3. CSSセレクタの基本</h2>
+        
+        <h3>基本セレクタ</h3>
+        <table>
+            <tr><th>セレクタ</th><th>説明</th><th>例</th></tr>
+            <tr><td><code>要素名</code></td><td>タグ名で選択</td><td><code>p</code>, <code>div</code>, <code>a</code></td></tr>
+            <tr><td><code>.クラス名</code></td><td>class属性で選択</td><td><code>.article</code>, <code>.title</code></td></tr>
+            <tr><td><code>#ID</code></td><td>id属性で選択</td><td><code>#header</code>, <code>#main</code></td></tr>
+            <tr><td><code>[属性]</code></td><td>属性の有無で選択</td><td><code>[href]</code>, <code>[data-id]</code></td></tr>
+            <tr><td><code>[属性=値]</code></td><td>属性値で選択</td><td><code>[type="text"]</code></td></tr>
+        </table>
+        
+        <h3>組み合わせセレクタ</h3>
+        <table>
+            <tr><th>セレクタ</th><th>説明</th><th>例</th></tr>
+            <tr><td><code>A B</code></td><td>Aの子孫のB</td><td><code>div p</code>（div内の全p）</td></tr>
+            <tr><td><code>A > B</code></td><td>Aの直接の子のB</td><td><code>ul > li</code>（ulの直下のli）</td></tr>
+            <tr><td><code>A, B</code></td><td>AまたはB</td><td><code>h1, h2</code>（h1とh2両方）</td></tr>
+            <tr><td><code>A.class</code></td><td>Aでクラスがclass</td><td><code>p.intro</code></td></tr>
+        </table>
+        
+        <h3>便利なセレクタ</h3>
+        <div class="code-block">/* n番目の要素 */
+li:nth-child(1)      /* 1番目のli */
+li:nth-child(odd)    /* 奇数番目のli */
+li:first-child       /* 最初のli */
+li:last-child        /* 最後のli */
+
+/* 属性の部分一致 */
+[href^="https"]      /* httpsで始まる */
+[href$=".pdf"]       /* .pdfで終わる */
+[href*="example"]    /* exampleを含む */</div>
+        
+        <h2 id="section4">4. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のフローJSON（公式サンプルフロー、または応用フロー）をコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+        </div>
+
+        <h3>公式サンプルフロー</h3>
+        <p>最初のサンプルフローは、Node-RED本体に同梱されている公式サンプル4つ（CSS セレクタで要素を配列として取り出す例、メッセージ列として取り出す例、セレクタを msg で渡す例、取り出した列を join でつなげる例）を1つのタブにまとめ、名前の無かった inject ノードと debug ノードに日本語の名前を付けたものです。エディタの <strong>メニュー → 読み込み → サンプル → node-red → parser → html</strong> からも、元のフローを開けます。</p>
+        <details>
+            <summary>📥 公式サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "b7b0d9c4bd4d50c9",
+        "type": "tab",
+        "label": "html",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "8c5224a6.201b88",
+        "type": "inject",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "例1: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 220,
+        "y": 180,
+        "wires": [
+            [
+                "d6c67e51.0d709"
+            ]
+        ]
+    },
+    {
+        "id": "d6c67e51.0d709",
+        "type": "template",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "HTML text",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "plain",
+        "template": "&lt;html>\n    &lt;head>\n        &lt;title>List of Fruits&lt;/title>\n    &lt;/head>\n    &lt;body>\n        &lt;ul>\n            &lt;li class=\"Item\">Apple&lt;/li>\n            &lt;li class=\"Item\">Orange&lt;/li>\n            &lt;li class=\"Item\">Banana&lt;/li>\n        &lt;/ul>\n    &lt;/body>\n&lt;/html>\n",
+        "output": "str",
+        "x": 390,
+        "y": 180,
+        "wires": [
+            [
+                "599a1155.61a5c"
+            ]
+        ]
+    },
+    {
+        "id": "b0d5cd89.338df",
+        "type": "comment",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "Extract array of HTML element by CSS selector",
+        "info": "HTML node can be used to extract elements in HTML document as an array using CSS selector.",
+        "x": 280,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "599a1155.61a5c",
+        "type": "html",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": ".Item",
+        "ret": "html",
+        "as": "single",
+        "x": 550,
+        "y": 180,
+        "wires": [
+            [
+                "942b23d1.cce09"
+            ]
+        ]
+    },
+    {
+        "id": "942b23d1.cce09",
+        "type": "debug",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "例1: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 710,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "a44973e8.6319b",
+        "type": "inject",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "例2: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 220,
+        "y": 360,
+        "wires": [
+            [
+                "de1b012e.96ec3"
+            ]
+        ]
+    },
+    {
+        "id": "de1b012e.96ec3",
+        "type": "template",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "HTML text",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "plain",
+        "template": "&lt;html>\n    &lt;head>\n        &lt;title>List of Fruits&lt;/title>\n    &lt;/head>\n    &lt;body>\n        &lt;ul>\n            &lt;li class=\"Item\">Apple&lt;/li>\n            &lt;li class=\"Item\">Orange&lt;/li>\n            &lt;li class=\"Item\">Banana&lt;/li>\n        &lt;/ul>\n    &lt;/body>\n&lt;/html>\n",
+        "output": "str",
+        "x": 390,
+        "y": 360,
+        "wires": [
+            [
+                "cee70712.6f3538"
+            ]
+        ]
+    },
+    {
+        "id": "99e32bc7.c8e508",
+        "type": "comment",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "Extract sequence of HTML element by CSS selector",
+        "info": "HTML node can be used to extract elements in HTML document as a messege sequence using CSS selector.",
+        "x": 290,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "cee70712.6f3538",
+        "type": "html",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": ".Item",
+        "ret": "html",
+        "as": "multi",
+        "x": 550,
+        "y": 360,
+        "wires": [
+            [
+                "17f25482.d4b56b"
+            ]
+        ]
+    },
+    {
+        "id": "17f25482.d4b56b",
+        "type": "debug",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "例2: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 710,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "653ce9aa.b6a1c8",
+        "type": "inject",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "例3: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 220,
+        "y": 560,
+        "wires": [
+            [
+                "52a16f7f.447d8"
+            ]
+        ]
+    },
+    {
+        "id": "52a16f7f.447d8",
+        "type": "template",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "HTML text",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "plain",
+        "template": "&lt;html>\n    &lt;head>\n        &lt;title>List of Fruits&lt;/title>\n    &lt;/head>\n    &lt;body>\n        &lt;ul>\n            &lt;li class=\"Item\">Apple&lt;/li>\n            &lt;li class=\"Item\">Orange&lt;/li>\n            &lt;li class=\"Item\">Banana&lt;/li>\n        &lt;/ul>\n    &lt;/body>\n&lt;/html>\n",
+        "output": "str",
+        "x": 390,
+        "y": 560,
+        "wires": [
+            [
+                "a52319c3.89b008"
+            ]
+        ]
+    },
+    {
+        "id": "8bc35379.31d99",
+        "type": "comment",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "Extract array of HTML element by CSS selector specified in message",
+        "info": "CSS selector for HTML node can be specified by `select` property of input message.",
+        "x": 350,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "9c49de8a.bad25",
+        "type": "html",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": "",
+        "ret": "html",
+        "as": "single",
+        "x": 730,
+        "y": 560,
+        "wires": [
+            [
+                "d4f4b987.278a68"
+            ]
+        ]
+    },
+    {
+        "id": "d4f4b987.278a68",
+        "type": "debug",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "例3: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 890,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "a52319c3.89b008",
+        "type": "change",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "select",
+                "pt": "msg",
+                "to": ".Item",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 560,
+        "y": 560,
+        "wires": [
+            [
+                "9c49de8a.bad25"
+            ]
+        ]
+    },
+    {
+        "id": "66cff4ee.f2761c",
+        "type": "inject",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "例4: 実行",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 220,
+        "y": 760,
+        "wires": [
+            [
+                "2baaf6bf.0a02ca"
+            ]
+        ]
+    },
+    {
+        "id": "2baaf6bf.0a02ca",
+        "type": "template",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "HTML text",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "plain",
+        "template": "&lt;html>\n    &lt;head>\n        &lt;title>List of Fruits&lt;/title>\n    &lt;/head>\n    &lt;body>\n        &lt;ul>\n            &lt;li class=\"Item\">Apple&lt;/li>\n            &lt;li class=\"Item\">Orange&lt;/li>\n            &lt;li class=\"Item\">Banana&lt;/li>\n        &lt;/ul>\n    &lt;/body>\n&lt;/html>\n",
+        "output": "str",
+        "x": 390,
+        "y": 760,
+        "wires": [
+            [
+                "bbb22e6b.0fa25"
+            ]
+        ]
+    },
+    {
+        "id": "a57d35d0.8aa538",
+        "type": "comment",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "Join extracted  sequence of HTML element using join node",
+        "info": "Message sequence extracted by HTML node can be combined using join node.",
+        "x": 310,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "bbb22e6b.0fa25",
+        "type": "html",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": ".Item",
+        "ret": "html",
+        "as": "multi",
+        "x": 550,
+        "y": 760,
+        "wires": [
+            [
+                "bd01ca4.966ad38"
+            ]
+        ]
+    },
+    {
+        "id": "4d2616a8.84de88",
+        "type": "debug",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "例4: 結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 850,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "bd01ca4.966ad38",
+        "type": "join",
+        "z": "b7b0d9c4bd4d50c9",
+        "name": "",
+        "mode": "custom",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": ",",
+        "joinerType": "str",
+        "accumulate": false,
+        "timeout": "",
+        "count": "",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 690,
+        "y": 760,
+        "wires": [
+            [
+                "4d2616a8.84de88"
+            ]
+        ]
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローには、公式サンプルの4つの例が、上から順に並んでいます。それぞれの先頭に、英語の comment ノードがあります。どの例も、「例N: 実行」（inject）のボタンで動かし、「例N: 結果」（debug）に結果が出ます。4つの例は、同じ HTML（「HTML text」という名前の template ノードに書いてある、果物3つの箇条書き）から、<code>class="Item"</code> の付いた <code>li</code> 要素を取り出します。違うのは、取り出した結果の出し方です。</p>
+
+        <table>
+            <tr>
+                <th>例</th>
+                <th>comment ノードの見出し（意味）</th>
+                <th>ノードの並びと、html ノードの設定</th>
+                <th>「例N: 結果」に出るもの</th>
+            </tr>
+            <tr>
+                <td><strong>例1</strong></td>
+                <td>Extract array of HTML element by CSS selector（CSS セレクタで、HTML の要素を配列として取り出す）</td>
+                <td>「例1: 実行」→「HTML text」（template）→ html →「例1: 結果」。「抽出する要素」は <code>.Item</code>、「出力」は「要素内のHTML」と「配列化した1つのメッセージ」</td>
+                <td><code>["Apple","Orange","Banana"]</code>（配列が1つ）</td>
+            </tr>
+            <tr>
+                <td><strong>例2</strong></td>
+                <td>Extract sequence of HTML element by CSS selector（メッセージ列として取り出す）</td>
+                <td>並びは例1と同じ。「出力」の2つ目の欄が「要素毎の複数のメッセージ」</td>
+                <td><code>Apple</code>、<code>Orange</code>、<code>Banana</code>（別々の msg が3つ）</td>
+            </tr>
+            <tr>
+                <td><strong>例3</strong></td>
+                <td>Extract array of HTML element by CSS selector specified in message（セレクタを msg で渡して、配列として取り出す）</td>
+                <td>「例3: 実行」→「HTML text」→ change → html →「例3: 結果」。change が <code>msg.select</code> に <code>.Item</code> を入れる。html ノードの「抽出する要素」は空にしてある</td>
+                <td><code>["Apple","Orange","Banana"]</code>（例1と同じ）</td>
+            </tr>
+            <tr>
+                <td><strong>例4</strong></td>
+                <td>Join extracted sequence of HTML element using join node（取り出した列を、join ノードでつなげる）</td>
+                <td>「例4: 実行」→「HTML text」→ html → join →「例4: 結果」。html ノードは例2と同じ設定。join は、「動作」が「手動」で、カンマ区切りの文字列にまとめる設定</td>
+                <td><code>Apple,Orange,Banana</code>（文字列が1つ）</td>
+            </tr>
+        </table>
+
+        <ul>
+            <li><strong>例1と例2の違い:</strong> 同じ3つの要素が、例1では1つの msg の配列に、例2では3つの msg に分かれて出ます。後ろで1件ずつ処理したいときは例2の設定、まとめて扱いたいときは例1の設定を使います。</li>
+            <li><strong>例3:</strong> <code>msg.select</code> が使われるのは、html ノードの「抽出する要素」が空のときだけです。欄に値があるときは、欄の値が優先されます。取り出す要素をフローの途中で決めたいときに使います。</li>
+            <li><strong>例4:</strong> html ノードは、分けて出す msg のそれぞれに、列の印（<code>msg.parts</code>。全部で何個のうちの何番目か）を付けます。join は、この印を見て、3つそろったところで1つにまとめます。</li>
+        </ul>
+
+        <h3>応用（サイト独自）: 見出し・リンク・クラス・表からの取り出し</h3>
+        <p>ここから先は公式サンプルではなく、<strong>本サイトが用意した応用教材</strong>です。タグ名で取り出す部分、クラスで絞り込む部分、表のセルを取り出す部分があり、下のパターン1〜3の実例になっています。</p>
+        <details>
+            <summary>📥 応用フローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "html_sample_tab",
+        "type": "tab",
+        "label": "HTML サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "html_comment1",
+        "type": "comment",
+        "z": "html_sample_tab",
+        "name": "━━━ 基本: HTMLからテキスト抽出 ━━━",
+        "info": "",
+        "x": 190,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "html_template1",
+        "type": "template",
+        "z": "html_sample_tab",
+        "name": "サンプルHTML",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "plain",
+        "template": "&lt;html&gt;\n&lt;body&gt;\n  &lt;h1&gt;メインタイトル&lt;/h1&gt;\n  &lt;div class=\"content\"&gt;\n    &lt;p class=\"intro\"&gt;これは紹介文です。&lt;/p&gt;\n    &lt;p&gt;本文の段落1です。&lt;/p&gt;\n    &lt;p&gt;本文の段落2です。&lt;/p&gt;\n  &lt;/div&gt;\n  &lt;ul class=\"links\"&gt;\n    &lt;li&gt;&lt;a href=\"https://example.com/page1\"&gt;リンク1&lt;/a&gt;&lt;/li&gt;\n    &lt;li&gt;&lt;a href=\"https://example.com/page2\"&gt;リンク2&lt;/a&gt;&lt;/li&gt;\n    &lt;li&gt;&lt;a href=\"https://example.com/page3\"&gt;リンク3&lt;/a&gt;&lt;/li&gt;\n  &lt;/ul&gt;\n&lt;/body&gt;\n&lt;/html&gt;",
+        "output": "str",
+        "x": 160,
+        "y": 100,
+        "wires": [["html_extract_h1", "html_extract_p", "html_extract_links"]]
+    },
+    {
+        "id": "html_inject1",
+        "type": "inject",
+        "z": "html_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 60,
+        "wires": [["html_template1"]]
+    },
+    {
+        "id": "html_extract_h1",
+        "type": "html",
+        "z": "html_sample_tab",
+        "name": "h1抽出",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": "h1",
+        "ret": "text",
+        "as": "single",
+        "chr": "_",
+        "x": 350,
+        "y": 60,
+        "wires": [["html_debug1"]]
+    },
+    {
+        "id": "html_debug1",
+        "type": "debug",
+        "z": "html_sample_tab",
+        "name": "h1: メインタイトル",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 550,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "html_extract_p",
+        "type": "html",
+        "z": "html_sample_tab",
+        "name": "全p抽出",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": "p",
+        "ret": "text",
+        "as": "multi",
+        "chr": "_",
+        "x": 350,
+        "y": 100,
+        "wires": [["html_debug2"]]
+    },
+    {
+        "id": "html_debug2",
+        "type": "debug",
+        "z": "html_sample_tab",
+        "name": "p: 1件ずつ出力",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 540,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "html_extract_links",
+        "type": "html",
+        "z": "html_sample_tab",
+        "name": "リンクURL抽出",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": "a",
+        "ret": "attr",
+        "as": "multi",
+        "chr": "_",
+        "x": 360,
+        "y": 140,
+        "wires": [["html_debug3"]]
+    },
+    {
+        "id": "html_debug3",
+        "type": "debug",
+        "z": "html_sample_tab",
+        "name": "href属性",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 540,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "html_comment2",
+        "type": "comment",
+        "z": "html_sample_tab",
+        "name": "━━━ クラスやIDで絞り込み ━━━",
+        "info": "",
+        "x": 180,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "html_inject2",
+        "type": "inject",
+        "z": "html_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 260,
+        "wires": [["html_template2"]]
+    },
+    {
+        "id": "html_template2",
+        "type": "template",
+        "z": "html_sample_tab",
+        "name": "クラス付きHTML",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "plain",
+        "template": "&lt;div id=\"news\"&gt;\n  &lt;article class=\"news-item featured\"&gt;\n    &lt;h2 class=\"title\"&gt;重要ニュース&lt;/h2&gt;\n    &lt;p class=\"summary\"&gt;重要な出来事の概要&lt;/p&gt;\n  &lt;/article&gt;\n  &lt;article class=\"news-item\"&gt;\n    &lt;h2 class=\"title\"&gt;通常ニュース1&lt;/h2&gt;\n    &lt;p class=\"summary\"&gt;概要1&lt;/p&gt;\n  &lt;/article&gt;\n  &lt;article class=\"news-item\"&gt;\n    &lt;h2 class=\"title\"&gt;通常ニュース2&lt;/h2&gt;\n    &lt;p class=\"summary\"&gt;概要2&lt;/p&gt;\n  &lt;/article&gt;\n&lt;/div&gt;",
+        "output": "str",
+        "x": 170,
+        "y": 300,
+        "wires": [["html_extract_class"]]
+    },
+    {
+        "id": "html_extract_class",
+        "type": "html",
+        "z": "html_sample_tab",
+        "name": ".news-item .title",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": ".news-item .title",
+        "ret": "text",
+        "as": "multi",
+        "chr": "_",
+        "x": 370,
+        "y": 300,
+        "wires": [["html_debug4"]]
+    },
+    {
+        "id": "html_debug4",
+        "type": "debug",
+        "z": "html_sample_tab",
+        "name": "ニュースタイトル",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 570,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "html_comment3",
+        "type": "comment",
+        "z": "html_sample_tab",
+        "name": "━━━ テーブルデータ抽出 ━━━",
+        "info": "",
+        "x": 180,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "html_inject3",
+        "type": "inject",
+        "z": "html_sample_tab",
+        "name": "実行",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 130,
+        "y": 420,
+        "wires": [["html_template3"]]
+    },
+    {
+        "id": "html_template3",
+        "type": "template",
+        "z": "html_sample_tab",
+        "name": "テーブルHTML",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "html",
+        "syntax": "plain",
+        "template": "&lt;table&gt;\n  &lt;tr&gt;&lt;th&gt;名前&lt;/th&gt;&lt;th&gt;年齢&lt;/th&gt;&lt;th&gt;職業&lt;/th&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;田中&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;エンジニア&lt;/td&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;鈴木&lt;/td&gt;&lt;td&gt;25&lt;/td&gt;&lt;td&gt;デザイナー&lt;/td&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;佐藤&lt;/td&gt;&lt;td&gt;35&lt;/td&gt;&lt;td&gt;マネージャー&lt;/td&gt;&lt;/tr&gt;\n&lt;/table&gt;",
+        "output": "str",
+        "x": 160,
+        "y": 460,
+        "wires": [["html_extract_table"]]
+    },
+    {
+        "id": "html_extract_table",
+        "type": "html",
+        "z": "html_sample_tab",
+        "name": "td抽出",
+        "property": "payload",
+        "outproperty": "payload",
+        "tag": "table tr td",
+        "ret": "text",
+        "as": "multi",
+        "chr": "_",
+        "x": 350,
+        "y": 460,
+        "wires": [["html_debug5"]]
+    },
+    {
+        "id": "html_debug5",
+        "type": "debug",
+        "z": "html_sample_tab",
+        "name": "テーブルデータ",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 540,
+        "y": 460,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>応用フローは、3つの部分に分かれています。各部分の先頭にある comment ノードの名前が、下の表の「部分」に当たります。3つの inject はどれも「実行」という同じ名前なので、comment ノードのすぐ下にあるものを押してください。</p>
+
+        <table>
+            <tr>
+                <th>部分</th>
+                <th>ノードの並び</th>
+                <th>html ノードの設定と、debug に出るもの</th>
+                <th>パターン</th>
+            </tr>
+            <tr>
+                <td><strong>基本: HTMLからテキスト抽出</strong></td>
+                <td>「実行」（inject）→「サンプルHTML」（template）から、「h1抽出」「全p抽出」「リンクURL抽出」の3つの html ノードへ同じ msg を送り、それぞれの debug に出す</td>
+                <td>「h1抽出」は <code>h1</code>・「要素のテキストのみ」・「配列化した1つのメッセージ」で、「h1: メインタイトル」に <code>["メインタイトル"]</code> が出る（1件でも配列になる）。「全p抽出」は <code>p</code>・「要素のテキストのみ」・「要素毎の複数のメッセージ」で、「p: 1件ずつ出力」に3つの msg（段落の文）が出る。「リンクURL抽出」は <code>a</code>・「要素の全ての属性」・「要素毎の複数のメッセージ」で、「href属性」に <code>{"href":"https://example.com/page1"}</code> などのオブジェクトが3つ出る</td>
+                <td>パターン1</td>
+            </tr>
+            <tr>
+                <td><strong>クラスやIDで絞り込み</strong></td>
+                <td>「実行」（inject）→「クラス付きHTML」（template）→「.news-item .title」（html）→「ニュースタイトル」（debug）</td>
+                <td>「抽出する要素」は <code>.news-item .title</code>（クラス <code>news-item</code> の要素の中にある、クラス <code>title</code> の要素）。「ニュースタイトル」に、<code>重要ニュース</code>、<code>通常ニュース1</code>、<code>通常ニュース2</code> の3つの msg が出る。同じ記事の中の <code>summary</code> の文は出ない</td>
+                <td>パターン2</td>
+            </tr>
+            <tr>
+                <td><strong>テーブルデータ抽出</strong></td>
+                <td>「実行」（inject）→「テーブルHTML」（template）→「td抽出」（html）→「テーブルデータ」（debug）</td>
+                <td>「抽出する要素」は <code>table tr td</code>。「テーブルデータ」に、<code>田中</code>、<code>30</code>、<code>エンジニア</code>、<code>鈴木</code>…と、セル1つにつき1つの msg が、合わせて9つ出る。見出しの行（<code>th</code>）は含まれない。行ごとにはまとまらないので、どのセルがどの行かは、届いた順番（3つで1行）で見分ける</td>
+                <td>パターン3</td>
+            </tr>
+        </table>
+
+        
+        <h3>パターン1: 基本テキスト抽出（h1、p、リンク）</h3>
+        <p>応用フローの「基本: HTMLからテキスト抽出」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-template">サンプルHTML</span>
+            <span class="arrow">→</span>
+            <span class="node node-html">h1抽出</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">メインタイトル</span>
+        </div>
+        <p><strong>用途:</strong> タグ名を指定した見出し・本文・リンクの抽出</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li><code>h1</code> → 見出しテキストを抽出</li>
+            <li><code>p</code> → 段落テキストを、1件ずつ別の msg で抽出（「要素毎の複数のメッセージ」を選んだ場合）</li>
+            <li><code>a</code> ＋「出力」を「要素の全ての属性」→ href 属性（URL）の入ったオブジェクトを抽出</li>
+        </ul>
+        
+        <h3>パターン2: クラスやIDで絞り込み</h3>
+        <p>応用フローの「クラスやIDで絞り込み」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-template">クラス付きHTML</span>
+            <span class="arrow">→</span>
+            <span class="node node-html">.news-item .title</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">ニュースタイトル</span>
+        </div>
+        <p><strong>用途:</strong> クラス名やID名による対象要素の絞り込み</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li><code>.クラス名</code> でクラス指定</li>
+            <li><code>#ID名</code> でID指定</li>
+            <li>入れ子は <code>.parent .child</code> のように空白で区切る</li>
+        </ul>
+        
+        <h3>パターン3: テーブルデータ抽出</h3>
+        <p>応用フローの「テーブルデータ抽出」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-template">テーブルHTML</span>
+            <span class="arrow">→</span>
+            <span class="node node-html">table tr td</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">テーブルデータ</span>
+        </div>
+        <p><strong>用途:</strong> テーブルの各セルからのデータ抽出</p>
+        <p><strong>ポイント:</strong></p>
+        <ul>
+            <li><code>table tr td</code> でテーブルセルを抽出</li>
+            <li>「出力」を「要素のテキストのみ」にして、テキストだけを取得</li>
+            <li>サンプルでは、セルごとに別の msg で届く。1つの配列で受け取りたいときは「配列化した1つのメッセージ」を選ぶ</li>
+        </ul>
+        
+        <h2 id="section5">5. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 見出し抽出 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> HTMLから全ての h2 タグのテキストを抽出してください。</p>
+            <p><strong>💼 使いどころ:</strong> HTMLの中から見出しだけを一覧として取り出したい場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに複数のメッセージが表示され、各payloadが文字列型（string）になっている</li>
+                <li>「セクション1」「セクション2」「セクション3」の3つのテキストがそれぞれ別メッセージとして出力される</li>
+                <li>h1 タグのテキスト（「タイトル」）や p タグのテキスト（「本文」）は含まれていない</li>
+                <li>HTMLタグを含まない純粋なテキストのみが出力されている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>「抽出する要素」に <code>h2</code>、「出力」で「要素のテキストのみ」を選びます。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 80, "wires": [["ex1_template"]]},
+    {"id": "ex1_template", "type": "template", "z": "ex1_tab", "name": "HTML", "field": "payload", "fieldType": "msg", "format": "html", "syntax": "plain", "template": "&lt;h1&gt;タイトル&lt;/h1&gt;\n&lt;h2&gt;セクション1&lt;/h2&gt;\n&lt;p&gt;本文1&lt;/p&gt;\n&lt;h2&gt;セクション2&lt;/h2&gt;\n&lt;p&gt;本文2&lt;/p&gt;\n&lt;h2&gt;セクション3&lt;/h2&gt;\n&lt;p&gt;本文3&lt;/p&gt;", "output": "str", "x": 270, "y": 80, "wires": [["ex1_html"]]},
+    {"id": "ex1_html", "type": "html", "z": "ex1_tab", "name": "h2抽出", "property": "payload", "outproperty": "payload", "tag": "h2", "ret": "text", "as": "multi", "chr": "_", "x": 410, "y": 80, "wires": [["ex1_debug"]]},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "結果", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 550, "y": 80, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: リンクURL抽出 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> HTML内の全ての a タグから href 属性を抽出してください。</p>
+            <p><strong>💼 使いどころ:</strong> ページ内のリンクからURLだけをまとめて取り出したい場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに4つのメッセージが別々に表示され、各payloadが <code>{"href":"/home"}</code> のようなオブジェクトになっている</li>
+                <li><code>href</code> の値が <code>"/home"</code>、<code>"/about"</code>、<code>"/contact"</code>、<code>"https://external.com"</code> の4件になっている</li>
+                <li>リンクのテキスト（「ホーム」「会社概要」等）は出力されず、属性だけが出力されている</li>
+                <li>URLの文字列だけが必要なときは、後ろの処理で <code>msg.payload.href</code> を取り出す（この演習では取り出さなくてよい）</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>「抽出する要素」に <code>a</code>、「出力」で「要素の全ての属性」と「要素毎の複数のメッセージ」を選びます。属性は、<code>{"href":"…"}</code> の形のオブジェクトで出ます（属性の名前を指定して、値だけを取り出す選択肢はありません）。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 80, "wires": [["ex2_template"]]},
+    {"id": "ex2_template", "type": "template", "z": "ex2_tab", "name": "リンクHTML", "field": "payload", "fieldType": "msg", "format": "html", "syntax": "plain", "template": "&lt;nav&gt;\n  &lt;a href=\"/home\"&gt;ホーム&lt;/a&gt;\n  &lt;a href=\"/about\"&gt;会社概要&lt;/a&gt;\n  &lt;a href=\"/contact\"&gt;お問い合わせ&lt;/a&gt;\n  &lt;a href=\"https://external.com\"&gt;外部リンク&lt;/a&gt;\n&lt;/nav&gt;", "output": "str", "x": 280, "y": 80, "wires": [["ex2_html"]]},
+    {"id": "ex2_html", "type": "html", "z": "ex2_tab", "name": "href抽出", "property": "payload", "outproperty": "payload", "tag": "a", "ret": "attr", "as": "multi", "chr": "_", "x": 430, "y": 80, "wires": [["ex2_debug"]]},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "URL一覧", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 570, "y": 80, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: クラスで絞り込み <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> class="highlight" を持つ要素のテキストのみを抽出してください。</p>
+            <p><strong>💼 使いどころ:</strong> リストの中から重要な項目だけを選び出したい場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに「重要項目1」「重要項目2」の2件のテキストのみが出力される</li>
+                <li>「通常項目1」「通常項目2」「通常項目3」は出力されていない</li>
+                <li>各payloadが文字列型（string）で、HTMLタグを含まない純粋なテキストになっている</li>
+                <li>CSSクラスセレクタ（.highlight）による絞り込みが正しく機能している</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>「抽出する要素」に <code>.highlight</code> を指定します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_inject", "type": "inject", "z": "ex3_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 80, "wires": [["ex3_template"]]},
+    {"id": "ex3_template", "type": "template", "z": "ex3_tab", "name": "HTML", "field": "payload", "fieldType": "msg", "format": "html", "syntax": "plain", "template": "&lt;ul&gt;\n  &lt;li&gt;通常項目1&lt;/li&gt;\n  &lt;li class=\"highlight\"&gt;重要項目1&lt;/li&gt;\n  &lt;li&gt;通常項目2&lt;/li&gt;\n  &lt;li class=\"highlight\"&gt;重要項目2&lt;/li&gt;\n  &lt;li&gt;通常項目3&lt;/li&gt;\n&lt;/ul&gt;", "output": "str", "x": 270, "y": 80, "wires": [["ex3_html"]]},
+    {"id": "ex3_html", "type": "html", "z": "ex3_tab", "name": ".highlight", "property": "payload", "outproperty": "payload", "tag": ".highlight", "ret": "text", "as": "multi", "chr": "_", "x": 420, "y": 80, "wires": [["ex3_debug"]]},
+    {"id": "ex3_debug", "type": "debug", "z": "ex3_tab", "name": "重要項目のみ", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 580, "y": 80, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 複合セレクタ <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>課題:</strong> id="main" の div 内にある、class="item" を持つ要素のテキストを抽出してください。</p>
+            <p><strong>💼 使いどころ:</strong> ページ内の特定の領域に絞って項目を取り出したい場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>デバッグパネルに「メイン項目1」「メイン項目2」の2件のみが出力される</li>
+                <li>id="sidebar" 内にある「サイドバー項目」は出力されていない</li>
+                <li>class="item" を持たない「その他」テキストも出力されていない</li>
+                <li>複合セレクタ（#main .item）によって、スコープを正確に絞り込めている</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>複合セレクタ: <code>#main .item</code></p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_inject", "type": "inject", "z": "ex4_tab", "name": "実行", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 130, "y": 80, "wires": [["ex4_template"]]},
+    {"id": "ex4_template", "type": "template", "z": "ex4_tab", "name": "HTML", "field": "payload", "fieldType": "msg", "format": "html", "syntax": "plain", "template": "&lt;div id=\"sidebar\"&gt;\n  &lt;span class=\"item\"&gt;サイドバー項目&lt;/span&gt;\n&lt;/div&gt;\n&lt;div id=\"main\"&gt;\n  &lt;span class=\"item\"&gt;メイン項目1&lt;/span&gt;\n  &lt;span class=\"item\"&gt;メイン項目2&lt;/span&gt;\n  &lt;span&gt;その他&lt;/span&gt;\n&lt;/div&gt;", "output": "str", "x": 270, "y": 80, "wires": [["ex4_html"]]},
+    {"id": "ex4_html", "type": "html", "z": "ex4_tab", "name": "#main .item", "property": "payload", "outproperty": "payload", "tag": "#main .item", "ret": "text", "as": "multi", "chr": "_", "x": 420, "y": 80, "wires": [["ex4_debug"]]},
+    {"id": "ex4_debug", "type": "debug", "z": "ex4_tab", "name": "メイン内のみ", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 580, "y": 80, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section6">6. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>重要ポイント:</strong></p>
+            <ul>
+                <li>CSSセレクタでHTML要素を指定して抽出</li>
+                <li>text, html, 属性値 の3種類の出力形式</li>
+                <li>複数要素がマッチした場合は、既定の設定では配列で出力</li>
+                <li>Webスクレイピングの基本ツール</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>Webスクレイピングは対象サイトの利用規約を確認</li>
+                <li>動的に生成されるコンテンツ（JavaScript）は取得できない場合がある</li>
+                <li>サイト構造が変わるとセレクタが機能しなくなる可能性</li>
+            </ul>
+        </div>
+        
+        <h2 id="section7">7. 実務活用例</h2>
+        
+        <h3>ケース1: ニュースサイトからの情報収集</h3>
+        <p>ニュースサイトから記事タイトルとリンクを定期的に取得してデータベースに保存。</p>
+        
+        <h3>ケース2: 価格監視</h3>
+        <p>ECサイトから商品価格を抽出し、価格変動を監視して通知。</p>
+        
+        <h3>ケース3: データ変換</h3>
+        <p>HTMLレポートから表データを抽出してJSON形式に変換。</p>
+        
+        <h3>ケース4: コンテンツ集約</h3>
+        <p>複数サイトから特定のコンテンツを抽出してダッシュボードに表示。</p>
+        
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/" target="_blank">📚 Node-RED 公式ドキュメント</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>

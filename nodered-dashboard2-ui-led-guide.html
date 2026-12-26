@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Dashboard 2.0 ui-led ガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        h1 {
+            color: #b92d5d;
+            border-bottom: 3px solid #b92d5d;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #d33682;
+            margin-top: 40px;
+            border-left: 5px solid #d33682;
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 25px;
+        }
+
+        h4 {
+            color: #666;
+            margin-top: 20px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .important {
+            background-color: #fce4ec;
+            border-left: 4px solid #b92d5d;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .tip {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            white-space: pre-wrap;
+        }
+
+        .js-code {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            position: relative;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+
+        .copy-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 12px;
+            background-color: #b92d5d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.2s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .copy-button:hover {
+            background-color: #9a2550;
+        }
+
+        .copy-button.copied {
+            background-color: #28a745;
+        }
+
+        .copy-button svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .exercise {
+            background-color: #f3e5f5;
+            border: 2px solid #9c27b0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+
+        .exercise h3 {
+            color: #7b1fa2;
+            margin-top: 0;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .difficulty-easy {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .difficulty-medium {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .difficulty-hard {
+            background-color: #f44336;
+            color: white;
+        }
+
+        ul, ol {
+            padding-left: 25px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #b92d5d;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .flow-json {
+            background-color: #263238;
+            color: #aed581;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        details {
+            margin: 15px 0;
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #b92d5d;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        summary:hover {
+            background-color: #9a2550;
+        }
+
+        .widget-card {
+            background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%);
+            border: 2px solid #b92d5d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .widget-card h3 {
+            color: #b92d5d;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .led-demo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background-color: #1a1a2e;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .led-indicator {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #555;
+        }
+
+        .led-on-green {
+            background-color: #00FF00;
+            box-shadow: 0 0 10px #00FF00, 0 0 20px #00FF00;
+        }
+
+        .led-on-red {
+            background-color: #FF0000;
+            box-shadow: 0 0 10px #FF0000, 0 0 20px #FF0000;
+        }
+
+        .led-on-yellow {
+            background-color: #FFFF00;
+            box-shadow: 0 0 10px #FFFF00, 0 0 20px #FFFF00;
+        }
+
+        .led-on-blue {
+            background-color: #0088FF;
+            box-shadow: 0 0 10px #0088FF, 0 0 20px #0088FF;
+        }
+
+        .led-off {
+            background-color: #666;
+        }
+
+        .led-square {
+            border-radius: 4px;
+        }
+
+        .led-label {
+            color: #ccc;
+            font-size: 14px;
+        }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💡 Node-RED Dashboard 2.0 ui-led ガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <p>このガイドでは、Dashboard 2.0のサードパーティウィジェット<strong>ui-led</strong>について解説します。
+        ui-ledは、ダッシュボード上にLEDインジケーターを表示し、デバイスやシステムの状態を視覚的に示すウィジェットです。</p>
+
+        <div class="important">
+            <p><strong>📦 パッケージ情報:</strong></p>
+            <ul>
+                <li><strong>パッケージ名:</strong> <code>@flowfuse/node-red-dashboard-2-ui-led</code></li>
+                <li><strong>リポジトリ:</strong> <a href="https://github.com/FlowFuse/node-red-dashboard-2-ui-led" target="_blank">GitHub</a></li>
+                <li><strong>前提条件:</strong> Dashboard 2.0 (<code>@flowfuse/node-red-dashboard</code>) がインストール済みであること</li>
+            </ul>
+        </div>
+
+        <h2>📚 1. ui-ledとは?</h2>
+
+        <h3>🤔 どんなウィジェット?</h3>
+        <p>ui-ledは、物理的なLED（発光ダイオード）をダッシュボード上に再現するウィジェットです。
+        <code>msg.payload</code>の値に応じて色が変化し、機器の状態やセンサーの閾値超過などを一目で確認できます。</p>
+
+        <div class="tip">
+            <p><strong>💡 活用シーン:</strong></p>
+            <ul>
+                <li>🏭 工場の機器稼働状態（正常=緑、異常=赤）</li>
+                <li>🌡️ センサー値の閾値監視（正常=緑、警告=黄、危険=赤）</li>
+                <li>🔌 デバイスのオンライン/オフライン表示</li>
+                <li>📡 通信接続の確認インジケーター</li>
+            </ul>
+        </div>
+
+        <h3>🎨 見た目のイメージ</h3>
+        <div class="led-demo">
+            <div>
+                <div class="led-indicator led-on-green"></div>
+                <div class="led-label">正常</div>
+            </div>
+            <div>
+                <div class="led-indicator led-on-yellow"></div>
+                <div class="led-label">警告</div>
+            </div>
+            <div>
+                <div class="led-indicator led-on-red"></div>
+                <div class="led-label">異常</div>
+            </div>
+            <div>
+                <div class="led-indicator led-off"></div>
+                <div class="led-label">未接続</div>
+            </div>
+            <div>
+                <div class="led-indicator led-square led-on-blue"></div>
+                <div class="led-label">四角形</div>
+            </div>
+        </div>
+
+        <h3>動作を図で見る</h3>
+        <p>ui-led ノードは、受け取った msg.payload の値に対応する色で LED を点けます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin dash-led -->
+            <svg class="comic" viewBox="0 0 560 170" role="img" aria-label="ui-led ノードは既定で、msg.payload が true なら緑、false なら赤に LED を点ける。対応表にない値は消灯（グレー）" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mledk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mledr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mledg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mledb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mledo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="21.1" y="25" width="97.8" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="70" y="39" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: true</text><path d="M112 35 C173.5 35 173.5 85 235 85" fill="none" stroke="#999" stroke-width="2"/><circle cx="440" cy="35" r="14" fill="#00c853" stroke="#37474f" stroke-width="1.5"/><text x="465" y="39" font-size="11" fill="#37474f" text-anchor="start" font-weight="bold">緑</text><rect x="17.799999999999997" y="75" width="104.4" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="70" y="89" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: false</text><path d="M112 85 C173.5 85 173.5 85 235 85" fill="none" stroke="#999" stroke-width="2"/><circle cx="440" cy="85" r="14" fill="#ff1744" stroke="#37474f" stroke-width="1.5"/><text x="465" y="89" font-size="11" fill="#37474f" text-anchor="start" font-weight="bold">赤</text><rect x="17.799999999999997" y="125" width="104.4" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="70" y="139" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: "abc"</text><path d="M112 135 C173.5 135 173.5 85 235 85" fill="none" stroke="#999" stroke-width="2"/><circle cx="440" cy="135" r="14" fill="#bdbdbd" stroke="#37474f" stroke-width="1.5"/><text x="465" y="139" font-size="11" fill="#37474f" text-anchor="start" font-weight="bold">消灯</text><rect x="240.0" y="65.0" width="100" height="40" rx="6" fill="#a6bbcf" stroke="#999" stroke-width="1.5"/><rect x="240.0" y="65.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M248.0 81 q2.5 -3.5 5 0 M257.0 81 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M250.0 87 Q255.0 93 260.0 87" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="305.0" y="89.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">ui-led</text><rect x="235.0" y="80" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><line x1="342" y1="85" x2="420" y2="40" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mledk)"/><line x1="342" y1="85" x2="420" y2="85" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mledk)"/><line x1="342" y1="85" x2="420" y2="130" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mledk)"/></svg>
+            <!-- comic:end -->
+            <figcaption>既定では true が緑、false が赤。対応表にない値では消灯する</figcaption>
+        </figure>
+
+        <h2>📥 2. インストール</h2>
+
+        <h3>パレットマネージャーからインストール</h3>
+        <ol>
+            <li>Node-REDエディタの右上メニュー → <strong>パレットの管理</strong></li>
+            <li><strong>ノードを追加</strong>タブを選択</li>
+            <li>検索欄に <code>@flowfuse/node-red-dashboard-2-ui-led</code> と入力</li>
+            <li><strong>ノードを追加</strong>ボタンをクリック</li>
+        </ol>
+
+        <h3>コマンドラインからインストール</h3>
+        <div class="code-block">cd ~/.node-red
+npm install @flowfuse/node-red-dashboard-2-ui-led</div>
+
+        <div class="warning">
+            <p><strong>⚠️ 前提条件:</strong> このノードを使用するには、先に <code>@flowfuse/node-red-dashboard</code>（Dashboard 2.0）がインストールされている必要があります。</p>
+        </div>
+
+        <h2>⚙️ 3. プロパティ（設定項目）</h2>
+
+        <p>このウィジェットのエディターは英語表示のみで、日本語ロケールはありません。そのため見出しは「<strong>英語ラベル</strong>（日本語訳）」の形式で示します。下表はエディターの設定パネルの並び（先頭の共通項目 → Label Styling → LED Styling → Values）に沿っています。</p>
+
+        <h3>📋 基本設定（先頭の共通項目）</h3>
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>型</th>
+                <th>デフォルト</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td><strong>Name</strong>（名前）</td>
+                <td>文字列</td>
+                <td>（空）</td>
+                <td>エディタ上のノード表示名。空のときはノード種別名「ui-led」が表示される</td>
+            </tr>
+            <tr>
+                <td><strong>Group</strong>（グループ）</td>
+                <td>ui-group</td>
+                <td>（必須）</td>
+                <td>ウィジェットを配置するダッシュボードのグループ。未設定だと表示されない</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong>（サイズ）</td>
+                <td>数値×数値</td>
+                <td>自動</td>
+                <td>ウィジェットの幅×高さ（グリッド単位）。ボタンを押すとサイズ指定ダイアログが開く</td>
+            </tr>
+        </table>
+
+        <h3>🏷️ Label Styling（ラベルの表示）</h3>
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>型</th>
+                <th>デフォルト</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td><strong>Text</strong>（ラベルテキスト）</td>
+                <td>文字列</td>
+                <td>（空）</td>
+                <td>LEDの横に表示する文字列（内部プロパティ名は label）</td>
+            </tr>
+            <tr>
+                <td><strong>Placement</strong>（配置）</td>
+                <td>選択</td>
+                <td>left</td>
+                <td>ラベルをLEDの左（left）か右（right）どちらに置くか</td>
+            </tr>
+            <tr>
+                <td><strong>Alignment</strong>（整列）</td>
+                <td>選択</td>
+                <td>left</td>
+                <td>ラベル文字の揃え（left / center / right）</td>
+            </tr>
+        </table>
+
+        <h3>🔴 LED Styling（LEDの外観）</h3>
+        <table>
+            <tr>
+                <th>設定項目</th>
+                <th>型</th>
+                <th>デフォルト</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td><strong>Shape</strong>（形状）</td>
+                <td>選択</td>
+                <td>circle</td>
+                <td>LEDの形状（circle: 円形 / square: 四角形）</td>
+            </tr>
+            <tr>
+                <td><strong>Show border around LED</strong>（LEDに枠線を表示）</td>
+                <td>真偽値</td>
+                <td>true</td>
+                <td>物理LEDのような枠線を表示する（内部プロパティ名は showBorder）</td>
+            </tr>
+            <tr>
+                <td><strong>Show glow effect around LED</strong>（LEDに発光エフェクトを表示）</td>
+                <td>真偽値</td>
+                <td>true</td>
+                <td>点灯時の発光（グロー）エフェクトを表示する（内部プロパティ名は showGlow）</td>
+            </tr>
+        </table>
+
+        <h3>🎨 Values（値と色のマッピング）</h3>
+
+        <p>「<strong>Colors for value of msg.payload</strong>（msg.payload の値に対応する色）」のリストで、<code>msg.payload</code> の値ごとに表示色を定義します。一致する値がない場合はグレー（消灯）で表示されます。「<strong>Color</strong>」ボタンで行を追加でき、各行は次の3要素から成ります（内部プロパティ名は states）。</p>
+
+        <table>
+            <tr>
+                <th>各行の要素</th>
+                <th>型</th>
+                <th>説明</th>
+            </tr>
+            <tr>
+                <td><strong>Color</strong>（色）</td>
+                <td>カラーコード</td>
+                <td>値が一致したときに表示する色。行頭のカラーピッカーで選ぶ（例: #FF0000）</td>
+            </tr>
+            <tr>
+                <td><strong>Value</strong>（値）</td>
+                <td>str / num / bool / json / bin</td>
+                <td>msg.payloadと照合する値</td>
+            </tr>
+            <tr>
+                <td>値の型</td>
+                <td>選択</td>
+                <td>Value 欄左側の型セレクタ（typedInput）。str / num / bool / json / bin から選ぶ（既定 bool）</td>
+            </tr>
+        </table>
+
+        <div class="tip">
+            <p><strong>📌 デフォルトのマッピング:</strong></p>
+            <ul>
+                <li><code>false</code>（bool） → 🔴 赤（#FF0000）</li>
+                <li><code>true</code>（bool） → 🟢 緑（#00FF00）</li>
+            </ul>
+            <p>複数のマッピングを追加して、多段階の状態表示が可能です。</p>
+        </div>
+
+        <h2>📨 4. 入力メッセージ</h2>
+
+        <h3>基本的な入力</h3>
+        <p>ui-ledノードは <code>msg.payload</code> を受け取り、「Values（値と色のマッピング）」で定義した対応に従ってLEDの色を変更します。</p>
+
+        <div class="code-block">// 例1: 真偽値で制御（デフォルト設定）
+msg.payload = true;   // → 緑に点灯
+msg.payload = false;  // → 赤に点灯
+
+// 例2: 文字列で制御（カスタムマッピング時）
+msg.payload = "normal";   // → 設定した色で点灯
+msg.payload = "warning";  // → 設定した色で点灯
+msg.payload = "error";    // → 設定した色で点灯
+
+// 例3: 数値で制御
+msg.payload = 0;  // → 設定した色で点灯
+msg.payload = 1;  // → 設定した色で点灯
+msg.payload = 2;  // → 設定した色で点灯</div>
+
+        <div class="important">
+            <p><strong>⚠️ 注意:</strong> Values に定義されていない値を受け取った場合、LEDはグレー（消灯状態）で表示されます。</p>
+        </div>
+
+        <h2>🛠️ 5. 使用パターン</h2>
+
+        <h3>パターン1: ON/OFF状態の表示</h3>
+        <p><strong>用途:</strong> 稼働中か停止中かのランプ表示</p>
+        <p>最もシンプルな使い方です。真偽値でLEDのON（緑）/OFF（赤）を切り替えます。</p>
+
+        <div class="node-example">
+            <span class="node node-inject">inject (true)</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-led">ui-led</span>
+        </div>
+
+        <p><strong>設定例:</strong></p>
+        <ul>
+            <li>Values: <code>false</code> → #FF0000（赤）、<code>true</code> → #00FF00（緑）</li>
+        </ul>
+
+        <h3>パターン2: 多段階ステータス表示</h3>
+        <p><strong>用途:</strong> 測定値の程度を正常・警告・危険で色分けした表示</p>
+        <p>Functionノードでセンサー値を判定し、3段階のステータスをLEDで表示します。</p>
+
+        <div class="node-example">
+            <span class="node node-inject">sensor data</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">判定ロジック</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-led">ui-led</span>
+        </div>
+
+        <p><strong>Functionノードの例:</strong></p>
+        <div class="js-code" data-copy="true"><button class="copy-button" onclick="copyCode(this)"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copy</button>// センサー値を3段階に変換
+const value = msg.payload;
+
+if (value < 30) {
+    msg.payload = "normal";
+} else if (value < 70) {
+    msg.payload = "warning";
+} else {
+    msg.payload = "error";
+}
+return msg;</div>
+
+        <p><strong>ui-led の Values 設定:</strong></p>
+        <table>
+            <tr>
+                <th>Value</th>
+                <th>Type</th>
+                <th>Color</th>
+                <th>意味</th>
+            </tr>
+            <tr>
+                <td>"normal"</td>
+                <td>str</td>
+                <td>#00FF00</td>
+                <td>正常（緑）</td>
+            </tr>
+            <tr>
+                <td>"warning"</td>
+                <td>str</td>
+                <td>#FFFF00</td>
+                <td>警告（黄）</td>
+            </tr>
+            <tr>
+                <td>"error"</td>
+                <td>str</td>
+                <td>#FF0000</td>
+                <td>異常（赤）</td>
+            </tr>
+        </table>
+
+        <h3>パターン3: MQTT経由のデバイス監視</h3>
+        <p><strong>用途:</strong> 離れた場所にある機器の状態のランプ表示</p>
+        <p>MQTTで受信したデバイスの状態をLEDで表示します。</p>
+
+        <div class="node-example">
+            <span class="node node-mqtt-in">mqtt in</span>
+            <span class="arrow">→</span>
+            <span class="node node-change">change</span>
+            <span class="arrow">→</span>
+            <span class="node node-ui-led">ui-led</span>
+        </div>
+
+        <p><strong>Changeノードの設定:</strong></p>
+        <div class="code-block">// MQTTメッセージが "online" ならtrue、それ以外はfalseに変換
+msg.payload を次の値に設定:
+  JSONata式: payload = "online"</div>
+
+        <h3>パターン4: 複数LEDで機器一覧を表示</h3>
+        <p><strong>用途:</strong> 複数台の機器の状態の一括表示</p>
+        <p>複数のui-ledノードを並べて、複数デバイスの状態を一括表示します。</p>
+
+        <div class="node-example">
+            <span class="node node-inject">device status</span>
+            <span class="arrow">→</span>
+            <span class="node node-function outputs-3">振り分け</span>
+            <span class="branch">
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-ui-led">LED #1</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-ui-led">LED #2</span></span>
+                <span class="branch-row"><span class="arrow">→</span><span class="node node-ui-led">LED #3</span></span>
+            </span>
+        </div>
+
+        <h2>🏋️ 6. 実践演習</h2>
+
+        <div class="tip">
+            <p><strong>📌 複数のフローを読み込むとき:</strong> このサイトの Dashboard 2.0 のフロー（サンプルフローと演習の解答例）は、すべて同じダッシュボード設定ノード（ui-base）を共有しています。2つ目以降のフローを読み込むと、「読み込もうとしているノードのいくつかは、既にワークスペース内に存在しています。」という通知が出ます。<strong>「コピーを読み込み」</strong>を選んでください。共有している設定ノードは既にあるものが使われ、どのフローのページも1つのダッシュボードにまとまります。ページはダッシュボードの左のメニューから選べます。ダッシュボード全体の見た目（ヘッダーやメニューの表示）は、最初に読み込んだフローの ui-base の設定になります。</p>
+            <p><strong>ページが表示されないとき:</strong> ダッシュボードの設定ノード（ui-base）が2つ以上あると、そのうち1つのページしか表示されません。このサイトの以前の版のフローを読み込んでいると、この状態になります。以前の版のフローのタブを削除してから、エディタの <strong>メニュー → 設定ノード</strong> を開き、画面上部の「未使用」を選んで、どのノードからも使われていない ui-group・ui-page・ui-base・ui-theme を削除します。ui-group を消すとそれを使っていた ui-page が、ui-page を消すと ui-base が未使用になるので、未使用のものが無くなるまで繰り返してください。そのあとで、フローを読み込み直します。</p>
+        </div>
+
+        <div class="exercise">
+            <h3>演習1: 基本的なON/OFF LED<span class="difficulty difficulty-easy">初級</span></h3>
+
+            <p><strong>📝 課題:</strong></p>
+            <p>Injectノードで<code>true</code>/<code>false</code>を送信し、LEDの色を緑/赤に切り替えるフローを作成してください。</p>
+
+            <p><strong>💼 使いどころ:</strong> 真偽値で表される状態を、画面上のランプの色に対応づける場面で使います。</p>
+            <p><strong>要件:</strong></p>
+            <ul>
+                <li>Injectノード2つ（true送信用、false送信用）</li>
+                <li>ui-ledノード1つ（デフォルト設定でOK）</li>
+                <li>ラベルに「電源」と表示</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>ダッシュボードを開くとラベル「電源」付きのLEDウィジェットが表示される</li>
+                <li>「ON」Injectボタンをクリックすると、ダッシュボードのLEDが緑色に変わる</li>
+                <li>「OFF」Injectボタンをクリックすると、ダッシュボードのLEDが赤色に変わる</li>
+                <li>ONとOFFを交互に切り替えても色が正確に変化し続ける</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <ul>
+                    <li>Injectノードのpayload型を「真偽値」に設定</li>
+                    <li>ui-led の Text 欄に「電源」を入力</li>
+                    <li>Values はデフォルト（false=赤、true=緑）のまま使用</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_ui_led_guide_tab_0",
+        "type": "tab",
+        "label": "dashboard2_ui_led_guide 例1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "led_ex1_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "led_ex1_ui_page",
+        "type": "ui-page",
+        "name": "演習1",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/led-ex1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "led_ex1_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "led_ex1_ui_group",
+        "type": "ui-group",
+        "name": "LED表示",
+        "page": "led_ex1_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "led_ex1_inject_on",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_0",
+        "name": "ON",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "true",
+        "payloadType": "bool",
+        "repeat": "",
+        "wires": [
+            [
+                "led_ex1_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex1_inject_off",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_0",
+        "name": "OFF",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "false",
+        "payloadType": "bool",
+        "repeat": "",
+        "wires": [
+            [
+                "led_ex1_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex1_led",
+        "type": "ui-led",
+        "z": "dashboard2_ui_led_guide_tab_0",
+        "name": "",
+        "group": "led_ex1_ui_group",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "label": "電源",
+        "labelPlacement": "left",
+        "labelAlignment": "flex-start",
+        "shape": "circle",
+        "showBorder": true,
+        "showGlow": true,
+        "allowColorForValueInMessage": false,
+        "states": [
+            {
+                "value": "false",
+                "valueType": "bool",
+                "color": "#FF0000"
+            },
+            {
+                "value": "true",
+                "valueType": "bool",
+                "color": "#00FF00"
+            }
+        ],
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習2: 温度センサーの3段階表示<span class="difficulty difficulty-medium">中級</span></h3>
+
+            <p><strong>📝 課題:</strong></p>
+            <p>温度値（0〜100）を受け取り、3段階（正常/警告/危険）でLEDの色を変化させるフローを作成してください。</p>
+
+            <p><strong>💼 使いどころ:</strong> 数値の大小を段階に切り分け、どの範囲にあるかを色で伝える場面で使います。</p>
+            <p><strong>要件:</strong></p>
+            <ul>
+                <li>30未満: 緑（正常）</li>
+                <li>30以上70未満: 黄（警告）</li>
+                <li>70以上: 赤（危険）</li>
+                <li>ラベルに「温度」と表示</li>
+                <li>グローエフェクトを有効にする</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>「温度: 20」Injectボタンをクリックすると、ダッシュボードのLED「温度」が緑色（正常）で表示される</li>
+                <li>「温度: 50」Injectボタンをクリックすると、ダッシュボードのLEDが黄色（警告）に変わる</li>
+                <li>「温度: 85」Injectボタンをクリックすると、ダッシュボードのLEDが赤色（危険）に変わり、グローエフェクトが確認できる</li>
+                <li>境界値（30、70）で色が正しく切り替わる（29は緑、30は黄、69は黄、70は赤）</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <ul>
+                    <li>Switchノードで温度値を3つの範囲に分岐する（< 30、30〜70、>= 70）</li>
+                    <li>各出力にChangeノードを接続し、payloadを文字列ステータスに設定する</li>
+                    <li>ui-led の Values に3つのマッピングを追加</li>
+                    <li>テスト用にInjectノードで様々な数値を送信して確認</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_ui_led_guide_tab_1",
+        "type": "tab",
+        "label": "dashboard2_ui_led_guide 例2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "led_ex2_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "led_ex2_ui_page",
+        "type": "ui-page",
+        "name": "演習2",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/led-ex2",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "led_ex2_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "led_ex2_ui_group",
+        "type": "ui-group",
+        "name": "LED表示",
+        "page": "led_ex2_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "led_ex2_inject_normal",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_1",
+        "name": "温度: 20",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "20",
+        "payloadType": "num",
+        "wires": [
+            [
+                "led_ex2_switch"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex2_inject_warn",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_1",
+        "name": "温度: 50",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "50",
+        "payloadType": "num",
+        "wires": [
+            [
+                "led_ex2_switch"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex2_inject_danger",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_1",
+        "name": "温度: 85",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "85",
+        "payloadType": "num",
+        "wires": [
+            [
+                "led_ex2_switch"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex2_switch",
+        "type": "switch",
+        "z": "dashboard2_ui_led_guide_tab_1",
+        "name": "温度判定",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "lt",
+                "v": "30",
+                "vt": "num"
+            },
+            {
+                "t": "btwn",
+                "v": "30",
+                "vt": "num",
+                "v2": "70",
+                "v2t": "num"
+            },
+            {
+                "t": "gte",
+                "v": "70",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 3,
+        "wires": [
+            [
+                "led_ex2_change_normal"
+            ],
+            [
+                "led_ex2_change_warning"
+            ],
+            [
+                "led_ex2_change_danger"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex2_change_normal",
+        "type": "change",
+        "z": "dashboard2_ui_led_guide_tab_1",
+        "name": "正常",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "normal",
+                "tot": "str"
+            }
+        ],
+        "wires": [
+            [
+                "led_ex2_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex2_change_warning",
+        "type": "change",
+        "z": "dashboard2_ui_led_guide_tab_1",
+        "name": "警告",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "warning",
+                "tot": "str"
+            }
+        ],
+        "wires": [
+            [
+                "led_ex2_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex2_change_danger",
+        "type": "change",
+        "z": "dashboard2_ui_led_guide_tab_1",
+        "name": "危険",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "danger",
+                "tot": "str"
+            }
+        ],
+        "wires": [
+            [
+                "led_ex2_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex2_led",
+        "type": "ui-led",
+        "z": "dashboard2_ui_led_guide_tab_1",
+        "name": "",
+        "group": "led_ex2_ui_group",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "label": "温度",
+        "labelPlacement": "left",
+        "labelAlignment": "flex-start",
+        "shape": "circle",
+        "showBorder": true,
+        "showGlow": true,
+        "allowColorForValueInMessage": false,
+        "states": [
+            {
+                "value": "normal",
+                "valueType": "str",
+                "color": "#00FF00"
+            },
+            {
+                "value": "warning",
+                "valueType": "str",
+                "color": "#FFFF00"
+            },
+            {
+                "value": "danger",
+                "valueType": "str",
+                "color": "#FF0000"
+            }
+        ],
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+
+        <div class="exercise">
+            <h3>演習3: 数値マッピングによるバッテリー残量LED<span class="difficulty difficulty-medium">中級</span></h3>
+
+            <p><strong>📝 課題:</strong></p>
+            <p>バッテリー残量を4段階の数値で受け取り、残量に応じたLED色で表示するフローを作成してください。</p>
+
+            <p><strong>💼 使いどころ:</strong> 残量のような段階的な数値を、対応表で色に置き換えて表示する場面で使います。</p>
+            <p><strong>要件:</strong></p>
+            <ul>
+                <li>0: 消灯（グレー）- バッテリー切れ</li>
+                <li>1: 赤 - 残量わずか</li>
+                <li>2: 黄 - 残量少</li>
+                <li>3: 緑 - 十分</li>
+                <li>四角形のLEDを使用</li>
+                <li>ボーダーあり、グローなし</li>
+            </ul>
+
+            <p><strong>✅ 成功の条件:</strong></p>
+            <ul>
+                <li>ダッシュボードを開くとラベル「バッテリー」付きの四角形LEDウィジェットが表示される</li>
+                <li>値0を送信すると、LEDがグレー（バッテリー切れ）で消灯したように表示される</li>
+                <li>値1で赤色、値2で黄色、値3で緑色にLEDが切り替わる</li>
+                <li>LEDにグローエフェクトが表示されず、ボーダーが表示されている</li>
+            </ul>
+
+            <details>
+                <summary>💡 ヒント</summary>
+                <ul>
+                    <li>Values に数値型（num）のマッピングを3つ追加（1, 2, 3）</li>
+                    <li>0は定義しないことでグレー表示になる</li>
+                    <li>Shapeを「square」に設定</li>
+                    <li>Show glow effect around LED をオフに設定</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {
+        "id": "dashboard2_ui_led_guide_tab_2",
+        "type": "tab",
+        "label": "dashboard2_ui_led_guide 例3",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "c2e1aa56f50f03bd",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "navigationStyle": "default"
+    },
+    {
+        "id": "led_ex3_ui_theme",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        }
+    },
+    {
+        "id": "led_ex3_ui_page",
+        "type": "ui-page",
+        "name": "演習3",
+        "ui": "c2e1aa56f50f03bd",
+        "path": "/led-ex3",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "led_ex3_ui_theme",
+        "order": 1,
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "led_ex3_ui_group",
+        "type": "ui-group",
+        "name": "LED表示",
+        "page": "led_ex3_ui_page",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true
+    },
+    {
+        "id": "led_ex3_inject0",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_2",
+        "name": "バッテリー切れ (0)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "0",
+        "payloadType": "num",
+        "wires": [
+            [
+                "led_ex3_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex3_inject1",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_2",
+        "name": "残量わずか (1)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "1",
+        "payloadType": "num",
+        "wires": [
+            [
+                "led_ex3_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex3_inject2",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_2",
+        "name": "残量少 (2)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "2",
+        "payloadType": "num",
+        "wires": [
+            [
+                "led_ex3_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex3_inject3",
+        "type": "inject",
+        "z": "dashboard2_ui_led_guide_tab_2",
+        "name": "十分 (3)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "payload": "3",
+        "payloadType": "num",
+        "wires": [
+            [
+                "led_ex3_led"
+            ]
+        ]
+    },
+    {
+        "id": "led_ex3_led",
+        "type": "ui-led",
+        "z": "dashboard2_ui_led_guide_tab_2",
+        "name": "",
+        "group": "led_ex3_ui_group",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "label": "バッテリー",
+        "labelPlacement": "left",
+        "labelAlignment": "flex-start",
+        "shape": "square",
+        "showBorder": true,
+        "showGlow": false,
+        "allowColorForValueInMessage": false,
+        "states": [
+            {
+                "value": "0",
+                "valueType": "num",
+                "color": "#555555"
+            },
+            {
+                "value": "1",
+                "valueType": "num",
+                "color": "#FF0000"
+            },
+            {
+                "value": "2",
+                "valueType": "num",
+                "color": "#FFFF00"
+            },
+            {
+                "value": "3",
+                "valueType": "num",
+                "color": "#00FF00"
+            }
+        ],
+        "wires": []
+    }
+]</div>
+            </details>
+        </div>
+
+        <h2>🔧 7. トラブルシューティング</h2>
+
+        <table>
+            <tr>
+                <th>問題</th>
+                <th>原因</th>
+                <th>解決方法</th>
+            </tr>
+            <tr>
+                <td>LEDが常にグレーのまま</td>
+                <td>msg.payloadの値が Values のどのマッピングにも一致しない</td>
+                <td>Values の各行の値と型（str/num/bool）がmsg.payloadと一致しているか確認する</td>
+            </tr>
+            <tr>
+                <td>LEDが表示されない</td>
+                <td>Groupが未設定、またはDashboard 2.0がインストールされていない</td>
+                <td>Groupプロパティを設定し、Dashboard 2.0パッケージがインストール済みか確認する</td>
+            </tr>
+            <tr>
+                <td>色が変化しない</td>
+                <td>値の型が一致していない（例: 数値の1を文字列"1"で定義）</td>
+                <td>Values の各行の型を、送信するmsg.payloadの型に合わせる</td>
+            </tr>
+            <tr>
+                <td>グローが表示されない</td>
+                <td>Show glow effect around LED が無効になっている</td>
+                <td>ノード設定で Show glow effect around LED をオンにする</td>
+            </tr>
+            <tr>
+                <td>ラベルが表示されない</td>
+                <td>Text 欄が空、またはサイズが小さすぎる</td>
+                <td>Text 欄にテキストを入力し、Size を適切に設定する</td>
+            </tr>
+            <tr>
+                <td>ノードがパレットに表示されない</td>
+                <td>インストール失敗、またはNode-RED再起動が必要</td>
+                <td>npm installのエラーを確認し、Node-REDを再起動する</td>
+            </tr>
+        </table>
+
+        <h2>📝 8. ベストプラクティス</h2>
+
+        <div class="tip">
+            <p><strong>✅ 推奨事項:</strong></p>
+            <ul>
+                <li><strong>型の統一:</strong> msg.payloadの型と Values 各行の型を必ず合わせる</li>
+                <li><strong>デフォルト状態の考慮:</strong> 未知の値を受け取った場合のグレー表示を意図的に活用する</li>
+                <li><strong>ラベルの活用:</strong> 複数のLEDを並べる場合は必ずラベルを設定して識別しやすくする</li>
+                <li><strong>グループ配置:</strong> 関連するLEDは同一グループに配置してまとめて表示する</li>
+                <li><strong>色の選択:</strong> 信号機の色（緑=正常、黄=注意、赤=異常）に従うと直感的</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <p><strong>⚠️ 注意事項:</strong></p>
+            <ul>
+                <li>Values の定義が多すぎると管理が複雑になるため、5〜6段階程度に抑えることを推奨</li>
+                <li>高頻度のメッセージ（毎秒10回以上）を送信するとダッシュボードの描画に負荷がかかる可能性がある</li>
+            </ul>
+        </div>
+
+        <h2>🔗 9. 追加リソース</h2>
+
+        <ul>
+            <li><a href="https://github.com/FlowFuse/node-red-dashboard-2-ui-led" target="_blank">GitHub リポジトリ（FlowFuse/node-red-dashboard-2-ui-led）</a></li>
+            <li><a href="https://dashboard.flowfuse.com/" target="_blank">Dashboard 2.0 公式ドキュメント</a></li>
+            <li><a href="nodered-dashboard2-overview.html">Dashboard 2.0 概要ガイド</a></li>
+            <li><a href="nodered-dashboard2-widgets-display.html">表示系ウィジェットガイド</a></li>
+        </ul>
+
+        <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; background-color: #b92d5d; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); z-index: 1000;" title="ホームに戻る">🏠</a>
+    </div>
+
+    <script>
+        function copyCode(button) {
+            const codeBlock = button.parentElement;
+            // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+            const code = Array.prototype.filter.call(codeBlock.childNodes, function(n) {
+                return n.nodeType === Node.TEXT_NODE;
+            }).map(function(n) { return n.textContent; }).join('').trim();
+
+            navigator.clipboard.writeText(code).then(function() {
+                button.classList.add('copied');
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Copied!';
+                setTimeout(function() {
+                    button.classList.remove('copied');
+                    button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copy';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

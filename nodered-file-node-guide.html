@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-RED Write File / Read File ノードガイド</title>
+    <link rel="stylesheet" href="css/node-diagram.css">
+    <script src="js/node-diagram.js" defer></script>
+    <link rel="stylesheet" href="css/text-wrap.css">
+    <script src="js/table-fit.js" defer></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; color: #333; }
+        h1 { color: #b92d5d; border-bottom: 3px solid #b92d5d; padding-bottom: 10px; }
+        h2 { color: #d33682; margin-top: 40px; border-left: 5px solid #d33682; padding-left: 15px; }
+        h3 { color: #555; margin-top: 25px; }
+        .container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .important { background-color: #fce4ec; border-left: 4px solid #b92d5d; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .tip { background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .warning { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0; border-radius: 0 5px 5px 0; }
+        .code-block { background-color: #2d3133; color: #f8f8f2; padding: 15px; border-radius: 5px; margin: 15px 0; overflow-x: auto; font-family: 'Courier New', Consolas, monospace; font-size: 14px; white-space: pre; }
+        .flow-json { background-color: #1a1a2e; color: #a6e22e; padding: 15px; border-radius: 5px; font-family: 'Courier New', Consolas, monospace; font-size: 12px; overflow-x: auto; white-space: pre; position: relative; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #b92d5d; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .exercise { background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #2196f3; }
+        .exercise h3 { color: #1976d2; margin-top: 0; }
+        .difficulty { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .difficulty-easy { background-color: #c8e6c9; color: #2e7d32; }
+        .difficulty-medium { background-color: #fff9c4; color: #f57f17; }
+        .difficulty-hard { background-color: #ffcdd2; color: #c62828; }
+        details { background-color: #f5f5f5; padding: 10px 15px; border-radius: 5px; margin: 10px 0; }
+        details summary { cursor: pointer; font-weight: bold; color: #1976d2; }
+        details[open] summary { margin-bottom: 10px; }
+        .toc { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .toc h3 { margin-top: 0; color: #b92d5d; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #1976d2; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .copy-button { position: absolute; top: 8px; right: 8px; padding: 6px 12px; background-color: #b92d5d; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: 'Segoe UI', sans-serif; transition: background-color 0.2s; z-index: 10; display: flex; align-items: center; gap: 4px; }
+        .copy-button:hover { background-color: #9a2550; }
+        .copy-button.copied { background-color: #28a745; }
+        .copy-button svg { width: 14px; height: 14px; fill: currentColor; }
+        .node-compare { display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+        .node-card { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; flex: 1; min-width: 280px; }
+        .node-card h4 { margin-top: 0; color: #b92d5d; }
+        /* 漫画風の図（scripts/comic/build.py で生成） */
+        .comic-fig { margin: 20px auto; max-width: 620px; }
+        .comic-fig .comic { display: block; width: 100%; height: auto; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; }
+        .comic-fig figcaption { font-size: 0.9em; color: #666; text-align: center; margin-top: 6px; }
+        @media (max-width: 640px) {
+            /* 狭い画面では図を縮めすぎず、図の枠内だけ横にスクロールさせる */
+            .comic-fig { overflow-x: auto; }
+            .comic-fig .comic { min-width: 520px; }
+            /* カードは1列に並べ、本文の幅に収める */
+            .node-card { flex-basis: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Node-RED Write File / Read File ノードガイド</h1>
+        <div data-envbadge="1" style="margin:12px 0;"><span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:0.85em;font-weight:bold;background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9;">☁️ クラウドOK</span> <a href="nodered-learning-environment-guide.html" style="font-size:0.82em;">環境とは？</a></div>
+
+        <div class="warning">
+            <strong>共有クラウドサーバーで学ぶ方へ：</strong> 共有サーバーではファイルシステムも全員で共有しています。書き込み先は自分専用のフォルダやファイル名にし、他の人と同じパス（例 <code>/tmp/test.txt</code>）への上書きは避けてください（→ <a href="nodered-learning-environment-guide.html">学習環境ガイド</a>）。
+        </div>
+        
+        <div class="toc">
+            <h3>目次</h3>
+            <ul>
+                <li><a href="#section1">1. 概要</a></li>
+                <li><a href="#section2">2. Write File（書き込み）ノード</a></li>
+                <li><a href="#section3">3. Read File（読み込み）ノード</a></li>
+                <li><a href="#section4">4. 実用的な使用パターン</a></li>                <li><a href="#section5">5. 演習問題</a></li>
+                <li><a href="#section6">6. まとめ</a></li>
+                <li><a href="#section7">7. 実務活用例</a></li>
+            </ul>
+        </div>
+        
+        <h2 id="section1">1. 概要</h2>
+        
+        <p>Node-RED には2種類のファイル操作ノードがあります：</p>
+        
+        <div class="node-compare">
+            <div class="node-card">
+                <h4>Write File（書き込み）</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-file">Write File</span>
+                </div>
+                <p><strong>役割:</strong> ファイルへの書き込みや追記、削除</p>
+                <p><strong>用途:</strong></p>
+                <ul>
+                    <li>ログファイルの作成</li>
+                    <li>データの永続化</li>
+                    <li>設定ファイルの保存</li>
+                </ul>
+            </div>
+            
+            <div class="node-card">
+                <h4>Read File（読み込み）</h4>
+                <div class="node-example" style="text-align: center;">
+                    <span class="node node-file-in">Read File</span>
+                </div>
+                <p><strong>役割:</strong> ファイルからの読み込み</p>
+                <p><strong>用途:</strong></p>
+                <ul>
+                    <li>設定ファイルの読み込み</li>
+                    <li>データファイルの処理</li>
+                    <li>テンプレートの読み込み</li>
+                </ul>
+            </div>
+        </div>
+        
+        <p><strong>ファイルキャビネットに例えると</strong>：Write File ノードは書類をキャビネットに入れる作業、Read File ノードはキャビネットから書類を取り出す作業です。</p>
+        
+        <h3>動作を図で見る</h3>
+        <p>write file ノードは msg.payload をファイルに書き込み、read file ノードはファイルの中身を読み出して msg.payload に入れます。</p>
+        <figure class="comic-fig">
+            <!-- comic:begin file-write -->
+            <svg class="comic" viewBox="0 0 560 170" role="img" aria-label="write file ノードは、msg.payload をファイルの末尾に書き足す（既定）。書き終わると、受け取った msg をそのまま次へ送り出す" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mfwrk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mfwrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mfwrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mfwrb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mfwro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="14.5" y="40" width="111.0" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="70" y="54" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">payload: "25.3"</text><path d="M115 50 C140.0 50 140.0 50 165.0 50" fill="none" stroke="#999" stroke-width="2"/><rect x="170.0" y="30.0" width="120" height="40" rx="6" fill="#E6E0F8" stroke="#999" stroke-width="1.5"/><rect x="170.0" y="30.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M178.0 46 q2.5 -3.5 5 0 M187.0 46 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M180.0 52 Q185.0 58 190.0 52" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="245.0" y="54.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">write file</text><rect x="165.0" y="45" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="285.0" y="45" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M295.0 50 C357.5 50 357.5 50 420 50" fill="none" stroke="#999" stroke-width="2"/><rect x="439.8" y="40" width="60.4" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="470" y="54" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">同じ msg</text><path d="M170 90 h124 l16 16 v58 h-140 z" fill="#fff" stroke="#37474f" stroke-width="1.8"/><path d="M294 90 v16 h16" fill="none" stroke="#37474f" stroke-width="1.5"/><text x="178" y="106" font-size="11" fill="#37474f" text-anchor="start" font-weight="bold">log.txt</text><text x="178" y="124" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">24.8</text><text x="178" y="140" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">25.1</text><rect x="174" y="144" width="130" height="15" rx="2" fill="#fff59d"/><text x="178" y="156" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">25.3</text><line x1="230" y1="72" x2="230" y2="88" stroke="#1976d2" stroke-width="2" marker-end="url(#mfwrb)"/><text x="320" y="150" font-size="10" fill="#1976d2" text-anchor="start" font-weight="normal">末尾に 1 行追加（改行付き）</text></svg>
+            <!-- comic:end -->
+            <figcaption>write file は、payload をファイルの末尾に 1 行ずつ書き足す</figcaption>
+        </figure>
+        <figure class="comic-fig">
+            <!-- comic:begin file-read -->
+            <svg class="comic" viewBox="0 0 560 170" role="img" aria-label="read file ノードは、msg が届くとファイルを読み、中身を msg.payload に入れて送り出す（既定は UTF-8 の文字列で 1 つの msg）" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', 'Hiragino Sans', 'Meiryo', sans-serif"><defs><marker id="mfrdk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker><marker id="mfrdr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c62828"/></marker><marker id="mfrdg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker><marker id="mfrdb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1976d2"/></marker><marker id="mfrdo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef6c00"/></marker></defs><rect x="23.299999999999997" y="40" width="93.4" height="20" rx="3" fill="#fff8e1" stroke="#ef6c00" stroke-width="1.5"/><text x="70" y="54" font-size="11" fill="#37474f" text-anchor="middle" font-weight="normal">きっかけの msg</text><path d="M115 50 C140.0 50 140.0 50 165.0 50" fill="none" stroke="#999" stroke-width="2"/><rect x="170.0" y="30.0" width="120" height="40" rx="6" fill="#E6E0F8" stroke="#999" stroke-width="1.5"/><rect x="170.0" y="30.0" width="30" height="40" rx="6" fill="rgba(0,0,0,0.08)"/><path d="M178.0 46 q2.5 -3.5 5 0 M187.0 46 q2.5 -3.5 5 0" fill="none" stroke="#37474f" stroke-width="1.6"/><path d="M180.0 52 Q185.0 58 190.0 52" fill="none" stroke="#37474f" stroke-width="1.8"/><text x="245.0" y="54.2" font-size="12" fill="#37474f" text-anchor="middle" font-weight="bold">read file</text><rect x="165.0" y="45" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><rect x="285.0" y="45" width="10" height="10" rx="2" fill="#d9d9d9" stroke="#999"/><path d="M170 90 h124 l16 16 v58 h-140 z" fill="#fff" stroke="#37474f" stroke-width="1.8"/><path d="M294 90 v16 h16" fill="none" stroke="#37474f" stroke-width="1.5"/><text x="178" y="106" font-size="11" fill="#37474f" text-anchor="start" font-weight="bold">log.txt</text><text x="178" y="124" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">24.8</text><text x="178" y="140" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">25.1</text><text x="178" y="156" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">25.3</text><line x1="230" y1="88" x2="230" y2="72" stroke="#1976d2" stroke-width="2" marker-end="url(#mfrdb)"/><path d="M295.0 50 C342.5 50 342.5 56.5 390 56.5" fill="none" stroke="#999" stroke-width="2"/><rect x="390" y="20" width="112.4" height="73" rx="5" fill="#fff" stroke="#7cb342" stroke-width="1.5"/><rect x="390" y="20" width="112.4" height="18" rx="5" fill="#7cb342"/><rect x="390" y="32" width="112.4" height="6" fill="#7cb342"/><text x="398" y="33" font-size="11" fill="#fff" text-anchor="start" font-weight="bold">出ていく msg</text><rect x="394" y="41" width="104.4" height="16" rx="3" fill="#fff59d"/><text x="398" y="53" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">payload: "24.8</text><rect x="394" y="58" width="104.4" height="16" rx="3" fill="#fff59d"/><text x="398" y="70" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">25.1</text><rect x="394" y="75" width="104.4" height="16" rx="3" fill="#fff59d"/><text x="398" y="87" font-size="11" fill="#37474f" font-family="'Courier New', monospace" style="white-space:pre">25.3"</text><text x="250" y="82" font-size="10" fill="#1976d2" text-anchor="start" font-weight="normal">読む</text></svg>
+            <!-- comic:end -->
+            <figcaption>read file は、ファイルの中身を payload に入れて送り出す</figcaption>
+        </figure>
+
+        <h2 id="section2">2. Write File（書き込み）ノード</h2>
+        
+        <h3>プロパティ</h3>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>ファイル名</strong></td><td>書き込み先のファイルパス。入力欄左の型選択で パス／msg／JSONata／env を切り替えられる</td><td>（空）</td></tr>
+            <tr><td><strong>動作</strong></td><td>ファイルに対する操作。下の「動作の種類」から選ぶ。「ファイルを削除」を選ぶと、下の3項目（改行・ディレクトリ・文字コード）は表示されなくなる</td><td>ファイルへ追記</td></tr>
+            <tr><td><strong>メッセージの入力のたびに改行を追加</strong></td><td>メッセージごとに末尾へ改行を付けるか（チェックボックス）。動作が「ファイルを削除」のときは表示されない</td><td>オン</td></tr>
+            <tr><td><strong>ディレクトリが存在しない場合は作成</strong></td><td>書き込み先の親ディレクトリがなければ自動で作成するか（チェックボックス）。動作が「ファイルを削除」のときは表示されない</td><td>オフ</td></tr>
+            <tr><td><strong>文字コード</strong></td><td>書き込み時の文字エンコーディング。動作が「ファイルを削除」のときは表示されない</td><td>デフォルト</td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上のノード表示名</td><td>（空）</td></tr>
+        </table>
+        
+        <h3>「動作」の種類</h3>
+        <table>
+            <tr><th>選択肢</th><th>説明</th><th>用途</th></tr>
+            <tr><td><strong>ファイルへ追記</strong></td><td>既存の内容を残し、ファイル末尾に書き足す</td><td>ログファイル、時系列データ</td></tr>
+            <tr><td><strong>ファイルを上書き</strong></td><td>既存の内容を消してから書き込む</td><td>設定ファイル、状態保存</td></tr>
+            <tr><td><strong>ファイルを削除</strong></td><td>指定したファイルを削除する</td><td>一時ファイルの削除</td></tr>
+        </table>
+        
+        <h3>動的なファイル名</h3>
+        <p>「ファイル名」の左側の種類を <code>msg.</code> にし、右側に <code>filename</code> と入力すると（<code>msg.filename</code> と表示されます）、メッセージごとに <code>msg.filename</code> でファイルパスを指定できます。ファイル名を空欄のままにすると、エラー（<code>Invalid property expression: zero-length</code>）になって書き込めません。</p>
+        <div class="code-block">// Function ノードで動的にファイル名を設定
+msg.filename = "/home/pi/logs/sensor_" + new Date().toISOString().slice(0,10) + ".log";
+msg.payload = "センサーデータ: " + msg.payload;
+return msg;</div>
+        
+        <h2 id="section3">3. Read File（読み込み）ノード</h2>
+        
+        <h3>プロパティ</h3>
+        <table>
+            <tr><th>設定項目</th><th>説明</th><th>既定値</th></tr>
+            <tr><td><strong>ファイル名</strong></td><td>読み込むファイルパス。入力欄左の型選択で パス／msg／JSONata／env を切り替えられる</td><td>（空）</td></tr>
+            <tr><td><strong>出力形式</strong></td><td>ファイル内容をどの形で出力するか。下の「出力形式の種類」から選ぶ</td><td>文字列</td></tr>
+            <tr><td><strong>各メッセージに既存の全プロパティを含める</strong></td><td>出力形式が「行毎のメッセージ」「バッファのストリーム」のとき表示。分割した各メッセージに、入力メッセージの他のプロパティも引き継ぐか（チェックボックス）</td><td>オフ</td></tr>
+            <tr><td><strong>文字コード</strong></td><td>読み込み時の文字エンコーディング（出力形式が「文字列」「行毎のメッセージ」のときだけ表示される）</td><td>デフォルト</td></tr>
+            <tr><td><strong>名前</strong></td><td>エディター上のノード表示名</td><td>（空）</td></tr>
+        </table>
+        
+        <h3>「出力形式」の種類</h3>
+        <table>
+            <tr><th>選択肢</th><th>説明</th><th>用途</th></tr>
+            <tr><td><strong>文字列</strong></td><td>ファイル全体を1つの文字列で出力する</td><td>設定ファイル、テンプレート</td></tr>
+            <tr><td><strong>行毎のメッセージ</strong></td><td>1行ごとに分割し、複数のメッセージで出力する</td><td>CSVの行処理、ログ解析</td></tr>
+            <tr><td><strong>バイナリバッファ</strong></td><td>ファイル全体を Buffer オブジェクトで出力する</td><td>バイナリファイル、画像</td></tr>
+            <tr><td><strong>バッファのストリーム</strong></td><td>バッファのストリームとして出力する</td><td>大きなファイルの処理</td></tr>
+        </table>
+        
+        <div class="tip">
+            <p><strong>ポイント:</strong></p>
+            <ul>
+                <li><code>msg.filename</code> で動的にファイルを指定可能</li>
+                <li>大きなファイルは「行毎のメッセージ」または「バッファのストリーム」を使用</li>
+                <li>読み込み完了時に msg を出力</li>
+            </ul>
+        </div>
+        
+        <h2 id="section4">4. 実用的な使用パターン</h2>
+        <div class="important">
+            <p><strong>サンプルフローのインポート方法:</strong></p>
+            <ol>
+                <li>下のサンプルフローJSONをコピー</li>
+                <li>Node-REDエディタで <strong>メニュー → 読み込み</strong> を選択</li>
+                <li>JSONをペーストして「読み込み」をクリック</li>
+            </ol>
+            <p>このサンプルフローには、以下で説明するパターンの実例が含まれています。</p>
+        </div>
+
+        <div class="tip">
+            <p><strong>📌 公式サンプルについて:</strong> Node-RED本体には、write file と read file の公式サンプルが同梱されています。エディタの <strong>メニュー → 読み込み → サンプル → node-red → storage → write file</strong>（または <strong>read file</strong>）から開けます。このガイドでは、次の理由で、公式サンプルではなくサイト独自のサンプルフローを最初に載せています。</p>
+            <ul>
+                <li>公式サンプルは、どれも <code>/tmp/hello.txt</code> に書き込みます。Windows には <code>/tmp</code> フォルダがふつう無く、公式サンプルの write file ノードは「ディレクトリが存在しない場合は作成」がオフなので、Windows では書き込みに失敗します。</li>
+                <li>公式サンプルどうしで、ノードの ID が重なっています（write file の1つ目と read file の1つ目など）。このため、1つのタブにまとめて載せられません。別々に読み込むときも、先に読み込んだものが残っていると、ID の重なりの通知が出ます。</li>
+            </ul>
+            <p>下のサンプルフローは、「ディレクトリが存在しない場合は作成」をオンにしてあるので、Windows でも書き込めます（<code>/tmp</code> は、Node-RED を起動したドライブの直下の <code>tmp</code> フォルダとして作られます）。</p>
+        </div>
+
+        <details>
+            <summary>📥 サンプルフローJSON（クリックで展開）</summary>
+            <div class="flow-json">[
+    {
+        "id": "file_sample_tab",
+        "type": "tab",
+        "label": "File サンプル",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "file_comment1",
+        "type": "comment",
+        "z": "file_sample_tab",
+        "name": "━━━ ファイルへの書き込み（追記） ━━━",
+        "info": "",
+        "x": 200,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "file_inject1",
+        "type": "inject",
+        "z": "file_sample_tab",
+        "name": "ログ追記",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "センサー値: 25.5℃",
+        "payloadType": "str",
+        "x": 140,
+        "y": 100,
+        "wires": [["file_func_timestamp"]]
+    },
+    {
+        "id": "file_func_timestamp",
+        "type": "function",
+        "z": "file_sample_tab",
+        "name": "タイムスタンプ追加",
+        "func": "const now = new Date().toISOString();\nmsg.payload = now + \" - \" + msg.payload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 100,
+        "wires": [["file_write_append"]]
+    },
+    {
+        "id": "file_write_append",
+        "type": "file",
+        "z": "file_sample_tab",
+        "name": "ログ追記",
+        "filename": "/tmp/nodered_sample.log",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 520,
+        "y": 100,
+        "wires": [["file_debug1"]]
+    },
+    {
+        "id": "file_debug1",
+        "type": "debug",
+        "z": "file_sample_tab",
+        "name": "書き込み完了",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"書き込み完了\"",
+        "statusType": "jsonata",
+        "x": 690,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "file_comment2",
+        "type": "comment",
+        "z": "file_sample_tab",
+        "name": "━━━ ファイルの読み込み ━━━",
+        "info": "",
+        "x": 180,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "file_inject2",
+        "type": "inject",
+        "z": "file_sample_tab",
+        "name": "ファイル読み込み",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 160,
+        "y": 240,
+        "wires": [["file_read"]]
+    },
+    {
+        "id": "file_read",
+        "type": "file in",
+        "z": "file_sample_tab",
+        "name": "ログ読み込み",
+        "filename": "/tmp/nodered_sample.log",
+        "filenameType": "str",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "utf8",
+        "allProps": false,
+        "x": 350,
+        "y": 240,
+        "wires": [["file_debug2"]]
+    },
+    {
+        "id": "file_debug2",
+        "type": "debug",
+        "z": "file_sample_tab",
+        "name": "ファイル内容",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 530,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "file_comment3",
+        "type": "comment",
+        "z": "file_sample_tab",
+        "name": "━━━ 上書き保存 ━━━",
+        "info": "",
+        "x": 160,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "file_inject3",
+        "type": "inject",
+        "z": "file_sample_tab",
+        "name": "設定を保存",
+        "props": [],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 150,
+        "y": 380,
+        "wires": [["file_func_config"]]
+    },
+    {
+        "id": "file_func_config",
+        "type": "function",
+        "z": "file_sample_tab",
+        "name": "設定オブジェクト",
+        "func": "msg.payload = JSON.stringify({\n    \"appName\": \"My IoT App\",\n    \"version\": \"1.0.0\",\n    \"settings\": {\n        \"interval\": 5000,\n        \"threshold\": 30\n    },\n    \"updatedAt\": new Date().toISOString()\n}, null, 2);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 380,
+        "wires": [["file_write_overwrite"]]
+    },
+    {
+        "id": "file_write_overwrite",
+        "type": "file",
+        "z": "file_sample_tab",
+        "name": "設定ファイル保存",
+        "filename": "/tmp/nodered_config.json",
+        "filenameType": "str",
+        "appendNewline": false,
+        "createDir": true,
+        "overwriteFile": "true",
+        "encoding": "utf8",
+        "x": 530,
+        "y": 380,
+        "wires": [["file_debug3"]]
+    },
+    {
+        "id": "file_debug3",
+        "type": "debug",
+        "z": "file_sample_tab",
+        "name": "保存完了",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "\"設定保存完了\"",
+        "statusType": "jsonata",
+        "x": 700,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "file_comment4",
+        "type": "comment",
+        "z": "file_sample_tab",
+        "name": "━━━ 動的ファイル名（日付別ログ） ━━━",
+        "info": "",
+        "x": 210,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "file_inject4",
+        "type": "inject",
+        "z": "file_sample_tab",
+        "name": "イベント発生",
+        "props": [{"p": "payload"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "ボタンが押されました",
+        "payloadType": "str",
+        "x": 150,
+        "y": 520,
+        "wires": [["file_func_dynamic"]]
+    },
+    {
+        "id": "file_func_dynamic",
+        "type": "function",
+        "z": "file_sample_tab",
+        "name": "日付別ファイル名",
+        "func": "const today = new Date().toISOString().slice(0, 10);\nmsg.filename = \"/tmp/events_\" + today + \".log\";\n\nconst timestamp = new Date().toISOString();\nmsg.payload = timestamp + \" | \" + msg.payload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 520,
+        "wires": [["file_write_dynamic"]]
+    },
+    {
+        "id": "file_write_dynamic",
+        "type": "file",
+        "z": "file_sample_tab",
+        "name": "動的ファイル",
+        "filename": "filename",
+        "filenameType": "msg",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 520,
+        "y": 520,
+        "wires": [["file_debug4"]]
+    },
+    {
+        "id": "file_debug4",
+        "type": "debug",
+        "z": "file_sample_tab",
+        "name": "ファイル名確認",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "filename",
+        "targetType": "msg",
+        "statusVal": "filename",
+        "statusType": "msg",
+        "x": 700,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "file_comment5",
+        "type": "comment",
+        "z": "file_sample_tab",
+        "name": "━━━ エラーハンドリング ━━━",
+        "info": "",
+        "x": 170,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "file_inject5",
+        "type": "inject",
+        "z": "file_sample_tab",
+        "name": "存在しないファイル",
+        "props": [{"p": "filename", "v": "/nonexistent/path/file.txt", "vt": "str"}],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 170,
+        "y": 660,
+        "wires": [["file_read_error"]]
+    },
+    {
+        "id": "file_read_error",
+        "type": "file in",
+        "z": "file_sample_tab",
+        "name": "読み込み試行",
+        "filename": "filename",
+        "filenameType": "msg",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "utf8",
+        "allProps": false,
+        "x": 360,
+        "y": 660,
+        "wires": [["file_debug5"]]
+    },
+    {
+        "id": "file_debug5",
+        "type": "debug",
+        "z": "file_sample_tab",
+        "name": "読み込み結果",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "x": 540,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "file_catch",
+        "type": "catch",
+        "z": "file_sample_tab",
+        "name": "ファイルエラー捕捉",
+        "scope": ["file_read_error"],
+        "uncaught": false,
+        "x": 350,
+        "y": 720,
+        "wires": [["file_debug_error"]]
+    },
+    {
+        "id": "file_debug_error",
+        "type": "debug",
+        "z": "file_sample_tab",
+        "name": "エラー内容",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "error.message",
+        "targetType": "msg",
+        "statusVal": "error.message",
+        "statusType": "msg",
+        "x": 530,
+        "y": 720,
+        "wires": []
+    }
+]</div>
+        </details>
+
+        <h4>フローの読み解き</h4>
+        <p>フローは、5つの部分に分かれています。各部分の先頭にある comment ノードの名前が、下の表の「部分」と、その下のパターン1〜5に当たります。</p>
+
+        <table>
+            <tr>
+                <th>部分</th>
+                <th>ノードの並び</th>
+                <th>設定と、その理由</th>
+                <th>ボタンを押すと出るもの</th>
+            </tr>
+            <tr>
+                <td><strong>ファイルへの書き込み（追記）</strong></td>
+                <td>「ログ追記」（inject）→「タイムスタンプ追加」（function）→「ログ追記」（write file）→「書き込み完了」（debug）</td>
+                <td>write file の「ファイル名」は <code>/tmp/nodered_sample.log</code>、「動作」は「ファイルへ追記」、「メッセージの入力のたびに改行を追加」と「ディレクトリが存在しない場合は作成」がオン。function が、行の先頭に時刻を付ける</td>
+                <td>「書き込み完了」に、書き込んだ1行（<code>2026-11-25T15:30:48.468Z - センサー値: 25.5℃</code> の形）が出る。write file は、書き込んだあと、受け取った msg をそのまま次へ送る。押すたびに、ファイルに1行ずつ増える</td>
+            </tr>
+            <tr>
+                <td><strong>ファイルの読み込み</strong></td>
+                <td>「ファイル読み込み」（inject）→「ログ読み込み」（read file）→「ファイル内容」（debug）</td>
+                <td>read file の「ファイル名」は、上の部分と同じ <code>/tmp/nodered_sample.log</code>。「出力形式」は「文字列」で、ファイル全体を1つの文字列で出す</td>
+                <td>「ファイル内容」に、それまでに追記した行がすべて、改行でつながった1つの文字列で出る。上の「ログ追記」を1回も押していないと、ファイルが無いのでエラーになる</td>
+            </tr>
+            <tr>
+                <td><strong>上書き保存</strong></td>
+                <td>「設定を保存」（inject）→「設定オブジェクト」（function）→「設定ファイル保存」（write file）→「保存完了」（debug）</td>
+                <td>write file の「ファイル名」は <code>/tmp/nodered_config.json</code>、「動作」は「ファイルを上書き」、改行の追加はオフ。function が、設定のオブジェクトを、字下げ付きの JSON の文字列にする（<code>JSON.stringify</code> の3つ目の引数の <code>2</code> が、字下げの幅）</td>
+                <td>「保存完了」に、保存した JSON の文字列が出る。押すたびにファイルが作り直され、<code>updatedAt</code>（保存した時刻）だけが変わる。追記と違い、行は増えない</td>
+            </tr>
+            <tr>
+                <td><strong>動的ファイル名（日付別ログ）</strong></td>
+                <td>「イベント発生」（inject）→「日付別ファイル名」（function）→「動的ファイル」（write file）→「ファイル名確認」（debug）</td>
+                <td>write file の「ファイル名」は <code>msg.filename</code>。function が、<code>msg.filename</code> に <code>/tmp/events_2026-11-25.log</code> のような日付入りの名前を入れる。日付が変わると、書き込み先のファイルが自動で変わる</td>
+                <td>「ファイル名確認」に、書き込んだファイルの名前が出る（この debug は <code>msg.filename</code> を表示する設定）。ファイルには <code>時刻 | ボタンが押されました</code> の1行が追記される</td>
+            </tr>
+            <tr>
+                <td><strong>エラーハンドリング</strong></td>
+                <td>「存在しないファイル」（inject）→「読み込み試行」（read file）→「読み込み結果」（debug）。別の行に「ファイルエラー捕捉」（catch）→「エラー内容」（debug）</td>
+                <td>inject が、<code>msg.filename</code> に、存在しないファイル（<code>/nonexistent/path/file.txt</code>）を入れて送る。catch の対象は「読み込み試行」だけ。「エラー内容」は <code>msg.error.message</code> を表示する設定</td>
+                <td>読み込みは失敗し、「読み込み結果」には何も出ない。「エラー内容」に <code>Error: ENOENT: no such file or directory, open '/nonexistent/path/file.txt'</code> が出る。<code>ENOENT</code> は「ファイルやフォルダが無い」を表す</td>
+            </tr>
+        </table>
+
+        <ul>
+            <li><strong>ファイルの置き場所:</strong> <code>/tmp</code> は、Linux・macOS・Raspberry Pi の、一時ファイル用のフォルダです（再起動で消えることがあります）。確かめ終わったら、<code>nodered_sample.log</code>、<code>nodered_config.json</code>、<code>events_日付.log</code> は消して構いません。共有サーバーで学ぶ場合は、ページの先頭の注意のとおり、ファイル名を自分専用のものに変えてください。</li>
+            <li><strong>日付別ログの日付:</strong> ファイル名の日付は、世界協定時（UTC）の日付です。日本時間より9時間遅いので、日本時間の午前9時より前に押すと、前の日の日付になります。</li>
+        </ul>
+
+        
+        <h3>パターン1: ファイルへの書き込み（追記）</h3>
+        <p>サンプルフローの「ファイルへの書き込み（追記）」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">メッセージ</span>
+            <span class="arrow">→</span>
+            <span class="node node-file">追記</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">完了</span>
+        </div>
+        <p><strong>用途:</strong> タイムスタンプを付けたデータをログファイルへ追記</p>
+        <p><strong>設定:</strong> 動作: ファイルへ追記、メッセージの入力のたびに改行を追加: ✓</p>
+        
+        <h3>パターン2: ファイルの読み込み</h3>
+        <p>サンプルフローの「ファイルの読み込み」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">読み込み</span>
+            <span class="arrow">→</span>
+            <span class="node node-file-in">Read File</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">内容表示</span>
+        </div>
+        <p><strong>用途:</strong> 保存済みログファイルの内容をまとめて読み込み</p>
+        <p><strong>設定:</strong> 出力形式: 文字列</p>
+        
+        <h3>パターン3: 上書き保存</h3>
+        <p>サンプルフローの「上書き保存」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">新データ</span>
+            <span class="arrow">→</span>
+            <span class="node node-file">上書き</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">保存完了</span>
+        </div>
+        <p><strong>用途:</strong> 設定用オブジェクトをJSONファイルとして上書き保存</p>
+        <p><strong>設定:</strong> 動作: ファイルを上書き（既存ファイルを置き換え）</p>
+        
+        <h3>パターン4: 動的ファイル名（日付別ログ）</h3>
+        <p>サンプルフローの「動的ファイル名（日付別ログ）」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-inject">データ</span>
+            <span class="arrow">→</span>
+            <span class="node node-function">日付でファイル名生成</span>
+            <span class="arrow">→</span>
+            <span class="node node-file">動的ファイル</span>
+        </div>
+        <p><strong>用途:</strong> 日付ごとに切り替わるファイルへのイベント記録</p>
+        <p><strong>設定:</strong> ファイル名: <code>msg.filename</code></p>
+        
+        <h3>パターン5: エラーハンドリング</h3>
+        <p>サンプルフローの「エラーハンドリング」を参照してください。</p>
+        <div class="node-example">
+            <span class="node node-file-in">読み込み試行</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">成功時</span>
+            <span style="margin: 0 10px;">｜</span>
+            <span class="node node-catch">Catch</span>
+            <span class="arrow">→</span>
+            <span class="node node-debug">エラー時</span>
+        </div>
+        <p><strong>用途:</strong> 存在しないファイルへのアクセスで発生するエラーの捕捉</p>
+        <p><strong>ポイント:</strong> Catch ノードでファイルエラー（存在しない、権限なし等）をキャッチ</p>
+        
+        <h2 id="section5">5. 演習問題</h2>
+        
+        <div class="exercise">
+            <h3>演習1: 基本的なログ出力 <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> Inject ノードのボタンを押すたびに、タイムスタンプ付きのメッセージをログファイルに追記してください。</p>
+            <p><strong>💼 使いどころ:</strong> 何らかのイベントが起きるたびに、発生時刻を添えてログファイルへ追記する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Inject ボタンを押すたびに <code>/tmp/exercise1.log</code> にタイムスタンプ付きの行が追記される</li>
+                <li><code>cat /tmp/exercise1.log</code> を実行すると複数行のログが確認できる</li>
+                <li>デバッグパネルにノードのステータスとして「追記完了」が表示される</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>タイムスタンプを付ける:</strong> Change ノードの「値の代入」で <code>msg.timestamp</code> に「日時」型の <code>YYYY-MM-DDTHH:mm:ss.sssZ</code>（ISO 8601形式）を設定し、Template ノードで <code>{{{timestamp}}} - {{{payload}}}</code> のように1行の文字列を組み立てます。<code>{{{ }}}</code>（波かっこ3つ）は、値を HTML 用に書き換えずにそのまま入れる書き方です。</p>
+                <p><strong>ファイルへの書き込み:</strong> file ノードの「動作」を「ファイルへ追記」に設定し、「メッセージの入力のたびに改行を追加」をオンにします。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex1_tab", "type": "tab", "label": "演習1"},
+    {"id": "ex1_inject", "type": "inject", "z": "ex1_tab", "name": "ログ追加", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "イベント発生", "payloadType": "str", "x": 140, "y": 100, "wires": [["ex1_change"]]},
+    {"id": "ex1_change", "type": "change", "z": "ex1_tab", "name": "時刻を用意", "rules": [{"t": "set", "p": "timestamp", "pt": "msg", "to": "iso", "tot": "date"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 300, "y": 100, "wires": [["ex1_template"]]},
+    {"id": "ex1_template", "type": "template", "z": "ex1_tab", "name": "ログの行を作る", "field": "payload", "fieldType": "msg", "format": "text", "syntax": "mustache", "template": "{{{timestamp}}} - {{{payload}}}", "output": "str", "x": 470, "y": 100, "wires": [["ex1_file"]]},
+    {"id": "ex1_file", "type": "file", "z": "ex1_tab", "name": "ログ追記", "filename": "/tmp/exercise1.log", "filenameType": "str", "appendNewline": true, "createDir": true, "overwriteFile": "false", "encoding": "utf8", "x": 640, "y": 100, "wires": [["ex1_debug"]]},
+    {"id": "ex1_debug", "type": "debug", "z": "ex1_tab", "name": "完了", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "\"追記完了\"", "statusType": "jsonata", "x": 790, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習2: ファイルの読み込み <span class="difficulty difficulty-easy">初級</span></h3>
+            <p><strong>課題:</strong> 演習1で作成したログファイルを読み込み、内容をDebugに表示してください。</p>
+            <p><strong>💼 使いどころ:</strong> 保存済みのログファイルの中身をまとめて取り出し、内容を確認する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>Inject ボタンを押すと <code>/tmp/exercise1.log</code> の全内容が読み込まれる</li>
+                <li>デバッグパネルに文字列としてログの全行が表示される</li>
+                <li>ファイルが存在しない場合はエラーメッセージがデバッグパネルに表示される</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p>file in ノードを使用し、「出力形式」を「文字列」に設定します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex2_tab", "type": "tab", "label": "演習2"},
+    {"id": "ex2_inject", "type": "inject", "z": "ex2_tab", "name": "読み込み", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 140, "y": 100, "wires": [["ex2_file_in"]]},
+    {"id": "ex2_file_in", "type": "file in", "z": "ex2_tab", "name": "ログ読み込み", "filename": "/tmp/exercise1.log", "filenameType": "str", "format": "utf8", "chunk": false, "sendError": false, "encoding": "utf8", "allProps": false, "x": 300, "y": 100, "wires": [["ex2_debug"]]},
+    {"id": "ex2_debug", "type": "debug", "z": "ex2_tab", "name": "内容表示", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 470, "y": 100, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習3: JSON設定ファイルの保存と読み込み <span class="difficulty difficulty-medium">中級</span></h3>
+            <p><strong>課題:</strong> 設定オブジェクトをJSONファイルとして保存し、別のフローで読み込んでオブジェクトとして使用してください。</p>
+            <p><strong>💼 使いどころ:</strong> アプリの設定内容をファイルに保存しておき、必要なときに読み込んで使う場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>「設定保存」ボタンを押すと <code>/tmp/config.json</code> が作成され、中身が有効なJSON形式である</li>
+                <li>「設定読込」ボタンを押すとデバッグパネルにJavaScriptオブジェクトとして設定が表示される</li>
+                <li>ノードステータスに server プロパティの値（例: "localhost"）が表示される</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>保存時:</strong> 設定オブジェクトは Inject ノードの <code>msg.payload</code> に「JSON」型で書きます。JSON ノードの「動作」を「常にJSON文字列に変換」にして文字列にし、file ノードで書き込みます。「JSON文字列フォーマット」をオンにすると、改行と字下げの入った読みやすい形で保存されます。file ノードはオブジェクトを受け取ると自動で JSON 文字列にしますが、その場合は1行に詰めて書かれます。</p>
+                <p><strong>読み込み時:</strong> file in ノードで文字列として読み込み、JSON ノードでオブジェクトに戻します。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex3_tab", "type": "tab", "label": "演習3"},
+    {"id": "ex3_inject1", "type": "inject", "z": "ex3_tab", "name": "設定保存", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 140, "y": 80, "wires": [["ex3_json_str"]], "payload": "{\"server\":\"localhost\",\"port\":8080,\"debug\":true}", "payloadType": "json"},
+    {"id": "ex3_json_str", "type": "json", "z": "ex3_tab", "name": "JSON文字列に変換", "property": "payload", "action": "str", "pretty": true, "x": 290, "y": 80, "wires": [["ex3_file_write"]]},
+    {"id": "ex3_file_write", "type": "file", "z": "ex3_tab", "name": "JSON保存", "filename": "/tmp/config.json", "filenameType": "str", "appendNewline": false, "createDir": true, "overwriteFile": "true", "encoding": "utf8", "x": 450, "y": 80, "wires": [["ex3_debug1"]]},
+    {"id": "ex3_debug1", "type": "debug", "z": "ex3_tab", "name": "保存完了", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "\"保存完了\"", "statusType": "jsonata", "x": 620, "y": 80, "wires": []},
+    {"id": "ex3_inject2", "type": "inject", "z": "ex3_tab", "name": "設定読込", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 140, "y": 160, "wires": [["ex3_file_read"]]},
+    {"id": "ex3_file_read", "type": "file in", "z": "ex3_tab", "name": "JSON読込", "filename": "/tmp/config.json", "filenameType": "str", "format": "utf8", "chunk": false, "sendError": false, "encoding": "utf8", "allProps": false, "x": 290, "y": 160, "wires": [["ex3_json"]]},
+    {"id": "ex3_json", "type": "json", "z": "ex3_tab", "name": "JSON解析", "property": "payload", "action": "", "pretty": false, "x": 450, "y": 160, "wires": [["ex3_debug2"]]},
+    {"id": "ex3_debug2", "type": "debug", "z": "ex3_tab", "name": "設定オブジェクト", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "payload", "targetType": "msg", "statusVal": "payload.server", "statusType": "msg", "x": 630, "y": 160, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <div class="exercise">
+            <h3>演習4: 日付別ローテーションログ <span class="difficulty difficulty-hard">上級</span></h3>
+            <p><strong>課題:</strong> センサーデータを日付別のファイルに保存し、7日以上前のファイルを自動削除する仕組みを作成してください。</p>
+            <p><strong>💼 使いどころ:</strong> センサーデータを日付ごとのファイルに分けて記録し、古い日付のファイルを整理する場面で使います。</p>
+            <p><strong>成功の条件:</strong></p>
+            <ul>
+                <li>「センサーデータ」ボタンを押すと <code>/tmp/sensor_YYYY-MM-DD.log</code> 形式のファイルにデータが追記される</li>
+                <li>ノードステータスに現在の保存先ファイルパスが表示される</li>
+                <li>「古いファイル削除」ボタンを押すと7日前の日付のファイルが削除（または削除試行）される</li>
+                <li>毎回ボタンを押すたびにタイムスタンプ付きのデータが同じ日付ファイルに蓄積される</li>
+            </ul>
+            <details>
+                <summary>💡 ヒント</summary>
+                <p><strong>ファイル名の指定:</strong> file ノードの「ファイル名」を <code>msg.filename</code> にすると、メッセージごとにファイル名を変えられます。削除は「動作」で「ファイルを削除」を使用します。</p>
+                <p><strong>日付入りのファイル名を作る:</strong> Change ノードの「値の代入」で、<code>msg.filename</code> に「JSONata式」型の式を設定します。</p>
+                <ul>
+                    <li>今日: <code>"/tmp/sensor_" &amp; $substring($now(), 0, 10) &amp; ".log"</code>。<code>$now()</code> は現在時刻を <code>2026-10-02T03:04:05.678Z</code> の形で返し、<code>$substring(…, 0, 10)</code> で先頭10文字（日付の部分）を取り出します。<code>&amp;</code> は文字列をつなぐ演算子です</li>
+                    <li>7日前: <code>$now()</code> の代わりに <code>$fromMillis($millis() - 7 * 24 * 60 * 60 * 1000)</code> を使います。<code>$millis()</code> は現在時刻のミリ秒で、そこから7日分のミリ秒を引いて日時に戻しています</li>
+                </ul>
+                <p>書き込む行は、同じ Change ノードの2つ目のルールで <code>msg.payload</code> に「JSONata式」型の <code>$now() &amp; "," &amp; payload</code> を設定して作ります（例: <code>2026-10-02T03:04:05.678Z,25.5</code>）。</p>
+                <p>日付は UTC（協定世界時）で決まります。日本時間の午前0時〜9時の間は、前日の日付のファイルになります。</p>
+            </details>
+            <details>
+                <summary>✅ 解答例フロー</summary>
+                <div class="flow-json">[
+    {"id": "ex4_tab", "type": "tab", "label": "演習4"},
+    {"id": "ex4_inject", "type": "inject", "z": "ex4_tab", "name": "センサーデータ", "props": [{"p": "payload"}], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "25.5", "payloadType": "num", "x": 160, "y": 80, "wires": [["ex4_change_write"]]},
+    {"id": "ex4_change_write", "type": "change", "z": "ex4_tab", "name": "日付別ファイル名", "rules": [{"t": "set", "p": "filename", "pt": "msg", "to": "\"/tmp/sensor_\" &amp; $substring($now(), 0, 10) &amp; \".log\"", "tot": "jsonata"}, {"t": "set", "p": "payload", "pt": "msg", "to": "$now() &amp; \",\" &amp; payload", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 350, "y": 80, "wires": [["ex4_file_write"]]},
+    {"id": "ex4_file_write", "type": "file", "z": "ex4_tab", "name": "ログ追記", "filename": "filename", "filenameType": "msg", "appendNewline": true, "createDir": true, "overwriteFile": "false", "encoding": "utf8", "x": 530, "y": 80, "wires": [["ex4_debug1"]]},
+    {"id": "ex4_debug1", "type": "debug", "z": "ex4_tab", "name": "保存先", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "filename", "targetType": "msg", "statusVal": "filename", "statusType": "msg", "x": 690, "y": 80, "wires": []},
+    {"id": "ex4_inject_del", "type": "inject", "z": "ex4_tab", "name": "古いファイル削除", "props": [], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "x": 170, "y": 160, "wires": [["ex4_change_del"]]},
+    {"id": "ex4_change_del", "type": "change", "z": "ex4_tab", "name": "7日前のファイル名", "rules": [{"t": "set", "p": "filename", "pt": "msg", "to": "\"/tmp/sensor_\" &amp; $substring($fromMillis($millis() - 7 * 24 * 60 * 60 * 1000), 0, 10) &amp; \".log\"", "tot": "jsonata"}], "action": "", "property": "", "from": "", "to": "", "reg": false, "x": 370, "y": 160, "wires": [["ex4_file_del"]]},
+    {"id": "ex4_file_del", "type": "file", "z": "ex4_tab", "name": "ファイル削除", "filename": "filename", "filenameType": "msg", "appendNewline": true, "createDir": false, "overwriteFile": "delete", "encoding": "utf8", "x": 550, "y": 160, "wires": [["ex4_debug2"]]},
+    {"id": "ex4_debug2", "type": "debug", "z": "ex4_tab", "name": "削除結果", "active": true, "tosidebar": true, "console": false, "tostatus": true, "complete": "filename", "targetType": "msg", "statusVal": "\"削除試行\"", "statusType": "jsonata", "x": 700, "y": 160, "wires": []}
+]</div>
+            </details>
+        </div>
+        
+        <h2 id="section6">6. まとめ</h2>
+        
+        <div class="important">
+            <p><strong>重要ポイント:</strong></p>
+            <ul>
+                <li><strong>Write File</strong>: 書き込みや追記、削除（append / overwrite / delete）</li>
+                <li><strong>Read File</strong>: 読み込み（文字列 / Buffer / 行ごと / ストリーム）</li>
+                <li><code>msg.filename</code> で動的にファイルパスを指定可能</li>
+                <li>「Create directory」で親ディレクトリを自動作成</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <p><strong>注意事項:</strong></p>
+            <ul>
+                <li>ファイルパスの権限に注意（読み書き権限が必要）</li>
+                <li>大きなファイルは「行毎のメッセージ」または「バッファのストリーム」を使用</li>
+                <li>重要なファイル操作には Catch ノードでエラーハンドリング</li>
+                <li>相対パスはNode-REDの作業ディレクトリ基準</li>
+            </ul>
+        </div>
+
+        <div class="tip">
+            <p><strong>別のマシンとファイルをやり取りするには:</strong></p>
+            <p>fileノードが扱うのは、Node-RED が動いているマシンの中のファイルです。計測器やカメラなど別のマシンとファイルを受け渡す場合は、<a href="nodered-ftp-sftp-node-guide.html">FTP / SFTP ノードガイド</a>を参照してください。転送で取得したファイルの中身を使うには、そのあとに Read File を繋ぐ必要があります。</p>
+        </div>
+
+        <h2 id="section7">7. 実務活用例</h2>
+        
+        <h3>ケース1: センサーデータのログ記録</h3>
+        <p>IoTセンサーからのデータを時系列でログファイルに記録。日付別ローテーション。</p>
+        
+        <h3>ケース2: 設定ファイルの管理</h3>
+        <p>JSON/YAML形式の設定ファイルを読み込み、フロー起動時に設定を適用。</p>
+        
+        <h3>ケース3: CSVデータのバッチ処理</h3>
+        <p>CSVファイルを1行ずつ読み込み、データベースへのインポート処理。</p>
+        
+        <h3>ケース4: レポート生成</h3>
+        <p>収集したデータからレポートを生成し、ファイルとして保存・メール送信。</p>
+        
+        <p style="margin-top: 40px;"><a href="https://nodered.org/docs/" target="_blank">📚 Node-RED 公式ドキュメント</a></p>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.flow-json').forEach(function(block) {
+                var button = document.createElement('button');
+                button.className = 'copy-button';
+                button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                button.addEventListener('click', function() {
+                    // 要素ノード（コピーボタン）を除き、直下のテキストだけを取り出す
+                    var code = Array.prototype.filter.call(block.childNodes, function(n) {
+                        return n.nodeType === Node.TEXT_NODE;
+                    }).map(function(n) { return n.textContent; }).join('').trim();
+                    navigator.clipboard.writeText(code).then(function() {
+                        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>コピーしました!';
+                        button.classList.add('copied');
+                        setTimeout(function() {
+                            button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>コピー';
+                            button.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                block.style.position = 'relative';
+                block.appendChild(button);
+            });
+        });
+    </script>
+    <!-- フローティングホームボタン -->
+    <a href="index.html" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; background: linear-gradient(135deg, #42b883 0%, #35495e 100%); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.3s, box-shadow 0.3s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';" title="トップページへ">🏠</a>
+</body>
+</html>
